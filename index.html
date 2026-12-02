@@ -341,7 +341,7 @@ if(!Array.isArray(S.orders))S.orders=[];if(!S.found||typeof S.found!=='object')S
 if(S.exp==null)S.exp=S.expanded?3:0;for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
 const P={x:S.pos.x,z:S.pos.z,yaw:S.pos.yaw,pitch:S.pos.pitch};
 function save(){S.pos={x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3)};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const xpM=()=>(S.up.xp1?1.3:1)*(S.up.xp2?1.5:1),xpOf=c=>c/400*xpM(),MAXL=30,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
+const xpM=()=>(S.up.xp1?1.3:1)*(S.up.xp2?1.5:1),xpOf=c=>c/400*xpM(),MAXL=1000000,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
 const lvlXp=n=>40*(n-1)**2;
 const market=id=>r10(MI[id].val*S.mf[id]);
 const shelfPrice=(id,k)=>r10(S.prices[id]*matMult(k));
