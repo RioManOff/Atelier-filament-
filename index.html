@@ -165,6 +165,7 @@ button.row:active{border-color:var(--acc)}
 @keyframes conf{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 @keyframes ban{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}14%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-62%)}}
 @keyframes spin2{to{transform:rotate(360deg)}}
+.bb{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 @media (max-width:390px){#filP{display:none}.pill{padding:5px 8px}#money{font-size:19px}}
 @media (max-width:370px){#hud{gap:4px}.pill{padding:4px 7px;font-size:13px}.pill small{font-size:11px}#money{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -255,7 +256,8 @@ const STAND=[.3,1.15,-.84,.84];
 const STAFF=[
  {id:'lea',name:'Léa',role:'caissière',desc:'Scanne les articles et encaisse les clients à ta place.',wage:2500,lvl:2,shirt:'#ff5d3a',skin:'#d9a07a',hair:'#2a1d16',style:3,home:[3.5,.6],homeR:-Math.PI/2},
  {id:'tom',name:'Tom',role:'réassort',desc:'Récupère les impressions terminées et remplit les rayons tout seul.',wage:3000,lvl:3,shirt:'#3a86ff',skin:'#f1c7a3',hair:'#6b3e26',style:1,home:[.6,-3.05],homeR:Math.PI},
- {id:'ines',name:'Inès',role:'technicienne',desc:'Relance la dernière impression de chaque machine (en PLA standard) et nettoie les plateaux ratés.',wage:3500,lvl:4,shirt:'#9b5de5',skin:'#8d5524',hair:'#111111',style:2,home:[-.6,-3.05],homeR:Math.PI}];
+ {id:'ines',name:'Inès',role:'technicienne',desc:'Relance la dernière impression de chaque machine et nettoie les plateaux ratés. Option : toujours avec le meilleur filament.',wage:3500,lvl:4,shirt:'#9b5de5',skin:'#8d5524',hair:'#111111',style:2,home:[-.6,-3.05],homeR:Math.PI}];
+const SLV=['Débutant','Confirmé','Expert'],sLv=id=>(S.slv&&S.slv[id])||1,spd=id=>[1,1.6,2.3][sLv(id)-1],wageOf=d=>Math.round(d.wage*(1+.3*(sLv(d.id)-1))/10)*10,upCost=(d,l)=>d.wage*(l===2?5:10);
 const DECO=[
  {id:'bunting',name:'Fanions colorés',desc:'Au plafond. +5 % de clients.',cost:3000,lvl:1,bonus:.05},
  {id:'posters',name:'Affiches d’impression 3D',desc:'Aux murs. +5 % de clients.',cost:6000,lvl:1,bonus:.05},
@@ -1027,7 +1029,7 @@ function makeCar(){const g=new THREE.Group(),col=rnd(['#e63946','#3a86ff','#ffbe
 let staffObjs={},staffRes=[],leaT=0;
 function buildStaff(){for(const id in staffObjs){const e=staffObjs[id];scene.remove(e.g);e.lab.remove()}staffObjs={};staffRes=[];
  for(const d of STAFF)if(S.staff[d.id]){const g=makePerson({shirt:d.shirt,skin:d.skin,hair:d.hair,pants:'#2b2d42',style:d.style,shoe:'#1b1b1f',apron:d.id==='lea'?'#2f6f73':'#ff5d3a',scale:1});g.position.set(d.home[0],0,d.home[1]);g.rotation.y=d.homeR;scene.add(g);
-  const lab=document.createElement('div');lab.className='plab staff hide';lab.textContent=d.name;$('#labels').appendChild(lab);
+  const lab=document.createElement('div');lab.className='plab staff hide';lab.textContent=d.name+' '+'★'.repeat(sLv(d.id));$('#labels').appendChild(lab);
   staffObjs[d.id]={d,g,st:'idle',path:[],hold:null,t:0,target:null,act:'',walk:0,hand:null,lab}}}
 function setStaffHold(e){clearHand(e);if(e.hold){const m=boxMesh({kind:'tray',id:e.hold.id,mat:e.hold.mat,n:e.hold.n},false);m.scale.setScalar(.6);m.position.set(0,.86,.3);e.g.add(m);e.hand=m}}
 function moveE(e,dt){if(e.path.length){stepTo(e,dt,2);animWalk(e,dt,true)}else animWalk(e,dt,false);if(e.hold){const u=e.g.userData;u.armL.rotation.x=u.armR.rotation.x=-1.1}return e.path.length>0}
@@ -1043,22 +1045,23 @@ function updTom(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
   case 'take':{const i=e.target,p=S.printers[i],j=p&&p.job;staffRes[i]=0;if(j&&j.p>=1&&!j.fail&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=MI[j.id].n;if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e)}e.st='idle';e.t=.2;break}
   case 'toComp':{const f=FU(e.target.u);if(f)e.g.rotation.y=faceShelf(f);e.st='place';e.t=.35;break}
   case 'place':{const tg=e.target,f=FU(tg.u);if(f&&e.hold&&canPut(f,tg.k,e.hold)){putOne(f,tg.k,e.hold);renderComp(tg.u,tg.k);drawTag(tg.u,tg.k);if(e.hold.n<=0){e.hold=null;e.st='idle';e.t=.3}setStaffHold(e);if(e.hold)e.t=.35}else{e.st='idle';e.t=.3}break}}}
+function inesMat(p){if(!p||!p.last)return null;const g=MI[p.last.id].g;if(S.bestFil){const sp=[...SPECIALS].sort((a,b)=>b.mult-a.mult).find(x=>(S.spec[x.id]||0)>=g);if(sp)return's:'+sp.id}const k=isSp(p.last.mat)?'c0':p.last.mat;return hasFil(k,g)?k:null}
 function updInes(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
  switch(e.st){
   case 'idle':{e.t=1;let i=S.printers.findIndex(p=>p&&p.job&&p.job.fail),act='clean';
-   if(i<0){i=S.printers.findIndex(p=>p&&!p.job&&p.last&&!isSp(p.last.mat)&&hasFil(p.last.mat,MI[p.last.id].g));act='start'}
+   if(i<0){i=S.printers.findIndex(p=>p&&!p.job&&inesMat(p));act='start'}
    if(i>=0){e.target=i;e.act=act;e.path=nav(e.g.position,[PSLOT[i],PSZ]);e.st='go';return}goHome(e);break}
   case 'go':e.g.rotation.y=Math.PI;e.st='work';e.t=1.2;break;
-  case 'work':{const p=S.printers[e.target];if(p){if(e.act==='clean'&&p.job&&p.job.fail){p.job=null;bubble(e,'Plateau nettoyé')}else if(e.act==='start'&&!p.job&&p.last&&hasFil(p.last.mat,MI[p.last.id].g)){launch(e.target,p.last.id,p.last.mat);bubble(e,'Impression relancée')}}e.st='idle';e.t=.5;break}}}
+  case 'work':{const p=S.printers[e.target];if(p){if(e.act==='clean'&&p.job&&p.job.fail){p.job=null;bubble(e,'Plateau nettoyé')}else if(e.act==='start'&&!p.job&&inesMat(p)){const k=inesMat(p);launch(e.target,p.last.id,k);bubble(e,isSp(k)?`Relancé en ${spOf(k).name.toLowerCase()} ✨`:'Impression relancée')}}e.st='idle';e.t=.5;break}}}
 function updStaff(dt){const c=queue[0];
- if(staffObjs.lea&&c){if(c.st==='counter'&&!c.path.length){leaT+=dt;if(leaT>.8){leaT=0;const it=counterItems.find(i=>!i.scanned);if(it)scan(it)}}else if(c.st==='pay'){leaT+=dt;if(leaT>1.5){leaT=0;completePay(c,c.total)}}}
- if(staffObjs.tom)updTom(staffObjs.tom,dt);if(staffObjs.ines)updInes(staffObjs.ines,dt)}
+ if(staffObjs.lea&&c){if(c.st==='counter'&&!c.path.length){leaT+=dt;if(leaT>.8/spd('lea')){leaT=0;const it=counterItems.find(i=>!i.scanned);if(it)scan(it)}}else if(c.st==='pay'){leaT+=dt;if(leaT>1.5/spd('lea')){leaT=0;completePay(c,c.total)}}}
+ if(staffObjs.tom)updTom(staffObjs.tom,dt*spd('tom'));if(staffObjs.ines)updInes(staffObjs.ines,dt*spd('ines'))}
 function makeCar(){const g=new THREE.Group(),col=rnd(['#e63946','#3a86ff','#ffbe0b','#f4f1ea','#2a2b30','#2a9d8f']);
  g.add(mk(B(3.6,.6,1.6),col,0,.55,0),mk(B(2,.5,1.4),col,-.2,1.05,0),mk(B(2.04,.36,1.42),mat('#9fc4d6',{roughness:.1,metalness:.3}),-.2,1.07,0,false));
  for(const [x,z] of [[-1.15,.8],[1.15,.8],[-1.15,-.8],[1.15,-.8]]){const w=mk(CY(.32,.32,.22,14),'#1b1b1f',x,.32,z);w.rotation.x=Math.PI/2;g.add(w)}return g}
 
 /* ================= factures ================= */
-function addBills(D){const wages=STAFF.reduce((a,d)=>a+(S.staff[d.id]?d.wage:0),0),nP=S.printers.filter(Boolean).length,nS=shelves().length;
+function addBills(D){const wages=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0),nP=S.printers.filter(Boolean).length,nS=shelves().length;
  for(const[l,a] of [['Loyer',S.expanded?4500:3000],['Électricité',400*nP+100*nS],['Salaires',wages]])if(a>0)S.bills.push({id:S.billSeq++,label:l,day:D,amount:a,due:D+2,late:0})}
 function lateFees(){let n=0;for(const b of S.bills){const over=S.day-b.due;if(over>0&&b.late<over){b.amount=Math.round(b.amount*Math.pow(1.1,over-b.late));b.late=over;n++}}return n}
 function payBill(id){const b=S.bills.find(x=>x.id===id);if(!b||S.money<b.amount)return;S.money-=b.amount;S.bills=S.bills.filter(x=>x!==b);goal('bills');sfx.cash();toast(`${b.label} payé : −${eur(b.amount)}`);save()}
@@ -1087,9 +1090,14 @@ function pcFurn(){const L=lvl(),np=countPrn(),pc=[0,15000,30000,50000,80000][np]
  h+=row('Imprimante 3D fermée',np>=5?'<em>Maximum</em>':L<plv?`<em>Niveau ${plv}</em>`:free<=0?'<em>Plus de place</em>':buyB('buyp','',pc),`Tu en as ${np} sur 5. Elle s’installe sur l’établi du fond.${free<=0&&np<5?' Agrandis la boutique pour en ajouter.':''}`,L<plv);
  for(const t of Object.keys(FT)){const d=FT[t],n=countFurn(t);h+=row(d.name,n>=d.max?'<em>Maximum</em>':L<d.lvl?`<em>Niveau ${d.lvl}</em>`:buyB('buyf',t,d.cost),`${d.desc} Tu en as ${n}.`,L<d.lvl)}
  return h}
-function pcStaff(){const L=lvl(),tot=STAFF.reduce((a,d)=>a+(S.staff[d.id]?d.wage:0),0);
+function pcStaff(){const L=lvl(),tot=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0);
  return `<p class="note">Embaucher est gratuit, mais chaque employé a un salaire journalier ajouté à tes factures du soir. Salaires actuels : ${eur(tot)} par jour.</p>`
- +STAFF.map(d=>{const h=!!S.staff[d.id];return row(`${d.name}, ${d.role}`,h?`<button class="buy alt" data-a="fire" data-id="${d.id}">Renvoyer</button>`:L<d.lvl?`<em>Niveau ${d.lvl}</em>`:`<button class="buy" data-a="hire" data-id="${d.id}">Embaucher</button>`,`${d.desc} Salaire : ${eur(d.wage)} par jour.`,L<d.lvl&&!h)}).join('')}
+ +`<p class="note">Fais-les progresser : chaque formation les rend beaucoup plus rapides (×1,6 puis ×2,3), mais leur salaire augmente de 30 %.</p>`
+ +STAFF.map(d=>{const h=!!S.staff[d.id],l=sLv(d.id),nx=l<3?upCost(d,l+1):0,nl=Math.min(12,d.lvl+l*2);
+  const up=l>=3?'<em>Expert ★★★</em>':L<nl?`<em>Formation niv. ${nl}</em>`:`<button class="buy" data-a="staffup" data-id="${d.id}"${S.money<nx?' disabled':''}>Former · ${eur(nx)}</button>`;
+  const best=d.id==='ines'?`<button class="buy${S.bestFil?'':' alt'}" data-a="bestfil">${S.bestFil?'Meilleur filament ✓':'Meilleur filament : non'}</button>`:'';
+  const right=h?`<span class="bb">${up}${best}<button class="buy alt" data-a="fire" data-id="${d.id}">Renvoyer</button></span>`:L<d.lvl?`<em>Niveau ${d.lvl}</em>`:`<button class="buy" data-a="hire" data-id="${d.id}">Embaucher</button>`;
+  return row(`${d.name}, ${d.role} ${'★'.repeat(l)}`,right,`${d.desc} ${SLV[l-1]} : vitesse ×${fr([1,1.6,2.3][l-1])}. Salaire : ${eur(wageOf(d))} par jour.${l<3?` Après formation : ${eur(Math.round(d.wage*(1+.3*l)/10)*10)} par jour.`:''}`,L<d.lvl&&!h)}).join('')}
 function pcBills(){if(!S.bills.length)return '<p class="note">Aucune facture à payer. Chaque soir, le loyer, l’électricité et les salaires arrivent ici. Paie-les avant l’échéance, sinon +10 % par jour de retard.</p>';
  const tot=S.bills.reduce((a,b)=>a+b.amount,0);
  return `<button class="big" data-a="payall"${S.money<tot?' disabled':''}>Tout payer · ${eur(tot)}</button><p class="note" style="margin-top:10px">Paie avant l’échéance, sinon +10 % par jour de retard.${S.money<tot?' Il te manque '+eur(tot-S.money)+' pour tout payer.':''}</p>`
@@ -1105,7 +1113,7 @@ function pcLic(){const L=lvl();return `<p class="note">Pour vendre l’impressio
 function pcUps(){const L=lvl();return UPS.map(u=>{const d=u.done(),c=u.cost(),need=u.lvl(),lk=L<need;return row(u.name,d?'<em>Fait</em>':lk?`<em>Niveau ${need}</em>`:buyB('up',u.id,c),u.desc(),lk&&!d)}).join('')}
 function pcDeco(){const L=lvl();return `<p class="note">Une boutique plus jolie attire plus de monde. Bonus actuel : +${Math.round((attract()-1)*100)} % de clients. Les plantes, le Benchy géant et la table Nouveautés sont dans l’onglet Meubles.</p>`
  +DECO.map(d=>{const own=S.deco[d.id],lk=L<d.lvl;return row(d.name,own?'<em>Installé</em>':lk?`<em>Niveau ${d.lvl}</em>`:buyB('deco',d.id,d.cost),d.desc,lk&&!own)}).join('')}
-function pcBilan(){const t=S.today,L=lvl(),wages=STAFF.reduce((a,d)=>a+(S.staff[d.id]?d.wage:0),0),nP=S.printers.filter(Boolean).length,nS=shelves().length;
+function pcBilan(){const t=S.today,L=lvl(),wages=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0),nP=S.printers.filter(Boolean).length,nS=shelves().length;
  return `<div class="sum"><div><span>Niveau</span><b>${L}${L<12?` · ${Math.floor(S.xp)} / ${lvlXp(L+1)} XP`:''}</b></div><div><span>Clients servis aujourd’hui</span><b>${t.cl}</b></div><div><span>Objets vendus</span><b>${t.n}</b></div><div><span>Séances de peinture</span><b>${t.paint}</b></div><div><span>Commandes clients livrées</span><b>${t.ord||0}</b></div><div><span>Ventes du jour</span><b>${eur(t.ca)}</b></div><div><span>Clients repartis sans rien</span><b>${t.lost}</b></div>
  <div><span>Facture de ce soir : loyer</span><b>${eur(S.expanded?4500:3000)}</b></div><div><span>Facture de ce soir : électricité</span><b>${eur(400*nP+100*nS)}</b></div><div><span>Facture de ce soir : salaires</span><b>${eur(wages)}</b></div></div><div class="row"><b>Filaments rares trouvés : ${Object.keys(S.found).length}/5</b><span class="coll">${SPECIALS.map(s=>S.found[s.id]?`<i style="background:${s.bg}"></i>`:'<i>?</i>').join('')}</span></div><p class="note">Chaque euro encaissé rapporte 1 point d’expérience.</p>`}
 const PCT=[['cmd','Commandes',pcOrders],['meubles','Meubles',pcFurn],['staff','Employés',pcStaff],['bills','Factures',pcBills],['prix','Prix',pcPrices],['lic','Licences',pcLic],['up','Améliorations',pcUps],['deco','Déco',pcDeco],['bilan','Bilan',pcBilan]];
@@ -1137,7 +1145,9 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='order')return order(b.dataset.k);
  if(a==='buyf'){const d=FT[id];if(!d||S.money<d.cost||lvl()<d.lvl||countFurn(id)>=d.max)return;S.money-=d.cost;S.deliv.push({kind:'furn',ft:id,eta:3+Math.random()*2});goal('furn');toast(d.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
  if(a==='buyp'){const np=countPrn(),c=[0,15000,30000,50000,80000][np];if(np>=5||S.money<c)return;S.money-=c;S.deliv.push({kind:'printer',eta:3+Math.random()*2});goal('furn');toast('Imprimante commandée : livraison devant la porte');sfx.cash();save();return openPC()}
- if(a==='hire'){const d=STAFF.find(x=>x.id===id);if(!d||lvl()<d.lvl)return;S.staff[id]=true;buildStaff();toast(`${d.name} est embauché${d.id==='tom'?'':'e'} ! Salaire : ${eur(d.wage)} par jour`,'gold');sfx.cash();save();return openPC()}
+ if(a==='hire'){const d=STAFF.find(x=>x.id===id);if(!d||lvl()<d.lvl)return;S.staff[id]=true;buildStaff();toast(`${d.name} est embauché${d.id==='tom'?'':'e'} ! Salaire : ${eur(wageOf(d))} par jour`,'gold');sfx.cash();save();return openPC()}
+ if(a==='bestfil'){S.bestFil=!S.bestFil;toast(S.bestFil?'Inès utilisera toujours ton meilleur filament (or, arc-en-ciel…), sinon du PLA':'Inès relancera avec le filament d’origine');save();return openPC()}
+ if(a==='staffup'){const d=STAFF.find(x=>x.id===id),l=sLv(id);if(!d||!S.staff[id]||l>=3||lvl()<Math.min(12,d.lvl+l*2))return;const c=upCost(d,l+1);if(S.money<c)return;S.money-=c;S.slv=S.slv||{};S.slv[id]=l+1;buildStaff();toast(`${d.name} est maintenant ${SLV[l].toLowerCase()} ! Vitesse ×${fr([1,1.6,2.3][l])}`,'gold');confetti();sfx.lvl();save();return openPC()}
  if(a==='fire'){delete S.staff[id];buildStaff();toast('Employé renvoyé');save();return openPC()}
  if(a==='pay1'){payBill(+id);return openPC()}
  if(a==='payall'){payAll();return openPC()}
