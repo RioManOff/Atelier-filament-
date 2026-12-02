@@ -354,7 +354,7 @@ if(!Array.isArray(S.orders))S.orders=[];if(!S.found||typeof S.found!=='object')S
 if(S.exp==null)S.exp=S.expanded?3:0;if(!S.eco2){if(had&&S.prices)for(const k in S.prices)S.prices[k]=Math.max(10,Math.round(S.prices[k]/20)*10);S.eco2=1}if(S.aexp==null)S.aexp=0;while(S.printers.length<14)S.printers.push(null);for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
 const P={x:S.pos.x,z:S.pos.z,yaw:S.pos.yaw,pitch:S.pos.pitch};
 function save(){S.pos={x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3)};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const xpM=()=>(S.up.xp1?1.3:1)*(S.up.xp2?1.5:1),xpOf=c=>c/200*xpM(),MAXL=1000000,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
+const xpM=()=>(S.up.xp1?1.3:1)*(S.up.xp2?1.5:1),xpOf=c=>c/400*xpM(),MAXL=1000000,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
 const lvlXp=n=>40*(n-1)**2;
 const market=id=>r10(MI[id].val*S.mf[id]);
 const shelfPrice=(id,k)=>r10(S.prices[id]*matMult(k));
@@ -1404,7 +1404,7 @@ function pcDeco(){const L=lvl();return `<p class="note">Une boutique plus jolie 
  +DECO.map(d=>{const own=S.deco[d.id],lk=L<d.lvl;return row(d.name,own?'<em>Installé</em>':lk?`<em>Niveau ${d.lvl}</em>`:buyB('deco',d.id,d.cost),d.desc,lk&&!own)}).join('')}
 function pcBilan(){const t=S.today,L=lvl(),wages=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0),nP=S.printers.filter(Boolean).length,nS=shelves().length;
  return `<div class="sum"><div><span>Niveau</span><b>${L}${L<MAXL?` · ${Math.floor(S.xp)} / ${lvlXp(L+1)} XP`:''}</b></div><div><span>Clients servis aujourd’hui</span><b>${t.cl}</b></div><div><span>Objets vendus</span><b>${t.n}</b></div><div><span>Séances de peinture</span><b>${t.paint}</b></div><div><span>Commandes clients livrées</span><b>${t.ord||0}</b></div><div><span>Ventes du jour</span><b>${eur(t.ca)}</b></div><div><span>Clients repartis sans rien</span><b>${t.lost}</b></div>
- <div><span>Facture de ce soir : loyer</span><b>${eur(rentP())}</b></div><div><span>Facture de ce soir : électricité</span><b>${eur(elecB(nS))}</b></div><div><span>Facture de ce soir : salaires</span><b>${eur(wages)}</b></div></div><div class="row"><b>Filaments rares trouvés : ${Object.keys(S.found).length}/${SPECIALS.length}</b><span class="coll">${SPECIALS.map(s=>S.found[s.id]?`<i style="background:${s.bg}"></i>`:'<i>?</i>').join('')}</span></div><p class="note">Chaque euro encaissé rapporte 0,5 point d’expérience.</p>`}
+ <div><span>Facture de ce soir : loyer</span><b>${eur(rentP())}</b></div><div><span>Facture de ce soir : électricité</span><b>${eur(elecB(nS))}</b></div><div><span>Facture de ce soir : salaires</span><b>${eur(wages)}</b></div></div><div class="row"><b>Filaments rares trouvés : ${Object.keys(S.found).length}/${SPECIALS.length}</b><span class="coll">${SPECIALS.map(s=>S.found[s.id]?`<i style="background:${s.bg}"></i>`:'<i>?</i>').join('')}</span></div><p class="note">Chaque euro encaissé rapporte 0,25 point d’expérience.</p>`}
 const TROPH=[
  {id:'c10',name:'Premiers clients',desc:'Servir 10 clients',goal:10,v:()=>S.stats.cl,rew:2000},
  {id:'c100',name:'Boutique populaire',desc:'Servir 100 clients',goal:100,v:()=>S.stats.cl,rew:10000},
