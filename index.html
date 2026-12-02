@@ -313,6 +313,7 @@ const FT={
  plant:{name:'Plante verte',rect:[-.3,.3,-.3,.3],cost:4000,lvl:1,max:4,bonus:.015,desc:'+1,5 % de clients chacune.'},
  promo:{name:'Table « Nouveautés »',rect:[-.58,.58,-.58,.58],cost:9000,lvl:2,max:2,bonus:.03,desc:'Met tes plus belles pièces en avant. +3 % de clients.'},
  paint:{name:'Table de peinture',rect:[-.4,1.05,-.95,.95],solid:[-.38,.38,-.92,.92],cost:20000,lvl:3,max:1,desc:'Des clients viennent peindre des figurines et paient une séance (le prix monte avec ton niveau).'},
+ caisse:{name:'Caisse supplémentaire',rect:[-1.2,.8,-.9,.9],solid:[-.38,.38,-.85,.85],cost:25000,lvl:3,max:2,desc:'Une caisse de plus (3 caisses maximum). Les clients vont à la file la plus courte. Tu encaisses toi-même ; la caissière reste à la caisse principale.'},
  statue:{name:'Benchy géant',rect:[-.5,.5,-.5,.5],cost:30000,lvl:4,max:1,bonus:.06,desc:'La mascotte de l’impression 3D. +6 % de clients.'}};
 const STAND=[.3,1.15,-.84,.84];
 const STAFF=[
@@ -844,6 +845,7 @@ function makeFurn(type,gm){const g=new THREE.Group(),cs=!gm,a=(geo,c,x,y,z)=>{co
  else if(type==='plant'){a(CY(.25,.19,.46,16),'#c8643c',0,.23,0);a(CY(.26,.26,.04,16),'#b5562f',0,.45,0);a(CY(.23,.23,.01,16),'#4a3324',0,.465,0);
   for(let n=0;n<8;n++){const an=n/8*Math.PI*2+.3,h=.75+(n%3)*.22,r=.12+(n%2)*.1;const st=a(CY(.012,.012,h-.45,5),'#3d7a3a',Math.cos(an)*r*.5,.45+(h-.45)/2,Math.sin(an)*r*.5);st.rotation.set(Math.sin(an)*.25,0,-Math.cos(an)*.25);
    const lf=a(SPH(.16,10,6),n%2?'#3f8f45':'#2f7a3a',Math.cos(an)*r,h,Math.sin(an)*r);lf.scale.set(1.25,.12,.8);lf.rotation.set(Math.sin(an)*.6,-an,-Math.cos(an)*.6)}if(!gm)g.add(blob(.9,.9))}
+ else if(type==='caisse'){a(B(.76,1,1.7),C.teal,0,.5,0);a(B(.84,.06,1.78),'#efe9df',0,1.03,0);a(B(.36,.12,.38),C.dark,.12,CTOP+.06,-.5);a(B(.05,.24,.32),C.dark,.2,CTOP+.36,-.5);a(B(.04,.16,.04),C.dark,.18,CTOP+.2,-.5);if(!gm)g.add(blob(1.2,2))}
  else if(type==='statue'){a(CY(.45,.5,.5,24),C.white,0,.25,0);const b=mk(itemGeo('benchy'),gm||itemMat('c0'),0,.5,0,cs);b.scale.setScalar(3.6);g.add(b);if(!gm)g.add(blob(1.4,1.4))}
  else if(type==='promo'){a(CY(.55,.55,.06,28),C.wood,0,.72,0);a(CY(.07,.1,.7,10),C.dark,0,.35,0);a(CY(.32,.32,.03,20),C.dark,0,.015,0);a(CY(.03,.03,.2,8),C.dark,-.05,.85,-.02);a(CY(.2,.2,.035,20),C.wood,-.05,.96,-.02);
   if(!gm){[['lamp','c1',-.05,-.02,.98],['dragon','c3',.24,.2,.75],['vase','c5',.06,-.36,.75],['rocket','c7',-.34,.22,.75]].forEach(([id,k,x,z,y])=>{const it=itemMesh(id,k);it.position.set(x,y,z);it.rotation.y=Math.PI/2;g.add(it)});const tg=mk(PL(.62,.16),basic(promoT),.4,.9,0,false);tg.rotation.y=Math.PI/2;g.add(tg);g.add(blob(1.5,1.5))}}
@@ -856,6 +858,8 @@ function buildFurn(){FO.forEach(o=>scene.remove(o.g));FO=new Map();furnSolids=[]
    for(let k=0;k<n;k++){const L=k>>1,cz=CZ[k%2],items=new THREE.Group();items.position.set(0,LEVELS[L],cz);g.add(items);
     const hit=hitbox(.46,.46,.78,0,LEVELS[L]+.23,cz,{t:'comp',u:f.u,k});g.add(hit);o.comps.push({items,hit,vn:null})}}
   else{const Rr=T.solid||T.rect;o.hit=hitbox(Rr[1]-Rr[0],1.3,Rr[3]-Rr[2],(Rr[0]+Rr[1])/2,.65,(Rr[2]+Rr[3])/2,{t:'furn',u:f.u});g.add(o.hit)}
+  if(f.type==='caisse'){o.scrT=ctex(256,128,()=>{});const sc=mk(PL(.3,.21),basic(o.scrT),.17,CTOP+.36,-.5,false);sc.rotation.y=-Math.PI/2;g.add(sc);const sc2=mk(PL(.3,.21),basic(o.scrT),.23,CTOP+.36,-.5,false);sc2.rotation.y=Math.PI/2;g.add(sc2);
+   o.regHit=hitbox(.5,.55,.5,.15,CTOP+.26,-.5,{t:'reg',r:f.u});g.add(o.regHit);const R=REG(f.u);regShowK(f.u,R.sa||'Caisse '+(1+regKeys().indexOf(f.u)),R.sb||'')}
   FO.set(f.u,o);if(T.shelf)for(let k=0;k<f.c.length;k++){renderComp(f.u,k);drawTag(f.u,k)}}
  rebuildColliders();NAV=buildNav()}
 const CG={};
@@ -1112,7 +1116,7 @@ function rollMyst(){let s=roll1();if(S.up.lucky){const t=roll1();if(t.mult>s.mul
 function openMyst(){if(!S.held||S.held.kind!=='myst')return;S.held=null;renderHeld();const s=rollMyst();goal('myst');paused=true;
  modal(`<div class="myst"><div class="spool" style="--c:${s.bg}"></div><p class="rar r-${s.id}">${s.rar}</p><h2>${s.name}</h2><p>+${mystG()} g de filament spécial. Les objets imprimés avec se vendent <b>×${fr(s.mult)}</b>. Choisis-le dans le menu de l’imprimante.</p><button class="big" data-m="ok">Génial !</button></div>`);
  sfx.rev();save()}
-function pickFurn(u){const f=FU(u);if(!f||S.held)return;
+function pickFurn(u){const f=FU(u);if(!f||S.held)return;if(f.type==='caisse'&&REG(u).q.length)return toast('Des clients attendent à cette caisse');
  if(f.type==='paint'&&custs.some(c=>c.seatKey&&c.seatKey.startsWith(f.u+':')))return toast('Des clients peignent : attends qu’ils partent');
  S.furn=S.furn.filter(x=>x!==f);S.held={kind:'furn',ft:f.type,u:f.u,r:f.r};if(f.c&&f.c.some(Boolean))S.held.c=f.c.map(x=>x&&{...x});buildFurn();renderHeld();ghostKey='';sfx.pick();save()}
 function rotGhost(){const H=S.held;if(!H||H.kind!=='furn')return;H.r=((H.r||0)+1)%4;ghostKey='';sfx.key()}
@@ -1127,7 +1131,7 @@ function sellPrinter(i){const pr=S.printers[i];if(!pr||pr.job)return;if(S.printe
  if(sellArm.i!==i||performance.now()-sellArm.t>3000){sellArm={i,t:performance.now()};return toast(`Touche encore « Vendre » pour vendre ta ${prnOf(pr).name.toLowerCase()} (${eur(prnOf(pr).cost/2)})`)}
  const v=Math.round(prnOf(pr).cost/2);S.money+=v;S.printers[i]=null;sellArm={i:-1,t:0};buildPrinters();sfx.cash();floatText(PS[i].x,BTOP+1,PS[i].z,'+'+eur(v));toast(`Imprimante vendue : +${eur(v)}`,'gold');save()}
 let sellFArm={u:-1,t:0};
-function sellFurn(u){const f=FU(u);if(!f)return;const T=FT[f.type];
+function sellFurn(u){const f=FU(u);if(!f)return;const T=FT[f.type];if(f.type==='caisse'&&REG(u).q.length)return toast('Des clients attendent à cette caisse');
  if(T.shelf){if(f.c.some(Boolean))return toast('Vide l’étagère avant de la vendre');if(shelves().length<=1)return toast('Garde au moins une étagère !')}
  if(f.type==='paint'&&custs.some(c=>c.seatKey&&c.seatKey.startsWith(f.u+':')))return toast('Des clients peignent : attends qu’ils partent');
  if(sellFArm.u!==u||performance.now()-sellFArm.t>3000){sellFArm={u,t:performance.now()};return toast(`Touche encore « Vendre » pour vendre : ${T.name.toLowerCase()} (${eur(T.cost/2)})`)}
@@ -1144,7 +1148,15 @@ function drawSignTex(){const x=signT.cx;x.fillStyle=S.open?'#2a9d5c':'#c1121f';x
 function setName(n){S.name=String(n||'').replace(/\s+/g,' ').trim().slice(0,22)||'Atelier Filament';facadeT.redraw();matT.redraw();document.title=S.name;save()}
 
 /* ================= clients ================= */
-let custs=[],queue=[],counterItems=[],bubs=[],cars=[];
+let custs=[],bubs=[],cars=[];
+const REGM=new Map(),REG=k=>{if(!REGM.has(k))REGM.set(k,{q:[],items:[]});return REGM.get(k)};
+const regKeys=()=>[0,...S.furn.filter(f=>f.type==='caisse').map(f=>f.u)];
+function regGeo(k){if(!k)return{Q:QUEUE,item:q=>[q<5?CIX:2.72,(q%5)*.3],pay:[2.68,1.85],fC:Math.PI/2,fQ:0,r:0};const f=FU(k);if(!f)return null;
+ const W=(lx,lz)=>{const[dx,dz]=rotXZ(lx,lz,f.r);return[f.x+dx,f.z+dz]};
+ return{Q:[[-.8,.35],[-.8,-.5],[-.8,-1.35],[-.8,-2.2]].map(p=>W(p[0],p[1])),item:q=>W(q<5?-.18:.08,.6-(q%5)*.27),pay:W(.15,-.5),fC:Math.PI/2+f.r*Math.PI/2,fQ:f.r*Math.PI/2,r:f.r}}
+function regShowK(k,a,b){if(!k)return regShow(a,b);const R=REG(k);R.sa=a;R.sb=b||'';const o=FO.get(k);if(!o||!o.scrT)return;const x=o.scrT.cx;x.fillStyle='#0f2a2c';x.fillRect(0,0,256,128);txt(x,a,128,52,'800 40px Nunito, sans-serif','#7dffb2');if(b)txt(x,b,128,98,'700 24px Nunito, sans-serif','#7dffb2');o.scrT.needsUpdate=true}
+const allItems=()=>[...REGM.values()].flatMap(R=>R.items);
+let payK=0;
 const SHIRTS=['#3a86ff','#ffbe0b','#8ac926','#9b5de5','#f15bb5','#00bbf9','#e76f51','#ef476f','#ffffff','#2a9d8f','#264653','#f4a261'],SKINS=['#f1c7a3','#e0ac69','#c68642','#8d5524','#5c3a21','#f6d5bd'],HAIRS=['#2a1d16','#6b3e26','#d8b06a','#111111','#b23a48','#9a9a9a','#e2725b','#3d2b1f'],PANTS=['#2b2d42','#3d405b','#5a4632','#1d3557','#6c757d','#7f5539'];
 const SHOES=['#1b1b1f','#f4f1ea','#8a5a3c','#3a86ff','#e63946','#6c757d'],ACCC=['#e63946','#3a86ff','#ffbe0b','#2a9d8f','#1b1b1f','#9b5de5','#ff5d3a'],ACCS=[null,null,null,'cap','beanie','glasses','backpack','glasses',null];
 const personMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6});
@@ -1221,22 +1233,23 @@ function decide(c){const f=c.ref&&FU(c.ref.u),k=f&&f.c[c.ref.k];
  if(c.cart.length>=c.want)return finish(c);
  c.st='pick'}
 function finish(c){if(!c.cart.length){bubble(c,c.tries?'Bof, rien pour moi 😐':'Les rayons sont vides… 😞','bad');S.today.lost++;return leave(c)}
- queue.push(c);c.st='queue';c.pat=0;c.inLine=false;c.path=nav(c.g.position,QUEUE[Math.min(queue.length-1,QUEUE.length-1)])}
-function placeQueue(){queue.forEach((c,i)=>{if(c.st!=='queue')return;const q=QUEUE[Math.min(i,QUEUE.length-1)];c.path=c.inLine?[q]:nav(c.g.position,q)})}
-function toCounter(c){c.st='counter';c.pat=0;clearHand(c);
- counterItems=c.cart.map((it,q)=>{const m=itemMesh(it.id,it.mat);m.position.set(q<5?CIX:2.72,CTOP,(q%5)*.3);m.rotation.y=Math.PI/2;
-  const int={t:'citem'},h=hitbox(.32,.46,.3,m.position.x,CTOP+.2,m.position.z,int);scene.add(m,h);popIn(m,.25);const rec=Object.assign({},it,{m,hit:h,scanned:false});int.it=rec;return rec});
- regShow(`${c.cart.length} article${c.cart.length>1?'s':''}`,'à scanner');if(!staffObjs.lea)toast('Un client attend à la caisse')}
-function scan(rec){const c=queue[0];if(!rec||rec.scanned||!c||c.st!=='counter')return;rec.scanned=true;scene.remove(rec.m,rec.hit);sfx.scan();goal('scan');
- const done=counterItems.filter(i=>i.scanned),tot=done.reduce((a,i)=>a+i.price,0);regShow(eur(tot),`${done.length}/${counterItems.length} scanné${done.length>1?'s':''}`);
- if(done.length===counterItems.length)startPay(c,tot)}
+ let k=0,best=1e9;for(const kk of regKeys()){const G=regGeo(kk);if(!G)continue;const n=REG(kk).q.length;if(n<best){best=n;k=kk}}
+ const R=REG(k),Q=regGeo(k).Q;c.reg=k;R.q.push(c);c.st='queue';c.pat=0;c.inLine=false;c.path=nav(c.g.position,Q[Math.min(R.q.length-1,Q.length-1)])}
+function placeQueue(k){const G=regGeo(k);if(!G)return;REG(k).q.forEach((c,i)=>{if(c.st!=='queue')return;const q=G.Q[Math.min(i,G.Q.length-1)];c.path=c.inLine?[q]:nav(c.g.position,q)})}
+function toCounter(c){c.st='counter';c.pat=0;clearHand(c);const k=c.reg||0,G=regGeo(k),R=REG(k);
+ R.items=c.cart.map((it,q)=>{const m=itemMesh(it.id,it.mat),[ix,iz]=G.item(q);m.position.set(ix,CTOP,iz);m.rotation.y=Math.PI/2+G.r*Math.PI/2;
+  const int={t:'citem'},h=hitbox(.32,.46,.3,m.position.x,CTOP+.2,m.position.z,int);scene.add(m,h);popIn(m,.25);const rec=Object.assign({},it,{m,hit:h,scanned:false,reg:k});int.it=rec;return rec});
+ regShowK(k,`${c.cart.length} article${c.cart.length>1?'s':''}`,'à scanner');if(!staffObjs.lea||k)toast(k?'Un client attend à une caisse supplémentaire':'Un client attend à la caisse')}
+function scan(rec){if(!rec)return;const k=rec.reg||0,R=REG(k),c=R.q[0];if(rec.scanned||!c||c.st!=='counter')return;rec.scanned=true;scene.remove(rec.m,rec.hit);sfx.scan();goal('scan');
+ const done=R.items.filter(i=>i.scanned),tot=done.reduce((a,i)=>a+i.price,0);regShowK(k,eur(tot),`${done.length}/${R.items.length} scanné${done.length>1?'s':''}`);
+ if(done.length===R.items.length)startPay(c,tot)}
 function startPay(c,tot){c.st='pay';c.total=tot;c.method=Math.random()<.55?'card':'cash';
  if(c.method==='cash'){const opts=[500,1000,2000,5000,10000].map(b=>Math.ceil(tot/b)*b).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);c.given=rnd(opts)}
- regShow(eur(tot),c.method==='card'?'carte bancaire':'espèces : '+eur(c.given));if(!staffObjs.lea)openPay()}
+ const k=c.reg||0;regShowK(k,eur(tot),c.method==='card'?'carte bancaire':'espèces : '+eur(c.given));if(!staffObjs.lea||k)openPay(k)}
 let payBuf='',given=[];
 const DEN=[5000,2000,1000,500,200,100,50,20,10];
 const denL=v=>v>=100?v/100+' €':v+' c';
-function openPay(){const c=queue[0];if(!c||c.st!=='pay')return;payBuf='';given=[];
+function openPay(k){if(typeof k!=='number')k=payK;const c=REG(k).q[0];if(!c||c.st!=='pay')return;payK=k;payBuf='';given=[];
  if(c.method==='card')showPanel('pay','Paiement par carte',`<div class="paytop"><span>Total à encaisser</span><b>${eur(c.total)}</b></div>
  <div class="tpe"><div class="tpeS"><small>Tape le montant</small><b id="tpeV">0,00 €</b></div>
  <div class="keys">${['1','2','3','4','5','6','7','8','9',',','0','del'].map(k=>`<button class="${k==='del'?'sm':''}" data-a="key" data-k="${k}">${k==='del'?'Effacer':k}</button>`).join('')}</div>
@@ -1251,27 +1264,27 @@ function key(k){if(k==='del')payBuf=payBuf.slice(0,-1);
  else{const[a,b]=payBuf.split(',');if(b!==undefined&&b.length>=2)return;if(b===undefined&&(a||'').length>=5)return;payBuf=payBuf==='0'?k:payBuf+k}
  const el=$('#tpeV');if(el)el.textContent=(payBuf||'0,00')+' €';sfx.key()}
 function parseBuf(){const[a,b='']=payBuf.split(',');return(parseInt(a||'0',10)||0)*100+(parseInt((b+'00').slice(0,2),10)||0)}
-function cardOk(){const c=queue[0];if(!c||c.st!=='pay')return closePanel();
+function cardOk(){const c=REG(payK).q[0];if(!c||c.st!=='pay')return closePanel();
  if(parseBuf()===c.total)return completePay(c,c.total);
  sfx.err();toast('Mauvais montant : le total est '+eur(c.total));payBuf='';const el=$('#tpeV');if(el)el.textContent='0,00 €';
  const t=$('.tpe');if(t){t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}}
 const sumGiven=()=>given.reduce((a,b)=>a+b,0);
 function updCash(){const v=$('#cashV');if(v)v.textContent=eur(sumGiven());const l=$('#cashL');if(l)l.textContent=given.length?given.map(denL).join(' + '):'Touche les billets et les pièces à rendre.'}
-function cashOk(){const c=queue[0];if(!c||c.st!=='pay')return closePanel();const due=c.given-c.total,g=sumGiven();
+function cashOk(){const c=REG(payK).q[0];if(!c||c.st!=='pay')return closePanel();const due=c.given-c.total,g=sumGiven();
  if(g<due){sfx.err();return toast('Il manque '+eur(due-g))}
  if(g>due)toast('Tu as rendu '+eur(g-due)+' de trop');completePay(c,c.given-g)}
-function completePay(c,amount){if(queue[0]!==c||c.st!=='pay')return;
+function completePay(c,amount){const k=c.reg||0,R=REG(k),G=regGeo(k)||regGeo(0);if(R.q[0]!==c||c.st!=='pay')return;
  S.money+=amount;S.xp+=xpOf(c.total);S.today.n+=c.cart.length;S.today.ca+=amount;S.today.cl++;let tipV=0;if(c.vip){tipV=r10(c.total*.25);S.money+=tipV;S.today.ca+=tipV}if(S.up.tipjar){const t2=r10(c.total*.05);tipV+=t2;S.money+=t2;S.today.ca+=t2}
  S.stats.cl++;S.stats.sold+=c.cart.length;S.stats.ca+=amount+tipV;
- sfx.cash();floatText(2.68,CTOP+.8,1.85,'+'+eur(amount));if(tipV)floatText(2.68,CTOP+1.15,1.85,'Pourboire +'+eur(tipV),'gold');bubble(c,rnd(['Merci ! 😊','Super boutique ! ⭐','À bientôt ! 👋','Je reviendrai ! 😄','Top ! 👍']),'good');setHand(c,null);
- counterItems=[];queue.shift();leave(c);placeQueue();if(panelKind==='pay')closePanel();regShow('Merci !','');goal('pay');checkLevel();save()}
+ sfx.cash();floatText(G.pay[0],CTOP+.8,G.pay[1],'+'+eur(amount));if(tipV)floatText(G.pay[0],CTOP+1.15,G.pay[1],'Pourboire +'+eur(tipV),'gold');bubble(c,rnd(['Merci ! 😊','Super boutique ! ⭐','À bientôt ! 👋','Je reviendrai ! 😄','Top ! 👍']),'good');setHand(c,null);
+ R.items=[];R.q.shift();leave(c);placeQueue(k);if(panelKind==='pay'&&payK===k)closePanel();regShowK(k,'Merci !','');goal('pay');checkLevel();save()}
 function restock(it){const H={kind:'tray',id:it.id,mat:it.mat,n:1};let f=FU(it.u),k=it.k;
  if(!canPut(f,k,H)){f=null;for(const s of shelves()){for(let q=0;q<s.c.length;q++)if(s.c[q]&&canPut(s,q,H)){f=s;k=q;break}if(f)break}
   if(!f)for(const s of shelves()){const q=s.c.findIndex(x=>!x);if(q>=0){f=s;k=q;break}}}
  if(!f)return;putOne(f,k,H);renderComp(f.u,k);drawTag(f.u,k)}
 function giveUp(c){bubble(c,'Trop d’attente ! 😠','bad');S.today.lost++;
- if(queue[0]===c&&(c.st==='counter'||c.st==='pay')){counterItems.forEach(i=>{if(!i.scanned)scene.remove(i.m,i.hit)});counterItems=[];regShow('—','');if(panelKind==='pay')closePanel()}
- c.cart.forEach(restock);c.cart=[];clearHand(c);const i=queue.indexOf(c);if(i>=0)queue.splice(i,1);placeQueue();leave(c)}
+ const k=c.reg||0,R=REG(k);if(R.q[0]===c&&(c.st==='counter'||c.st==='pay')){R.items.forEach(i=>{if(!i.scanned)scene.remove(i.m,i.hit)});R.items=[];regShowK(k,'—','');if(panelKind==='pay'&&payK===k)closePanel()}
+ c.cart.forEach(restock);c.cart=[];clearHand(c);const i=R.q.indexOf(c);if(i>=0)R.q.splice(i,1);placeQueue(k);leave(c)}
 function animWalk(c,dt,moving){const u=c.g.userData;if(moving){c.walk+=dt*8.5;const a=Math.sin(c.walk)*.55;u.legL.rotation.x=a;u.legR.rotation.x=-a;u.armL.rotation.x=-a*.8;u.armR.rotation.x=c.hand?-.75:a*.8;c.g.position.y=Math.abs(Math.cos(c.walk))*.03}
  else{u.legL.rotation.x*=.8;u.legR.rotation.x*=.8;u.armL.rotation.x*=.8;u.armR.rotation.x=c.hand?-.75:u.armR.rotation.x*.8;c.g.position.y=0}}
 function stepTo(c,dt,speed){const p=c.g.position,[tx,tz]=c.path[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
@@ -1285,9 +1298,9 @@ function updCust(c,dt){const p=c.g.position;
   case 'pick':pickComp(c);break;
   case 'go':c.st='look';c.wait=1+Math.random()*.9;c.g.rotation.y=c.face;break;
   case 'look':c.wait-=dt;if(c.wait<=0)decide(c);break;
-  case 'queue':c.inLine=true;c.pat+=dt;if(queue[0]===c)toCounter(c);else if(c.pat>120*patM())giveUp(c);else c.g.rotation.y=0;break;
-  case 'counter':c.pat+=dt;c.g.rotation.y=Math.PI/2;if(c.pat>PAT*patM())giveUp(c);break;
-  case 'pay':c.pat+=dt*.5;c.g.rotation.y=Math.PI/2;if(c.pat>PAT*patM())giveUp(c);break;
+  case 'queue':{c.inLine=true;c.pat+=dt;const G=regGeo(c.reg||0);if(!G){giveUp(c);break}if(REG(c.reg||0).q[0]===c)toCounter(c);else if(c.pat>120*patM())giveUp(c);else c.g.rotation.y=G.fQ;break}
+  case 'counter':c.pat+=dt;c.g.rotation.y=(regGeo(c.reg||0)||regGeo(0)).fC;if(c.pat>PAT*patM())giveUp(c);break;
+  case 'pay':c.pat+=dt*.5;c.g.rotation.y=(regGeo(c.reg||0)||regGeo(0)).fC;if(c.pat>PAT*patM())giveUp(c);break;
   case 'toSeat':{const f=c.seatKey&&FU(+c.seatKey.split(':')[0]);if(!f){c.seatKey=null;c.st='pick';break}c.st='sit';c.wait=rr(35,55);c.g.rotation.y=seatFace(f);break}
   case 'sit':{const u=c.g.userData;u.legL.rotation.x=u.legR.rotation.x=-1.5;u.armR.rotation.x=-1+Math.sin(performance.now()/300)*.15;u.armL.rotation.x=-.9;p.y=-.04;c.wait-=dt;
    if(c.wait<=0){const fee=Math.round(BUD(lvl())*.5/10)*10;S.money+=fee;S.stats.ca+=fee;S.xp+=xpOf(fee);S.today.ca+=fee;S.today.paint++;floatText(p.x,1.9,p.z,'+'+eur(fee));bubble(c,'Merci ! 🎨','good');sfx.coin();leave(c);checkLevel()}break}
@@ -1359,8 +1372,8 @@ function inesPlan(p){if(!p)return null;for(const o of S.orders)if(S.lic[o.m]&&S.
  if(!p.last)return null;const ks=mats(MI[p.last.id]);return ks.length?{id:p.last.id,mat:ks[0]}:null}
 const isPaused=id=>!!(S.pause&&S.pause[id]);
 function restE(e,dt){if(e.st&&e.st!=='idle'){releaseE(e);e.path=[]}if(!moveE(e,dt))goHome(e)}
-function updStaff(dt){const c=queue[0];
- if(staffObjs.lea&&isPaused('lea'))restE(staffObjs.lea,dt);else if(staffObjs.lea&&c){if(c.st==='counter'&&!c.path.length){leaT+=dt;if(leaT>.8/spd('lea')){leaT=0;const it=counterItems.find(i=>!i.scanned);if(it)scan(it)}}else if(c.st==='pay'){leaT+=dt;if(leaT>1.5/spd('lea')){leaT=0;completePay(c,c.total)}}}
+function updStaff(dt){const c=REG(0).q[0];
+ if(staffObjs.lea&&isPaused('lea'))restE(staffObjs.lea,dt);else if(staffObjs.lea&&c){if(c.st==='counter'&&!c.path.length){leaT+=dt;if(leaT>.8/spd('lea')){leaT=0;const it=REG(0).items.find(i=>!i.scanned);if(it)scan(it)}}else if(c.st==='pay'){leaT+=dt;if(leaT>1.5/spd('lea')){leaT=0;completePay(c,c.total)}}}
  for(const e of workers())(isPaused(e.d.id)?restE:updWorker)(e,dt*spd(e.d.id))}
 function workers(){return Object.values(staffObjs).filter(e=>e.d.work)}
 function makeCar(){const g=new THREE.Group(),col=rnd(['#e63946','#3a86ff','#ffbe0b','#f4f1ea','#2a2b30','#2a9d8f']);
@@ -1509,7 +1522,7 @@ function openMenu(){showPanel('menu','Menu',`<div class="row"><b>Se déplacer</b
  <button class="row" data-a="gfx"><b>Graphismes</b><em>${S.gfx==='rapide'?'Rapides':'Beaux'}</em></button>
  <button class="danger" data-a="reset">${resetArm?'Sûr ? Touche encore pour tout effacer':'Recommencer une partie'}</button>`)}
 $('#menuB').addEventListener('click',()=>{audio();resetArm=false;if(panelKind==='menu')closePanel();else openMenu()});
-function resetGame(){custs.forEach(c=>scene.remove(c.g));custs=[];queue=[];counterItems.forEach(i=>scene.remove(i.m,i.hit));counterItems=[];bubs.forEach(b=>b.el.remove());bubs=[];if(van){scene.remove(van.g);van=null}flyers.forEach(f=>scene.remove(f.me));flyers.length=0;floats.forEach(f=>f.el.remove());floats=[];
+function resetGame(){custs.forEach(c=>scene.remove(c.g));custs=[];allItems().forEach(i=>scene.remove(i.m,i.hit));REGM.clear();bubs.forEach(b=>b.el.remove());bubs=[];if(van){scene.remove(van.g);van=null}flyers.forEach(f=>scene.remove(f.me));flyers.length=0;floats.forEach(f=>f.el.remove());floats=[];
  S=fresh();Object.assign(P,S.pos);prevL=1;closePanel();buildAll();save();paused=true;startModal(false)}
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||performance.now()-lastTap<350)return;const a=b.dataset.a,id=b.dataset.id;
  if(a==='tab')return openPC(b.dataset.t);
@@ -1559,6 +1572,9 @@ function validFurn(type,x,z,r,ign){const T=FT[type],Rr=worldRect(T.rect,x,z,r),m
  const g=buildNav([worldRect(T.solid||T.rect,x,z,r)],ign),RE=flood(g,D_IN[0],D_IN[1]);
  const ok=(px,pz)=>{let[i,j]=cellOf(px,pz);[i,j]=nearestFree(i,j,g);return i>=0&&RE[j*NX+i]===1};
  if(!ok(QUEUE[0][0],QUEUE[0][1])||!ok(QUEUE[4][0],QUEUE[4][1]))return false;
+ const cq=(cx,cz,cr)=>{const[dx,dz]=rotXZ(-.8,.35,cr);return ok(cx+dx,cz+dz)};
+ for(const f of others)if(f.type==='caisse'&&!cq(f.x,f.z,f.r))return false;
+ if(type==='caisse'&&!cq(x,z,r))return false;
  for(const f of others){if(FT[f.type].shelf){for(let k=0;k<2;k++){const s=standPt(f,k);if(!ok(s[0],s[1]))return false}}else if(f.type==='paint')for(let k=0;k<2;k++){const s=seatPos(f,k);if(!ok(s[0],s[1]))return false}}
  if(T.shelf)for(let k=0;k<2;k++){const s=standAt(x,z,r,k);if(!ok(s[0],s[1]))return false}
  if(type==='paint')for(let k=0;k<2;k++){const[dx,dz]=rotXZ(.72,k?.45:-.45,r);if(!ok(x+dx,z+dz))return false}
@@ -1598,14 +1614,14 @@ function ctx(tg){const H=S.held,r={p:null,s:null,t:null};
   case 'store':{if(H&&['fil','myst','printer'].includes(H.kind))r.p=storeSpot()?{l:'Ranger dans la réserve',f:storeBox}:{l:'Réserve pleine',dis:1};else if(H)r.p={l:H.kind==='furn'?'Trop grand pour la réserve':'Pas un carton',dis:1};else r.p={l:'Étagère de réserve',dis:1};break}
   case 'sign':r.p={l:S.open?'Fermer la boutique':'Ouvrir la boutique',f:toggleSign};break;
   case 'citem':r.p={l:'Scanner',f:()=>scan(tg.it)};break;
-  case 'reg':r.p=queue[0]&&queue[0].st==='pay'?{l:'Encaisser',f:openPay}:{l:'Rien à encaisser',dis:1};break;
+  case 'reg':{const k=tg.r||0,c=REG(k).q[0];r.p=c&&c.st==='pay'?{l:'Encaisser',f:()=>openPay(k)}:{l:'Rien à encaisser',dis:1};break}
   case 'board':{const o=H&&H.kind==='tray'?S.orders.find(o=>o.m===H.id&&o.mat===H.mat&&H.n>=o.n):null;r.p=o?{l:`Livrer la commande · +${eur(o.reward)}`,f:()=>deliverOrder(o)}:{l:S.orders.length?`Commandes (${S.orders.length})`:'Aucune commande',f:openOrders};break}
   case 'cust':{const c=tg.c;if(!c||!c.smelly)break;r.p=S.spray>0?{l:`Vaporiser (${S.spray})`,f:()=>sprayCust(c)}:{l:'Plus de désodorisant',dis:1};break}}
  if(H&&H.kind==='myst'&&(!r.p||r.p.dis))r.p={l:'Ouvrir la bobine',f:openMyst};
  return r}
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2(),v3=new THREE.Vector3();
 const hl=add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:'#ffbe0b'})));hl.visible=false;
-function hitList(){const a=[rackHit,pcHit,signHit,regHit,boardHit,storeHit];if(S.aexp>=2)a.push(storeHit2);FO.forEach(o=>{o.comps.forEach(c=>a.push(c.hit));if(o.hit)a.push(o.hit)});PR.forEach(p=>{if(p)a.push(p.hit)});if(S.held&&S.held.kind==='printer')a.push(...slotHits);BOXO.forEach(b=>a.push(b.hit));counterItems.forEach(i=>{if(!i.scanned)a.push(i.hit)});custs.forEach(c=>{if(c.hit)a.push(c.hit)});return a}
+function hitList(){const a=[rackHit,pcHit,signHit,regHit,boardHit,storeHit];if(S.aexp>=2)a.push(storeHit2);FO.forEach(o=>{o.comps.forEach(c=>a.push(c.hit));if(o.hit)a.push(o.hit);if(o.regHit)a.push(o.regHit)});PR.forEach(p=>{if(p)a.push(p.hit)});if(S.held&&S.held.kind==='printer')a.push(...slotHits);BOXO.forEach(b=>a.push(b.hit));allItems().forEach(i=>{if(!i.scanned)a.push(i.hit)});custs.forEach(c=>{if(c.hit)a.push(c.hit)});return a}
 function castAt(nx,ny,far,extra){v2.set(nx,ny);ray.setFromCamera(v2,cam);ray.far=far;return ray.intersectObjects([...hitList(),...occList(),...(extra||[])],false)}
 function centerObj(){const h=castAt(0,0,REACH);return h.length&&h[0].object.userData.int?h[0].object:null}
 let cur=null,curObj=null,actP=null,actS=null,actT=null,lastKey='',auto=null;
@@ -1646,7 +1662,7 @@ function updButtons(){const r=ctx(cur);actP=r.p;actS=r.s;actT=r.t;const k=(r.p?r
  pr.style.display=!isTouch&&r.p?'block':'none';pr.textContent=r.p?(r.p.dis?r.p.l:'E · '+r.p.l)+(r.s?'    '+(S.held&&S.held.kind==='furn'?'R':'F')+' · '+r.s.l:'')+(r.t?'    '+(S.held&&S.held.kind==='furn'?'F':'V')+' · '+r.t.l:''):'';
  $('#cross').classList.toggle('on',!!cur)}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
- if(panelKind==='pay'&&queue[0]&&queue[0].method==='card'){if(/^[0-9]$/.test(k))key(k);else if(k===','||k==='.')key(',');else if(k==='backspace')key('del');else if(k==='enter')cardOk()}
+ if(panelKind==='pay'&&REG(payK).q[0]&&REG(payK).q[0].method==='card'){if(/^[0-9]$/.test(k))key(k);else if(k===','||k==='.')key(',');else if(k==='backspace')key('del');else if(k==='enter')cardOk()}
  if(k==='escape'&&panelKind)return closePanel();
  if(blocked())return;if(k.startsWith('arrow')||k===' ')e.preventDefault();keys[k]=true;if(k==='e')doP();if(k==='f')(S.held&&S.held.kind==='furn'?doT:doS)();if(k==='r')rotGhost();if(k==='v'&&!(S.held&&S.held.kind==='furn'))doT()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
@@ -1756,8 +1772,8 @@ function goalPos(){switch(curGoal){
  case 'box':{const b=S.boxes.find(x=>x.kind==='myst');return b?[b.x,(b.y||0)+boxH(b)+.45,b.z]:null}
  case 'stock':{const i=S.printers.findIndex(p=>p&&p.job&&p.job.p>=1&&!p.job.fail);if(!S.held&&i>=0)return[PS[i].x,BTOP+1.05,PS[i].z];if(S.held&&S.held.kind==='tray')for(const f of shelves())for(let k=0;k<f.c.length;k++)if(canPut(f,k,S.held)){const[x,y,z]=compWorld(f,k);return[x,y+.55,z]}return null}
  case 'open':return S.open?null:[.1,2.25,4.72];
- case 'scan':{const it=counterItems.find(i=>!i.scanned);return it?[it.m.position.x,CTOP+.7,it.m.position.z]:null}
- case 'pay':return queue[0]&&queue[0].st==='pay'?[2.68,CTOP+.85,1.85]:null;
+ case 'scan':{const it=allItems().find(i=>!i.scanned);return it?[it.m.position.x,CTOP+.7,it.m.position.z]:null}
+ case 'pay':{for(const k of regKeys()){const c=REG(k).q[0],G=regGeo(k);if(c&&c.st==='pay'&&G)return[G.pay[0],CTOP+.85,G.pay[1]]}return null}
  case 'furn':return[3.35,1.75,-3.86];
  case 'place':{const H=S.held;if(H&&H.kind==='printer'){const i=SLOTI.find(n=>!S.printers[n]&&slotOpen(n));return i!==undefined?[PS[i].x,BTOP+1.05,PS[i].z]:null}if(H&&H.kind==='furn')return null;const b=S.boxes.find(x=>x.kind==='furn'||x.kind==='printer');return b?[b.x,(b.y||0)+boxH(b)+.45,b.z]:null}
  case 'bills':return S.bills.length?[3.35,1.75,-3.86]:null;
@@ -1784,8 +1800,8 @@ function visuals(dt){updPops(dt);updFall(dt);updFlyers(dt);updFloats(dt);updStin
   const ly=BTOP+(p.k==='fast'?.95:1.12);place(p.lab,PS[i].x,ly,PS[i].z,7);if(!p.lab.classList.contains('hide')&&occluded(PS[i].x,ly,PS[i].z))p.lab.classList.add('hide')});
  for(const id in staffObjs){const e=staffObjs[id],g=e.g.position;place(e.lab,g.x,1.78,g.z,8);if(!e.lab.classList.contains('hide')&&occluded(g.x,1.78,g.z))e.lab.classList.add('hide')}
  bubs=bubs.filter(b=>{b.t+=dt;if(b.t>2.4||!b.c.g.parent){b.el.remove();return false}const g=b.c.g.position;place(b.el,g.x,1.95+b.t*.15,g.z,12);if(!b.el.classList.contains('hide')&&occluded(g.x,1.95,g.z))b.el.classList.add('hide');b.el.style.opacity=b.t>1.9?((2.4-b.t)/.5).toFixed(2):'1';return true});
- const f=queue[0],bd=$('#badge');
- if(f&&(f.st==='counter'||f.st==='pay')&&!staffObjs.lea&&!f.path.length){const t=f.st==='pay'?(f.method==='card'?'Paie par carte':'Paie en espèces'):'Attend à la caisse';if(bd.textContent!==t)bd.textContent=t;place(bd,f.g.position.x,2.05,f.g.position.z,14);if(!bd.classList.contains('hide')&&occluded(f.g.position.x,2.05,f.g.position.z))bd.classList.add('hide')}else bd.classList.add('hide');
+ const f=regKeys().map(k=>(!k&&staffObjs.lea)?null:REG(k).q[0]).find(c=>c&&(c.st==='counter'||c.st==='pay')),bd=$('#badge');
+ if(f&&!f.path.length){const t=f.st==='pay'?(f.method==='card'?'Paie par carte':'Paie en espèces'):'Attend à la caisse';if(bd.textContent!==t)bd.textContent=t;place(bd,f.g.position.x,2.05,f.g.position.z,14);if(!bd.classList.contains('hide')&&occluded(f.g.position.x,2.05,f.g.position.z))bd.classList.add('hide')}else bd.classList.add('hide');
  const near=Math.hypot(P.x-1.8,P.z-4.9)<2.2||custs.some(c=>Math.hypot(c.g.position.x-1.8,c.g.position.z-4.9)<2.2);doorK=clamp(doorK+(near?dt:-dt)*2.5,0,1);doorL.position.x=1.4-doorK*.74;doorR.position.x=2.2+doorK*.74;
  const gp=goalPos();marker.visible=!!gp&&!blocked();if(gp){marker.position.set(gp[0],gp[1]+Math.sin(clock*4)*.08,gp[2]);marker.rotation.y+=dt*2}updArrow(gp);
  if(ring.visible)ring.material.opacity=.55+Math.sin(clock*8)*.35;
