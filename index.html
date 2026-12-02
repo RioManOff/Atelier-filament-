@@ -1556,6 +1556,7 @@ function openMenu(){showPanel('menu','Menu',`<div class="row"><b>Se déplacer</b
  <button class="row" data-a="rename"><b>Nom de la boutique</b><em class="nm">${esc(S.name)}</em></button>
  <button class="row" data-a="music"><b>Musique</b><em>${S.music?'Activée':'Coupée'}</em></button>
  <button class="row" data-a="sound"><b>Bruitages</b><em>${S.sound?'Activés':'Coupés'}</em></button>
+ <button class="row" data-a="autoday"><b>Journées enchaînées</b><em>${S.autoDay?'Activé : pas de bilan, la boutique rouvre seule':'Désactivé'}</em></button>
  <button class="row" data-a="gfx"><b>Graphismes</b><em>${S.gfx==='rapide'?'Rapides':'Beaux'}</em></button>
  <button class="danger" data-a="reset">${resetArm?'Sûr ? Touche encore pour tout effacer':'Recommencer une partie'}</button>`)}
 $('#menuB').addEventListener('click',()=>{audio();resetArm=false;if(panelKind==='menu')closePanel();else openMenu()});
@@ -1593,6 +1594,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='cashReset'){given=[];return updCash()}
  if(a==='cashOk')return cashOk();
  if(a==='music'){S.music=!S.music;audio();save();return openMenu()}
+ if(a==='autoday'){S.autoDay=!S.autoDay;save();return openMenu()}
  if(a==='gfx'){S.gfx=S.gfx==='rapide'?'beau':'rapide';S.gfxAuto=1;applyGfx();save();return openMenu()}
  if(a==='rename')return modal(`<h2>Nom de ta boutique</h2><label class="fld"><span>Nouveau nom</span><input id="shopName" maxlength="22" value="${esc(S.name)}" autocomplete="off" enterkeyhint="done"></label><button class="big" data-m="rename">Valider</button>`);
  if(a==='sound'){S.sound=!S.sound;save();return openMenu()}
@@ -1784,7 +1786,8 @@ function endDay(){paused=true;auto=null;const t=S.today,D=S.day;addBills(D);cons
  modal(`<h2>Fin du jour ${D}</h2><div class="sum"><div><span>Clients servis</span><b>${t.cl}</b></div><div><span>Objets vendus</span><b>${t.n}</b></div>${t.paint?`<div><span>Séances de peinture</span><b>${t.paint}</b></div>`:''}${t.ord?`<div><span>Commandes clients livrées</span><b>${t.ord}</b></div>`:''}<div><span>Clients repartis sans rien</span><b>${t.lost}</b></div><div class="tot"><span>Ventes du jour</span><b>${eur(t.ca)}</b></div></div>
  <p><b>Nouvelles factures : ${eur(tb)}</b> (${nb.map(b=>b.label.toLowerCase()+' '+eur(b.amount)).join(', ')}). Paie-les sur l’ordinateur avant la fin du jour ${D+2}.${unpaid>tb?` Total à payer : ${eur(unpaid)}.`:''}</p>
  ${S.orders.length?`<p>📋 ${S.orders.length} commande${S.orders.length>1?'s':''} client${S.orders.length>1?'s':''} sur le tableau derrière la caisse.</p>`:''}${late?'<p class="warn">Tu as des factures en retard : elles augmentent de 10 % par jour !</p>':''}<button class="big" data-m="next">Préparer le jour ${D+1}</button>`);
- drawSignTex();updSky(true);save()}
+ drawSignTex();updSky(true);save();
+ if(S.autoDay){$('#modal').classList.remove('open');paused=false;last=performance.now();busy();banner('Jour '+S.day,`Hier : ${t.cl} clients, ${eur(t.ca)} de ventes`);toggleSign();if(late)toast('Factures en retard : paie-les sur l’ordinateur !')}}
 function sim(dt){
  if(S.dayOn){S.clock+=dt*RATE;if(S.open&&S.clock>=DAY_END){S.open=false;drawSignTex();toast('21:00 : la boutique ferme, on termine avec les derniers clients')}}
  const sp=speedM();
