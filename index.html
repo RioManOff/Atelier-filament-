@@ -892,6 +892,12 @@ let sellArm={i:-1,t:0};
 function sellPrinter(i){const pr=S.printers[i];if(!pr||pr.job)return;if(S.printers.filter(Boolean).length<=1)return toast('Garde au moins une imprimante !');
  if(sellArm.i!==i||performance.now()-sellArm.t>3000){sellArm={i,t:performance.now()};return toast(`Touche encore « Vendre » pour vendre ta ${prnOf(pr).name.toLowerCase()} (${eur(prnOf(pr).cost/2)})`)}
  const v=Math.round(prnOf(pr).cost/2);S.money+=v;S.printers[i]=null;sellArm={i:-1,t:0};buildPrinters();sfx.cash();floatText(PSLOT[i],BTOP+1,PZ,'+'+eur(v));toast(`Imprimante vendue : +${eur(v)}`,'gold');save()}
+let sellFArm={u:-1,t:0};
+function sellFurn(u){const f=FU(u);if(!f)return;const T=FT[f.type];
+ if(T.shelf){if(f.c.some(Boolean))return toast('Vide l’étagère avant de la vendre');if(shelves().length<=1)return toast('Garde au moins une étagère !')}
+ if(f.type==='paint'&&custs.some(c=>c.seatKey&&c.seatKey.startsWith(f.u+':')))return toast('Des clients peignent : attends qu’ils partent');
+ if(sellFArm.u!==u||performance.now()-sellFArm.t>3000){sellFArm={u,t:performance.now()};return toast(`Touche encore « Vendre » pour vendre : ${T.name.toLowerCase()} (${eur(T.cost/2)})`)}
+ const v=Math.round(T.cost/2);S.money+=v;S.furn=S.furn.filter(x=>x!==f);sellFArm={u:-1,t:0};buildFurn();sfx.cash();floatText(f.x,1.4,f.z,'+'+eur(v));toast(`${T.name} vendue : +${eur(v)}`,'gold');save()}
 let closeArm=0,spawnT=2;
 function toggleSign(){
  if(!S.open){if(S.dayOn&&S.clock>=DAY_END)return toast('Il est trop tard, reviens demain matin');S.open=true;S.dayOn=true;spawnT=2;toast('La boutique est ouverte !','gold');goal('open')}
@@ -1286,9 +1292,9 @@ function ctx(tg){const H=S.held,r={p:null,s:null,t:null};
   case 'slot':if(H&&H.kind==='printer')r.p={l:'Installer ici',f:()=>installPrinter(tg.i)};break;
   case 'comp':{const f=FU(tg.u);if(!f)break;const c=f.c[tg.k];
    if(H&&H.kind==='tray'){if(canPut(f,tg.k,H)){r.p={l:'Poser 1',f:()=>placeOne(tg.u,tg.k)};r.s={l:'Tout poser',f:()=>placeAll(tg.u,tg.k)}}else r.p={l:c&&c.id===H.id&&c.mat===H.mat?'Rayon plein':'Autre objet ici',dis:1}}
-   else if(!H){r.p=c?{l:'Reprendre 1',f:()=>takeBack(tg.u,tg.k)}:{l:'Rayon vide',dis:1};if(f.c.every(x=>!x))r.s={l:'Déplacer l’étagère',f:()=>pickFurn(tg.u)}}
+   else if(!H){r.p=c?{l:'Reprendre 1',f:()=>takeBack(tg.u,tg.k)}:{l:'Rayon vide',dis:1};if(f.c.every(x=>!x)){r.s={l:'Déplacer l’étagère',f:()=>pickFurn(tg.u)};if(shelves().length>1)r.t={l:`Vendre · +${eur(FT[f.type].cost/2)}`,f:()=>sellFurn(tg.u)}}}
    else r.p={l:'Mains pleines',dis:1};break}
-  case 'furn':{const f=FU(tg.u);if(!f)break;r.p=H?{l:'Mains pleines',dis:1}:{l:'Déplacer',f:()=>pickFurn(tg.u)};break}
+  case 'furn':{const f=FU(tg.u);if(!f)break;r.p=H?{l:'Mains pleines',dis:1}:{l:'Déplacer',f:()=>pickFurn(tg.u)};if(!H)r.s={l:`Vendre · +${eur(FT[f.type].cost/2)}`,f:()=>sellFurn(tg.u)};break}
   case 'box':r.p=H?{l:'Mains pleines',dis:1}:{l:'Prendre le carton',f:()=>pickBox(tg.b)};break;
   case 'rack':r.p=H&&H.kind==='fil'?{l:'Ranger le PLA',f:storeFil}:{l:'Stock PLA '+fmtG(S.fil),dis:1};break;
   case 'pc':r.p={l:'Ordinateur',f:()=>openPC()};break;
@@ -1322,12 +1328,12 @@ function updButtons(){const r=ctx(cur);actP=r.p;actS=r.s;actT=r.t;const k=(r.p?r
  if(k===lastKey)return;lastKey=k;const b1=$('#b1'),b2=$('#b2'),b3=$('#b3'),pr=$('#prompt');
  b1.style.display=r.p?'':'none';if(r.p){b1.textContent=r.p.l;b1.disabled=!!r.p.dis}b1.classList.toggle('pulse',curGoal==='myst'&&!!S.held&&S.held.kind==='myst');
  b2.style.display=r.s?'':'none';if(r.s)b2.textContent=r.s.l;b3.style.display=r.t?'block':'none';if(r.t)b3.textContent=r.t.l;
- pr.style.display=!isTouch&&r.p?'block':'none';pr.textContent=r.p?(r.p.dis?r.p.l:'E · '+r.p.l)+(r.s?'    '+(S.held&&S.held.kind==='furn'?'R':'F')+' · '+r.s.l:'')+(r.t?'    F · '+r.t.l:''):'';
+ pr.style.display=!isTouch&&r.p?'block':'none';pr.textContent=r.p?(r.p.dis?r.p.l:'E · '+r.p.l)+(r.s?'    '+(S.held&&S.held.kind==='furn'?'R':'F')+' · '+r.s.l:'')+(r.t?'    '+(S.held&&S.held.kind==='furn'?'F':'V')+' · '+r.t.l:''):'';
  $('#cross').classList.toggle('on',!!cur)}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
  if(panelKind==='pay'&&queue[0]&&queue[0].method==='card'){if(/^[0-9]$/.test(k))key(k);else if(k===','||k==='.')key(',');else if(k==='backspace')key('del');else if(k==='enter')cardOk()}
  if(k==='escape'&&panelKind)return closePanel();
- if(blocked())return;if(k.startsWith('arrow')||k===' ')e.preventDefault();keys[k]=true;if(k==='e')doP();if(k==='f')(S.held&&S.held.kind==='furn'?doT:doS)();if(k==='r')rotGhost()});
+ if(blocked())return;if(k.startsWith('arrow')||k===' ')e.preventDefault();keys[k]=true;if(k==='e')doP();if(k==='f')(S.held&&S.held.kind==='furn'?doT:doS)();if(k==='r')rotGhost();if(k==='v'&&!(S.held&&S.held.kind==='furn'))doT()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',resetInput);
 let hintT=0;
