@@ -315,6 +315,10 @@ const FT={
  promo:{name:'Table « Nouveautés »',rect:[-.58,.58,-.58,.58],cost:9000,lvl:2,max:2,bonus:.03,desc:'Met tes plus belles pièces en avant. +3 % de clients.'},
  paint:{name:'Table de peinture',rect:[-.4,1.05,-.95,.95],solid:[-.38,.38,-.92,.92],cost:20000,lvl:3,max:1,desc:'Des clients viennent peindre des figurines et paient une séance (le prix monte avec ton niveau).'},
  caisse:{name:'Caisse supplémentaire',rect:[-1.2,.8,-.9,.9],solid:[-.38,.38,-.85,.85],cost:500000,lvl:3,max:2,desc:'Une caisse de plus (3 caisses maximum). Les clients vont à la file la plus courte. Tu encaisses toi-même ; la caissière reste à la caisse principale.'},
+ sofa:{name:'Canapé d’attente',rect:[-.45,.45,-.95,.95],cost:15000,lvl:4,max:3,bonus:.02,desc:'Les clients aiment patienter confortablement. +2 % de clients.'},
+ distrib:{name:'Distributeur de boissons',rect:[-.42,.42,-.38,.38],cost:25000,lvl:5,max:2,bonus:.03,desc:'Une petite soif ? +3 % de clients.'},
+ arcade:{name:'Borne d’arcade',rect:[-.4,.4,-.42,.42],cost:35000,lvl:6,max:2,bonus:.04,desc:'Les enfants adorent ! +4 % de clients.'},
+ vitrine:{name:'Vitrine lumineuse',rect:[-.35,.35,-.75,.75],cost:50000,lvl:8,max:3,bonus:.035,desc:'Met en valeur tes plus belles pièces. +3,5 % de clients.'},
  statue:{name:'Benchy géant',rect:[-.5,.5,-.5,.5],cost:30000,lvl:4,max:1,bonus:.06,desc:'La mascotte de l’impression 3D. +6 % de clients.'}};
 const STAND=[.3,1.15,-.84,.84];
 const STAFF=[
@@ -656,7 +660,7 @@ let nbM=null;const nbG=add(new THREE.Group());DYN.add(nbG);
 const extDarkM=mat(C.dark),extTealM=mat(C.teal,{roughness:.8}),extGlassM=new THREE.MeshStandardMaterial({color:'#cfe9f3',transparent:true,opacity:.14,roughness:.05,side:THREE.DoubleSide,depthWrite:false});
 const extFloorT=floorT.clone();extFloorT.needsUpdate=true;extFloorT.wrapS=THREE.RepeatWrapping;const extFloorM=new THREE.MeshStandardMaterial({map:extFloorT,roughness:.5,envMapIntensity:.35});
 const extConcT=concT.clone();extConcT.needsUpdate=true;const extConcM=new THREE.MeshStandardMaterial({map:extConcT,roughness:.72,envMapIntensity:.5});
-let extFloors=[];
+let extFloors=[],backFloorM=null;
 function mergeGroup(g){g.updateMatrixWorld(true);const groups=new Map();g.traverse(m=>{if(!m.isMesh||m.material===HITM)return;const M=m.material;if(M.transparent&&!M.userData.batch)return;const k=M.uuid+'|'+(m.castShadow?1:0);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)});
  groups.forEach(arr=>{if(arr.length<2)return;const pos=[],nor=[],uv=[];for(const m of arr){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(m.matrixWorld);const A=q.attributes.position,N=q.attributes.normal,U=q.attributes.uv;
   for(let i=0;i<A.count;i++){pos.push(A.getX(i),A.getY(i),A.getZ(i));if(N)nor.push(N.getX(i),N.getY(i),N.getZ(i));else nor.push(0,1,0);if(U)uv.push(U.getX(i),U.getY(i));else uv.push(0,0)}q.dispose();m.parent.remove(m)}
@@ -675,14 +679,14 @@ function buildExt(){while(extG.children.length){const c=extG.children[0];extG.re
   A(mk(B(+w.toFixed(2),1.05,.2),wainM,cx,.525,-4.3,false),mk(B(+w.toFixed(2),.06,.05),railM,cx,1.05,-4.175,false),mk(B(+w.toFixed(2),.1,.03),baseM,cx,.05,-4.185,false));aoStrip(cx,-4.17,w,0,extG);occ(w,RH,.2,cx,RH/2,-4.3);
   A(mk(B(+w.toFixed(2),.7,.2),facM,cx,.35,4.9,false),mk(B(+w.toFixed(2),RH-2.5,.2),facM,cx,(RH+2.5)/2,4.9,false),mk(B(+(w+.1).toFixed(2),1.1,.3),extTealM,cx,RH+.55,4.95,false),mk(B(+w.toFixed(2),.07,.26),extDarkM,cx,.7,4.9,false),mk(B(+w.toFixed(2),.07,.26),extDarkM,cx,2.5,4.9,false));
   const gl=mk(PL(w,1.8),extGlassM,cx,1.6,4.9,false);A(gl);occ(w,RH,.2,cx,RH/2,4.9);aoStrip(cx,4.8,w,Math.PI,extG);
+  extFloorT.repeat.set(w/3,3);{const f=mk(PL(w,9),extFloorM,cx,0,.3,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f)}
   for(let k=1;k<=n;k++){const bx=e0+dir*(k-.5)*EXTW,st=extSty(k%EXT_STY.length);
-   const f=mk(PL(EXTW,9),st.floor,bx,0,.3,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f);
    A(mk(B(EXTW,RH-1.05,.2),st.wall,bx,(RH+1.05)/2,-4.3,false),mk(B(.07,1.8,.24),extDarkM,bx,1.6,4.9,false));
    for(const z of [-1.5,1.7])A(mk(CY(.007,.007,.6,6),'#111111',bx,RH-.3,z,false),mk(CY(.06,.21,.2,20,true),st.shade,bx,2.42,z,false),mk(SPH(.055,12,8),bulbM,bx,2.37,z,false))}};
- extFloorT.repeat.set(EXTW/9.6,1);
  side(-1,xs,Math.floor((S.sext||0)/2));
  {const nb=nBk(),zb=zB(),d=-4.4-zb;backG.position.z=zb+4.4;if(nb>0){const cz=(-4.4+zb)/2;
-  const f=mk(PL(9.6,d),extFloorM,0,0,cz,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f);
+  if(!backFloorM){const t=floorT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;backFloorM=new THREE.MeshStandardMaterial({map:t,roughness:.5,envMapIntensity:.35})}backFloorM.map.repeat.set(3.2,d/3);
+  const f=mk(PL(9.6,d),backFloorM,0,0,cz,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f);
   {const c=mk(PL(10,d+.2),mat('#2f3238',{roughness:.95}),0,RH,cz,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;A(c)}
   for(const sx of [-1,1]){const wx=sx*4.9;A(mk(B(.2,1.05,d),wainM,wx,.525,cz,false),mk(B(.2,RH-1.05,d),sx<0?accM:brickM,wx,(RH+1.05)/2,cz,false),mk(B(.05,.06,d),railM,sx*4.775,1.05,cz,false),mk(B(.03,.1,d),baseM,sx*4.785,.05,cz,false));aoStrip(sx*4.77,cz,d,sx<0?Math.PI/2:-Math.PI/2,extG);occ(.2,RH,d,wx,RH/2,cz)}
   for(let k=1;k<=nb;k++){const z=-4.4-(k-.5)*EXTW;A(mk(B(9.6,.16,.12),beamM,0,RH-.08,z+.6,false));for(const x of [-2.4,2.4])A(mk(CY(.007,.007,.6,6),'#111111',x,RH-.3,z,false),mk(CY(.06,.21,.2,20,true),shadeM,x,2.42,z,false),mk(SPH(.055,12,8),bulbM,x,2.37,z,false))}}}
@@ -874,6 +878,11 @@ function makeFurn(type,gm){const g=new THREE.Group(),cs=!gm,a=(geo,c,x,y,z)=>{co
   for(let n=0;n<8;n++){const an=n/8*Math.PI*2+.3,h=.75+(n%3)*.22,r=.12+(n%2)*.1;const st=a(CY(.012,.012,h-.45,5),'#3d7a3a',Math.cos(an)*r*.5,.45+(h-.45)/2,Math.sin(an)*r*.5);st.rotation.set(Math.sin(an)*.25,0,-Math.cos(an)*.25);
    const lf=a(SPH(.16,10,6),n%2?'#3f8f45':'#2f7a3a',Math.cos(an)*r,h,Math.sin(an)*r);lf.scale.set(1.25,.12,.8);lf.rotation.set(Math.sin(an)*.6,-an,-Math.cos(an)*.6)}if(!gm)g.add(blob(.9,.9))}
  else if(type==='caisse'){a(B(.76,1,1.7),C.teal,0,.5,0);a(B(.84,.06,1.78),'#efe9df',0,1.03,0);a(B(.36,.12,.38),C.dark,.12,CTOP+.06,-.5);a(B(.05,.24,.32),C.dark,.2,CTOP+.36,-.5);a(B(.04,.16,.04),C.dark,.18,CTOP+.2,-.5);if(!gm)g.add(blob(1.2,2))}
+ else if(type==='sofa'){a(B(.8,.42,1.8),'#3a5a8c',0,.21,0);a(B(.22,.8,1.8),'#34527f',.29,.4,0);for(const z of [-.85,.85])a(B(.8,.6,.12),'#2f4a73',0,.3,z);for(const z of [-.45,.45])a(B(.55,.1,.8),'#4a6fa8',-.08,.47,z);if(!gm)g.add(blob(1,2))}
+ else if(type==='distrib'){a(B(.8,1.85,.7),'#d62828',0,.925,0);a(B(.02,1.2,.5),'#cfe9f3',-.41,1.15,0);for(let i=0;i<4;i++)for(let j=0;j<3;j++)a(B(.06,.16,.08),['#ffbe0b','#3a86ff','#8ac926','#ff5d3a'][i],-.36,.75+i*.26,-.16+j*.16);a(B(.04,.2,.3),C.dark,-.41,.3,0);if(!gm)g.add(blob(1,1))}
+ else if(type==='arcade'){a(B(.7,1.7,.75),'#2a1d4a',0,.85,0);a(B(.5,.05,.65),C.dark,-.33,1.0,0);a(B(.02,.45,.55),'#27e0ff',-.36,1.35,0);a(B(.1,.06,.06),'#ff4fa3',-.42,1.06,-.12);for(const z of [.05,.15,.25])a(CY(.025,.025,.03,10),['#ffbe0b','#8ac926','#ff5d3a'][Math.round(z*10)%3],-.42,1.05,z);a(B(.72,.22,.77),'#ff4fa3',0,1.8,0);if(!gm)g.add(blob(1,1))}
+ else if(type==='vitrine'){a(B(.66,.7,1.46),C.wood,0,.35,0);a(B(.64,.9,1.44),'#cfe9f3',0,1.15,0).material=gm||new THREE.MeshStandardMaterial({color:'#cfe9f3',transparent:true,opacity:.25,roughness:.05});a(B(.7,.05,1.5),C.dark,0,1.62,0);
+  if(!gm){[['dragon','c3',-.4],['rocket','c7',0],['vase','c5',.4]].forEach(([id,k,z])=>{const it=itemMesh(id,k);it.position.set(0,.72,z);it.rotation.y=Math.PI/2;g.add(it)});g.add(blob(1,1.6))}}
  else if(type==='statue'){a(CY(.45,.5,.5,24),C.white,0,.25,0);const b=mk(itemGeo('benchy'),gm||itemMat('c0'),0,.5,0,cs);b.scale.setScalar(3.6);g.add(b);if(!gm)g.add(blob(1.4,1.4))}
  else if(type==='promo'){a(CY(.55,.55,.06,28),C.wood,0,.72,0);a(CY(.07,.1,.7,10),C.dark,0,.35,0);a(CY(.32,.32,.03,20),C.dark,0,.015,0);a(CY(.03,.03,.2,8),C.dark,-.05,.85,-.02);a(CY(.2,.2,.035,20),C.wood,-.05,.96,-.02);
   if(!gm){[['lamp','c1',-.05,-.02,.98],['dragon','c3',.24,.2,.75],['vase','c5',.06,-.36,.75],['rocket','c7',-.34,.22,.75]].forEach(([id,k,x,z,y])=>{const it=itemMesh(id,k);it.position.set(x,y,z);it.rotation.y=Math.PI/2;g.add(it)});const tg=mk(PL(.62,.16),basic(promoT),.4,.9,0,false);tg.rotation.y=Math.PI/2;g.add(tg);g.add(blob(1.5,1.5))}}
@@ -1267,7 +1276,7 @@ function placeQueue(k){const G=regGeo(k);if(!G)return;REG(k).q.forEach((c,i)=>{i
 function toCounter(c){c.st='counter';c.pat=0;clearHand(c);const k=c.reg||0,G=regGeo(k),R=REG(k);
  R.items=c.cart.map((it,q)=>{const m=itemMesh(it.id,it.mat),[ix,iz]=G.item(q);m.position.set(ix,CTOP,iz);m.rotation.y=Math.PI/2+G.r*Math.PI/2;
   const int={t:'citem'},h=hitbox(.32,.46,.3,m.position.x,CTOP+.2,m.position.z,int);scene.add(m,h);popIn(m,.25);const rec=Object.assign({},it,{m,hit:h,scanned:false,reg:k});int.it=rec;return rec});
- regShowK(k,`${c.cart.length} article${c.cart.length>1?'s':''}`,'à scanner');if(!staffObjs.lea||k)toast(k?'Un client attend à une caisse supplémentaire':'Un client attend à la caisse')}
+ regShowK(k,`${c.cart.length} article${c.cart.length>1?'s':''}`,'à scanner');}
 function scan(rec){if(!rec)return;const k=rec.reg||0,R=REG(k),c=R.q[0];if(rec.scanned||!c||c.st!=='counter')return;rec.scanned=true;scene.remove(rec.m,rec.hit);sfx.scan();goal('scan');
  const done=R.items.filter(i=>i.scanned),tot=done.reduce((a,i)=>a+i.price,0);regShowK(k,eur(tot),`${done.length}/${R.items.length} scanné${done.length>1?'s':''}`);
  if(done.length===R.items.length)startPay(c,tot)}
@@ -1780,7 +1789,7 @@ function sim(dt){
  const sp=speedM();
  S.printers.forEach((p,i)=>{const j=p&&p.job;if(!j||j.p>=1||j.fail)return;j.p=Math.min(1,j.p+dt*sp*prnOf(p).speed/MI[j.id].time);
   if(j.failAt&&j.p>=j.failAt){j.fail=true;toast(`Impression ratée sur l’imprimante ${i+1} : va nettoyer le plateau`);sfx.fail()}
-  else if(j.p>=1){toast(`${MI[j.id].name} ×${MI[j.id].n} prêt sur l’imprimante ${i+1}`);sfx.done()}});
+  else if(j.p>=1){sfx.done()}});
  if(S.deliv.length)S.deliv.forEach(d=>{if(d.eta>0)d.eta-=dt});updVan(dt);smellTick(dt);
  const real=custs.filter(c=>!c.ped).length;
  if(S.open&&S.clock<DAY_END){spawnT-=dt;if(spawnT<=0){const L=lvl();spawnT=12/(1+.13*(L-1))/attract()*(.6+Math.random()*.8);if(real<Math.min(3+L,9+2*S.exp+(S.sext||0)))spawnCust()}
