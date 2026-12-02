@@ -1173,11 +1173,10 @@ function updWorker(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
      const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&p.job.id===o.m&&p.job.mat===o.mat&&!staffRes[n]);if(i>=0)return goTake(e,i);
      if(startWork(e))return;
      if(S.printers.some(p=>p&&p.job&&!p.job.fail&&p.job.id===o.m&&p.job.mat===o.mat)){goHome(e);return}}
-    const tg=findCompFor(e.hold);if(tg){const f=FU(tg.u);e.target=tg;e.path=nav(e.g.position,standPt(f,tg.k));e.st='toComp';return}
-    goHome(e);return}
+    const tg=findCompFor(e.hold);if(tg){const f=FU(tg.u);e.target=tg;e.path=nav(e.g.position,standPt(f,tg.k));e.st='toComp';return}}
    {const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.fail&&!workRes[n]);if(i>=0){workRes[i]=1;e.target=i;e.act='clean';e.path=nav(e.g.position,PST(i));e.st='go';return}}
-   {const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&!staffRes[n]);if(i>=0)return goTake(e,i)}
-   if(startWork(e))return;
+   {const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&!staffRes[n]&&(!e.hold||(p.job.id===e.hold.id&&p.job.mat===e.hold.mat)));if(i>=0)return goTake(e,i)}
+   if(startWork(e))return;if(e.hold){goHome(e);return}
    {const fb=S.boxes.filter(b=>b.kind==='fil'&&b.z>4.8&&!boxRes.has(b)).sort((a,b)=>(b.y||0)-(a.y||0))[0];if(fb){boxRes.add(fb);e.target=fb;e.path=[...nav(e.g.position,D_IN),D_OUT,[fb.x,fb.z-.45]];e.st='toBox';return}}
    goHome(e);break}
   case 'toPrinter':e.g.rotation.y=PS[e.target].r+Math.PI;e.st='take';e.t=.6;break;
