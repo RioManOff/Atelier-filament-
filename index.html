@@ -1061,15 +1061,15 @@ function moveE(e,dt){if(e.path.length){stepTo(e,dt,2);animWalk(e,dt,true)}else a
 function goHome(e){if(Math.hypot(e.g.position.x-e.d.home[0],e.g.position.z-e.d.home[1])>.3)e.path=nav(e.g.position,e.d.home);else e.g.rotation.y=angLerp(e.g.rotation.y,e.d.homeR,.2)}
 function findCompFor(H){for(const f of shelves())for(let k=0;k<f.c.length;k++)if(f.c[k]&&canPut(f,k,H))return{u:f.u,k};for(const f of shelves())for(let k=0;k<f.c.length;k++)if(!f.c[k])return{u:f.u,k};return null}
 const ordFor=(id,mat)=>S.orders.find(o=>o.m===id&&o.mat===mat);
-function orderNeed(o){let n=o.n;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&j.id===o.m&&j.mat===o.mat)n-=MI[j.id].n}const t=staffObjs.tom&&staffObjs.tom.hold;if(t&&t.id===o.m&&t.mat===o.mat)n-=t.n;const H=S.held;if(H&&H.kind==='tray'&&H.id===o.m&&H.mat===o.mat)n-=H.n;return n}
+function orderNeed(o){let n=o.n;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&j.id===o.m&&j.mat===o.mat)n-=MI[j.id].n}for(const e of [staffObjs.tom,staffObjs.ines]){const t=e&&e.hold;if(t&&t.id===o.m&&t.mat===o.mat)n-=t.n}const H=S.held;if(H&&H.kind==='tray'&&H.id===o.m&&H.mat===o.mat)n-=H.n;return n}
 function staffDeliver(e,o){const H=e.hold;if(!o||!H||H.id!==o.m||H.mat!==o.mat||H.n<o.n)return false;H.n-=o.n;if(H.n<=0)e.hold=null;setStaffHold(e);S.orders=S.orders.filter(x=>x!==o);
- S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=o.reward/100;S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();bubble(e,'Commande livrée ! 📋','good');toast(`Tom a livré une commande client : +${eur(o.reward)}`,'gold');checkLevel();save();return true}
+ S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=o.reward/100;S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();bubble(e,'Commande livrée ! 📋','good');toast(`${e.d.name} a livré une commande client : +${eur(o.reward)}`,'gold');checkLevel();save();return true}
 function updTom(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
  switch(e.st){
   case 'idle':{e.t=.8;
    if(e.hold){const o=ordFor(e.hold.id,e.hold.mat);if(o){if(e.hold.n>=o.n){e.path=nav(e.g.position,[4.25,.3]);e.st='toBoard';return}
      const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&p.job.id===o.m&&p.job.mat===o.mat&&!staffRes[n]);if(i>=0){staffRes[i]=1;e.target=i;e.path=nav(e.g.position,[PSLOT[i],PSZ]);e.st='toPrinter';return}
-     if(S.printers.some(p=>p&&p.job&&!p.job.fail&&p.job.id===o.m&&p.job.mat===o.mat)){goHome(e);return}}
+     if(S.printers.some(p=>p&&p.job&&!p.job.fail&&p.job.id===o.m&&p.job.mat===o.mat)||(staffObjs.ines&&S.lic[o.m]&&S.fil>=MI[o.m].g)){goHome(e);return}}
     const tg=findCompFor(e.hold);if(tg){const f=FU(tg.u);e.target=tg;e.path=nav(e.g.position,standPt(f,tg.k));e.st='toComp';return}}
    else{const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&!staffRes[n]);if(i>=0){staffRes[i]=1;e.target=i;e.path=nav(e.g.position,[PSLOT[i],PSZ]);e.st='toPrinter';return}}
    goHome(e);break}
@@ -1085,7 +1085,13 @@ function inesPlan(p){if(!p)return null;for(const o of S.orders)if(S.lic[o.m]&&S.
  if(!p.last)return null;const ks=mats(MI[p.last.id].g);return ks.length?{id:p.last.id,mat:ks[0]}:null}
 function updInes(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
  switch(e.st){
-  case 'idle':{e.t=1;let i=S.printers.findIndex(p=>p&&p.job&&p.job.fail),act='clean';
+  case 'toBoard':e.g.rotation.y=Math.PI/2;e.st='deliver';e.t=.5;break;
+  case 'deliver':{const o=e.hold&&ordFor(e.hold.id,e.hold.mat);if(o)staffDeliver(e,o);e.st='idle';e.t=.3;break}
+  case 'goTake':e.g.rotation.y=Math.PI;e.st='take2';e.t=.6;break;
+  case 'take2':{const p=S.printers[e.target],j=p&&p.job;staffRes[e.target]=0;if(j&&j.p>=1&&!j.fail&&ordFor(j.id,j.mat)&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=MI[j.id].n;if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e)}e.st='idle';e.t=.2;break}
+  case 'idle':{e.t=1;
+   if(!staffObjs.tom){if(e.hold){const o=ordFor(e.hold.id,e.hold.mat);if(!o){e.hold=null;setStaffHold(e)}else if(e.hold.n>=o.n){e.path=nav(e.g.position,[4.25,.3]);e.st='toBoard';return}}
+    {const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&!staffRes[n]&&ordFor(p.job.id,p.job.mat)&&(!e.hold||(e.hold.id===p.job.id&&e.hold.mat===p.job.mat)));if(i>=0){staffRes[i]=1;e.target=i;e.path=nav(e.g.position,[PSLOT[i],PSZ]);e.st='goTake';return}}}let i=S.printers.findIndex(p=>p&&p.job&&p.job.fail),act='clean';
    if(i<0){i=S.printers.findIndex(p=>p&&!p.job&&inesPlan(p));act='start'}
    if(i>=0){e.target=i;e.act=act;e.path=nav(e.g.position,[PSLOT[i],PSZ]);e.st='go';return}goHome(e);break}
   case 'go':e.g.rotation.y=Math.PI;e.st='work';e.t=1.2;break;
