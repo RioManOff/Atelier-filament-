@@ -985,9 +985,8 @@ function dropHeld(){const H=S.held;if(!H)return;let x=P.x-Math.sin(P.yaw)*.85,z=
  let y=0;for(const b of S.boxes)if(Math.hypot(b.x-x,b.z-z)<.4)y=Math.max(y,(b.y||0)+boxH(b));
  S.boxes.push({...H,x,y,z,ry:P.yaw});S.held=null;buildBoxes();renderHeld();sfx.place();save()}
 function storeFil(){const H=S.held;if(!H||H.kind!=='fil')return;S.fil+=H.g;S.held=null;renderHeld();renderRack();toast(`+${fmtG(H.g)} de PLA en stock`);sfx.place();save()}
-function openMyst(){if(!S.held||S.held.kind!=='myst')return;S.held=null;renderHeld();
- let r=Math.random(),s=SPECIALS[0];for(const x of SPECIALS){if(r<x.p){s=x;break}r-=x.p}
- S.spec[s.id]=(S.spec[s.id]||0)+250;S.found[s.id]=1;renderRack();goal('myst');paused=true;
+function rollMyst(){let r=Math.random(),s=SPECIALS[0];for(const x of SPECIALS){if(r<x.p){s=x;break}r-=x.p}S.spec[s.id]=(S.spec[s.id]||0)+250;S.found[s.id]=1;renderRack();return s}
+function openMyst(){if(!S.held||S.held.kind!=='myst')return;S.held=null;renderHeld();const s=rollMyst();goal('myst');paused=true;
  modal(`<div class="myst"><div class="spool" style="--c:${s.bg}"></div><p class="rar r-${s.id}">${s.rar}</p><h2>${s.name}</h2><p>+250 g de filament spécial. Les objets imprimés avec se vendent <b>×${fr(s.mult)}</b>. Choisis-le dans le menu de l’imprimante.</p><button class="big" data-m="ok">Génial !</button></div>`);
  sfx.rev();save()}
 function pickFurn(u){const f=FU(u);if(!f||S.held)return;if(FT[f.type].shelf&&f.c.some(Boolean))return toast('Vide l’étagère avant de la déplacer');
@@ -1201,12 +1200,12 @@ function updWorker(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
    {const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.fail&&!workRes[n]);if(i>=0){workRes[i]=1;e.target=i;e.act='clean';e.path=nav(e.g.position,PST(i));e.st='go';return}}
    {const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&!staffRes[n]&&(!e.hold||(p.job.id===e.hold.id&&p.job.mat===e.hold.mat)));if(i>=0)return goTake(e,i)}
    if(startWork(e))return;if(e.hold){goHome(e);return}
-   {const fb=S.boxes.filter(b=>b.kind==='fil'&&b.z>4.8&&!boxRes.has(b)).sort((a,b)=>(b.y||0)-(a.y||0))[0];if(fb){boxRes.add(fb);e.target=fb;e.path=[...nav(e.g.position,D_IN),D_OUT,[fb.x,fb.z-.45]];e.st='toBox';return}}
+   {const fb=S.boxes.filter(b=>(b.kind==='fil'||b.kind==='myst')&&b.z>4.8&&!boxRes.has(b)).sort((a,b)=>(b.y||0)-(a.y||0))[0];if(fb){boxRes.add(fb);e.target=fb;e.path=[...nav(e.g.position,D_IN),D_OUT,[fb.x,fb.z-.45]];e.st='toBox';return}}
    goHome(e);break}
   case 'toPrinter':e.g.rotation.y=PS[e.target].r+Math.PI;e.st='take';e.t=.6;break;
   case 'take':{const i=e.target,p=S.printers[i],j=p&&p.job;staffRes[i]=0;if(j&&j.p>=1&&!j.fail&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=MI[j.id].n;if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e);const pl=!workRes[i]&&inesPlan(p);if(pl){launch(i,pl.id,pl.mat);bubble(e,pl.ord?'Commande client en priorité 📋':'Plateau récupéré, c’est relancé !','good')}}e.st='idle';e.t=.2;break}
-  case 'toBox':{const r=e.target,i=S.boxes.indexOf(r);boxRes.delete(r);e.g.rotation.y=0;if(i<0){e.st='idle';e.t=.2;break}S.boxes.splice(i,1);buildBoxes();S.fil+=r.g;save();e.box={kind:'fil',g:r.g};setStaffHold(e);sfx.pick();e.path=[D_OUT,D_IN,...nav(D_IN,[3.95,-7.3])];e.st='toRack';break}
-  case 'toRack':{e.g.rotation.y=Math.PI/2;if(e.box){renderRack();bubble(e,`+${fmtG(e.box.g)} de PLA rangé`,'good');e.box=null;setStaffHold(e);sfx.place();save()}e.st='idle';e.t=.4;break}
+  case 'toBox':{const r=e.target,i=S.boxes.indexOf(r);boxRes.delete(r);e.g.rotation.y=0;if(i<0){e.st='idle';e.t=.2;break}S.boxes.splice(i,1);buildBoxes();if(r.kind==='myst')e.box={kind:'myst'};else{S.fil+=r.g;e.box={kind:'fil',g:r.g}}save();setStaffHold(e);sfx.pick();e.path=[D_OUT,D_IN,...nav(D_IN,[3.95,-7.3])];e.st='toRack';break}
+  case 'toRack':{e.g.rotation.y=Math.PI/2;if(e.box){if(e.box.kind==='myst'){const sp=rollMyst();bubble(e,`Bobine mystère : ${sp.name} ✨`,'good');toast(`${e.d.name} a ouvert une bobine mystère : ${sp.name} (+250 g, ×${fr(sp.mult)})`,'gold')}else{renderRack();bubble(e,`+${fmtG(e.box.g)} de PLA rangé`,'good')}e.box=null;setStaffHold(e);sfx.place();save()}e.st='idle';e.t=.4;break}
   case 'toBoard':e.g.rotation.y=Math.PI/2;e.st='deliver';e.t=.5;break;
   case 'deliver':{const o=e.hold&&ordFor(e.hold.id,e.hold.mat);if(o)staffDeliver(e,o);e.st='idle';e.t=.3;break}
   case 'toComp':{const f=FU(e.target.u);if(f)e.g.rotation.y=faceShelf(f);e.st='place';e.t=.35;break}
