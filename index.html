@@ -306,15 +306,15 @@ const STAFF=[
  {id:'lea',name:'Léa',role:'caissière',desc:'Scanne les articles et encaisse les clients à ta place.',wage:2500,lvl:2,shirt:'#ff5d3a',skin:'#d9a07a',hair:'#2a1d16',style:3,home:[3.5,.6],homeR:-Math.PI/2},
  {id:'tom',name:'Tom',role:'employé polyvalent',desc:'Fait tout : récupère les plateaux, remplit les rayons, relance les impressions, livre les commandes et range le PLA.',wage:3000,lvl:3,shirt:'#3a86ff',skin:'#f1c7a3',hair:'#6b3e26',style:1,home:[.6,-3.05],homeR:Math.PI},
  {id:'ines',name:'Inès',role:'employée polyvalente',desc:'Fait tout : récupère les plateaux, remplit les rayons, relance les impressions, livre les commandes et range le PLA.',wage:3500,lvl:4,shirt:'#9b5de5',skin:'#8d5524',hair:'#111111',style:2,home:[1,-8.4],homeR:Math.PI}];
-const SLV=['Débutant','Confirmé','Expert'],sLv=id=>(S.slv&&S.slv[id])||1,spd=id=>[1,1.6,2.3][sLv(id)-1],wageOf=d=>Math.round(d.wage*(1+.3*(sLv(d.id)-1))/10)*10,upCost=(d,l)=>d.wage*(l===2?5:10);
+const SLV=['Débutant','Confirmé','Expert'],sLv=id=>(S.slv&&S.slv[id])||1,spd=id=>[1,1.6,2.3][sLv(id)-1]*(S.up.coffee?1.25:1),wageOf=d=>Math.round(d.wage*(1+.3*(sLv(d.id)-1))/10)*10,upCost=(d,l)=>d.wage*(l===2?5:10);
 const PRN={std:{name:'Imprimante classique',speed:1,cost:15000,lvl:1,elec:400,frame:'#2a2c31',acc:'#ff5d3a',desc:'La base : fiable mais lente.'},
  fast:{name:'Imprimante rapide',speed:1.8,cost:40000,lvl:3,elec:600,frame:'#1f3b73',acc:'#3a86ff',desc:'Imprime 1,8 fois plus vite.'},
  pro:{name:'Imprimante pro',speed:2.8,cost:90000,lvl:5,elec:900,frame:'#151518',acc:'#ffbe0b',safe:true,desc:'2,8 fois plus vite, et ses impressions ne ratent jamais.'},
  ultra:{name:'Imprimante Ultra',speed:4.5,cost:200000,lvl:8,elec:1400,frame:'#ece8e1',acc:'#9b5de5',safe:true,desc:'4,5 fois plus vite, jamais ratée. La reine de la boutique.'},
  giga:{name:'Imprimante Giga',speed:7,cost:450000,lvl:15,elec:2000,frame:'#1b1d22',acc:'#06d6a0',safe:true,look:'ultra',desc:'7 fois plus vite, jamais ratée.'},
  quantum:{name:'Imprimante Quantique',speed:11,cost:1000000,lvl:25,elec:2800,frame:'#2b1144',acc:'#ff4fd8',safe:true,look:'ultra',desc:'11 fois plus vite ! La machine ultime.'}};
-const PRK=Object.keys(PRN),prnOf=p=>PRN[(p&&p.m)||'std']||PRN.std,tierOf=k=>PRK.indexOf(k||'std'),patM=()=>S.up.ac?1.5:1;
-const ptime=(i,m)=>Math.max(1,Math.round(m.time/(prnOf(S.printers[i]).speed*(S.up.fast?1.6:1))));
+const PRK=Object.keys(PRN),prnOf=p=>PRN[(p&&p.m)||'std']||PRN.std,tierOf=k=>PRK.indexOf(k||'std'),patM=()=>(S.up.ac?1.5:1)*(S.up.ac2?1.5:1),speedM=()=>(S.up.fast?1.6:1)*(S.up.fast2?1.4:1)*(S.up.fast3?1.5:1);
+const ptime=(i,m)=>Math.max(1,Math.round(m.time/(prnOf(S.printers[i]).speed*speedM())));
 const elecP=()=>S.printers.reduce((a,p)=>a+(p?prnOf(p).elec:0),0);
 const DECO=[
  {id:'bunting',name:'Fanions colorés',desc:'Au plafond. +5 % de clients.',cost:3000,lvl:1,bonus:.05},
@@ -341,7 +341,7 @@ if(!Array.isArray(S.orders))S.orders=[];if(!S.found||typeof S.found!=='object')S
 if(S.exp==null)S.exp=S.expanded?3:0;for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
 const P={x:S.pos.x,z:S.pos.z,yaw:S.pos.yaw,pitch:S.pos.pitch};
 function save(){S.pos={x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3)};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const MAXL=30,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
+const xpM=()=>(S.up.xp1?1.3:1)*(S.up.xp2?1.5:1),xpOf=c=>c/400*xpM(),MAXL=30,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
 const lvlXp=n=>40*(n-1)**2;
 const market=id=>r10(MI[id].val*S.mf[id]);
 const shelfPrice=(id,k)=>r10(S.prices[id]*matMult(k));
@@ -760,7 +760,7 @@ function drawTag(u,k){const o=FO.get(u),f=FU(u);if(!o||!o.tagT||!f)return;const 
 const refreshTags=()=>shelves().forEach(f=>f.c.forEach((_,k)=>drawTag(f.u,k)));
 const canPut=(f,k,H)=>{const c=f&&f.c[k];return !!f&&!!H&&H.kind==='tray'&&k<f.c.length&&(!c||(c.id===H.id&&c.mat===H.mat&&c.n<capOf(c.id)))};
 function putOne(f,k,H){let c=f.c[k];if(!c)c=f.c[k]={id:H.id,mat:H.mat,n:0};c.n++;H.n--}
-const attract=()=>1+(S.up.ads?.2:0)+DECO.reduce((a,d)=>a+(S.deco[d.id]?d.bonus:0),0)+S.furn.reduce((a,f)=>a+(FT[f.type].bonus||0),0);
+const attract=()=>1+(S.up.ads?.2:0)+(S.up.ads2?.2:0)+(S.up.ads3?.3:0)+(S.up.ads4?.4:0)+DECO.reduce((a,d)=>a+(S.deco[d.id]?d.bonus:0),0)+S.furn.reduce((a,f)=>a+(FT[f.type].bonus||0),0);
 /* petites animations : objets qui volent vers le rayon, rebonds, apparitions */
 const flyers=[],pops=[];
 function popIn(o,d=.3){if(!o||pops.some(p=>p.o===o))return;const s=o.scale.clone();o.scale.multiplyScalar(.01);pops.push({o,s,t:0,d,k:'in'})}
@@ -985,9 +985,10 @@ function dropHeld(){const H=S.held;if(!H)return;let x=P.x-Math.sin(P.yaw)*.85,z=
  let y=0;for(const b of S.boxes)if(Math.hypot(b.x-x,b.z-z)<.4)y=Math.max(y,(b.y||0)+boxH(b));
  S.boxes.push({...H,x,y,z,ry:P.yaw});S.held=null;buildBoxes();renderHeld();sfx.place();save()}
 function storeFil(){const H=S.held;if(!H||H.kind!=='fil')return;S.fil+=H.g;S.held=null;renderHeld();renderRack();toast(`+${fmtG(H.g)} de PLA en stock`);sfx.place();save()}
-function rollMyst(){let r=Math.random(),s=SPECIALS[0];for(const x of SPECIALS){if(r<x.p){s=x;break}r-=x.p}S.spec[s.id]=(S.spec[s.id]||0)+250;S.found[s.id]=1;renderRack();return s}
+const mystG=()=>S.up.myst2?500:250;function roll1(){let r=Math.random(),s=SPECIALS[0];for(const x of SPECIALS){if(r<x.p){s=x;break}r-=x.p}return s}
+function rollMyst(){let s=roll1();if(S.up.lucky){const t=roll1();if(t.mult>s.mult)s=t}S.spec[s.id]=(S.spec[s.id]||0)+mystG();S.found[s.id]=1;renderRack();return s}
 function openMyst(){if(!S.held||S.held.kind!=='myst')return;S.held=null;renderHeld();const s=rollMyst();goal('myst');paused=true;
- modal(`<div class="myst"><div class="spool" style="--c:${s.bg}"></div><p class="rar r-${s.id}">${s.rar}</p><h2>${s.name}</h2><p>+250 g de filament spécial. Les objets imprimés avec se vendent <b>×${fr(s.mult)}</b>. Choisis-le dans le menu de l’imprimante.</p><button class="big" data-m="ok">Génial !</button></div>`);
+ modal(`<div class="myst"><div class="spool" style="--c:${s.bg}"></div><p class="rar r-${s.id}">${s.rar}</p><h2>${s.name}</h2><p>+${mystG()} g de filament spécial. Les objets imprimés avec se vendent <b>×${fr(s.mult)}</b>. Choisis-le dans le menu de l’imprimante.</p><button class="big" data-m="ok">Génial !</button></div>`);
  sfx.rev();save()}
 function pickFurn(u){const f=FU(u);if(!f||S.held)return;if(FT[f.type].shelf&&f.c.some(Boolean))return toast('Vide l’étagère avant de la déplacer');
  if(f.type==='paint'&&custs.some(c=>c.seatKey&&c.seatKey.startsWith(f.u+':')))return toast('Des clients peignent : attends qu’ils partent');
@@ -1075,8 +1076,8 @@ function smellTick(dt){smellT-=dt;if(smellT>0)return;smellT=.5;const sm=custs.fi
   c.gross=true;bubble(c,rnd(['Beurk, ça pue ! 🤢','Ça sent mauvais ici… 🤢','Pouah ! 😖']),'bad');
   if(c.st==='queue')c.pat+=40;else if(c.cart.length)finish(c);else{S.today.lost++;leave(c)}}}
 function spawnCust(){const side=Math.random()<.5?-1:1,g=randPerson(),z=rr(7,7.9);g.position.set(side*11,0,z);scene.add(g);
- const c={g,side,path:[[D_OUT[0]+rr(-.25,.25),D_OUT[1]],D_IN],st:'enter',want:1+(Math.random()<.45?1:0)+(Math.random()<.18?1:0)+(S.up.loyal&&Math.random()<.5?1:0),cart:[],tries:0,seen:new Set(),ref:null,face:0,wait:0,pat:0,walk:Math.random()*6,bell:false,inLine:false,hand:null,seatKey:Math.random()<.25?freeSeat():null,gross:false};
- if(S.up.vip&&Math.random()<.1){c.vip=true;c.want=3;addCrown(c);tip('vip','Un collectionneur VIP 👑 ! Il prend les objets les plus chers et laisse un gros pourboire.')}custs.push(c)}
+ const c={g,side,path:[[D_OUT[0]+rr(-.25,.25),D_OUT[1]],D_IN],st:'enter',want:1+(Math.random()<.45?1:0)+(Math.random()<.18?1:0)+(S.up.loyal&&Math.random()<.5?1:0)+(S.up.loyal2&&Math.random()<.5?1:0),cart:[],tries:0,seen:new Set(),ref:null,face:0,wait:0,pat:0,walk:Math.random()*6,bell:false,inLine:false,hand:null,seatKey:Math.random()<.25?freeSeat():null,gross:false};
+ if((S.up.vip||S.up.vip2)&&Math.random()<(S.up.vip2?.2:.1)){c.vip=true;c.want=3;addCrown(c);tip('vip','Un collectionneur VIP 👑 ! Il prend les objets les plus chers et laisse un gros pourboire.')}custs.push(c)}
 function addCrown(c){const g=new THREE.Group();g.position.set(0,1.47,-.01);const m=mat('#f2c335',{metalness:.7,roughness:.25,side:THREE.DoubleSide});g.add(mk(CY(.1,.09,.07,10,true),m,0,0,0,false));for(let i=0;i<5;i++){const a=i/5*Math.PI*2;g.add(mk(G('crP',()=>new THREE.ConeGeometry(.022,.06,6)),m,Math.cos(a)*.095,.06,Math.sin(a)*.095,false))}c.g.add(g)}
 function spawnPed(){const side=Math.random()<.5?-1:1,g=randPerson(),z=rr(6.6,8.6);g.position.set(side*14,0,z);scene.add(g);custs.push({g,ped:true,path:[[-side*14,z+rr(-.3,.3)]],st:'leave',walk:0,hand:null,seatKey:null})}
 function bubble(c,t,cls){const el=document.createElement('div');el.className='bub hide'+(cls?' '+cls:'');el.textContent=t;$('#labels').appendChild(el);bubs.push({el,c,t:0})}
@@ -1135,7 +1136,7 @@ function cashOk(){const c=queue[0];if(!c||c.st!=='pay')return closePanel();const
  if(g<due){sfx.err();return toast('Il manque '+eur(due-g))}
  if(g>due)toast('Tu as rendu '+eur(g-due)+' de trop');completePay(c,c.given-g)}
 function completePay(c,amount){if(queue[0]!==c||c.st!=='pay')return;
- S.money+=amount;S.xp+=c.total/100;S.today.n+=c.cart.length;S.today.ca+=amount;S.today.cl++;let tipV=0;if(c.vip){tipV=r10(c.total*.25);S.money+=tipV;S.today.ca+=tipV}
+ S.money+=amount;S.xp+=xpOf(c.total);S.today.n+=c.cart.length;S.today.ca+=amount;S.today.cl++;let tipV=0;if(c.vip){tipV=r10(c.total*.25);S.money+=tipV;S.today.ca+=tipV}if(S.up.tipjar){const t2=r10(c.total*.05);tipV+=t2;S.money+=t2;S.today.ca+=t2}
  S.stats.cl++;S.stats.sold+=c.cart.length;S.stats.ca+=amount+tipV;
  sfx.cash();floatText(2.68,CTOP+.8,1.85,'+'+eur(amount));if(tipV)floatText(2.68,CTOP+1.15,1.85,'Pourboire +'+eur(tipV),'gold');bubble(c,rnd(['Merci ! 😊','Super boutique ! ⭐','À bientôt ! 👋','Je reviendrai ! 😄','Top ! 👍']),'good');setHand(c,null);
  counterItems=[];queue.shift();leave(c);placeQueue();if(panelKind==='pay')closePanel();regShow('Merci !','');goal('pay');checkLevel();save()}
@@ -1164,7 +1165,7 @@ function updCust(c,dt){const p=c.g.position;
   case 'pay':c.pat+=dt*.5;c.g.rotation.y=Math.PI/2;if(c.pat>PAT*patM())giveUp(c);break;
   case 'toSeat':{const f=c.seatKey&&FU(+c.seatKey.split(':')[0]);if(!f){c.seatKey=null;c.st='pick';break}c.st='sit';c.wait=rr(35,55);c.g.rotation.y=seatFace(f);break}
   case 'sit':{const u=c.g.userData;u.legL.rotation.x=u.legR.rotation.x=-1.5;u.armR.rotation.x=-1+Math.sin(performance.now()/300)*.15;u.armL.rotation.x=-.9;p.y=-.04;c.wait-=dt;
-   if(c.wait<=0){const fee=800;S.money+=fee;S.stats.ca+=fee;S.xp+=fee/100;S.today.ca+=fee;S.today.paint++;floatText(p.x,1.9,p.z,'+'+eur(fee));bubble(c,'Merci ! 🎨','good');sfx.coin();leave(c);checkLevel()}break}
+   if(c.wait<=0){const fee=800;S.money+=fee;S.stats.ca+=fee;S.xp+=xpOf(fee);S.today.ca+=fee;S.today.paint++;floatText(p.x,1.9,p.z,'+'+eur(fee));bubble(c,'Merci ! 🎨','good');sfx.coin();leave(c);checkLevel()}break}
   case 'leave':removeStink(c);scene.remove(c.g);custs.splice(custs.indexOf(c),1);break}}
 function makeCar(){const g=new THREE.Group(),col=rnd(['#e63946','#3a86ff','#ffbe0b','#f4f1ea','#2a2b30','#2a9d8f']);
  g.add(mk(B(3.6,.6,1.6),col,0,.55,0),mk(B(2,.5,1.4),col,-.2,1.05,0),mk(B(2.04,.36,1.42),mat('#9fc4d6',{roughness:.1,metalness:.3}),-.2,1.07,0,false));
@@ -1183,7 +1184,7 @@ function findCompFor(H){for(const f of shelves())for(let k=0;k<f.c.length;k++)if
 const ordFor=(id,mat)=>S.orders.find(o=>o.m===id&&o.mat===mat);
 function orderNeed(o){let n=o.n;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&j.id===o.m&&j.mat===o.mat)n-=MI[j.id].n}for(const e of [staffObjs.tom,staffObjs.ines]){const t=e&&e.hold;if(t&&t.id===o.m&&t.mat===o.mat)n-=t.n}const H=S.held;if(H&&H.kind==='tray'&&H.id===o.m&&H.mat===o.mat)n-=H.n;return n}
 function staffDeliver(e,o){const H=e.hold;if(!o||!H||H.id!==o.m||H.mat!==o.mat||H.n<o.n)return false;H.n-=o.n;if(H.n<=0)e.hold=null;setStaffHold(e);S.orders=S.orders.filter(x=>x!==o);
- S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=o.reward/100;S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();bubble(e,'Commande livrée ! 📋','good');toast(`${e.d.name} a livré une commande client : +${eur(o.reward)}`,'gold');checkLevel();save();return true}
+ S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=xpOf(o.reward);S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();bubble(e,'Commande livrée ! 📋','good');toast(`${e.d.name} a livré une commande client : +${eur(o.reward)}`,'gold');checkLevel();save();return true}
 let workRes={},boxRes=new Set();
 function goTake(e,i){staffRes[i]=1;e.target=i;e.path=nav(e.g.position,PST(i));e.st='toPrinter'}
 function startWork(e){const i=S.printers.findIndex((p,n)=>p&&!p.job&&!workRes[n]&&inesPlan(p));if(i<0)return false;workRes[i]=1;e.target=i;e.act='start';e.path=nav(e.g.position,PST(i));e.st='go';return true}
@@ -1205,7 +1206,7 @@ function updWorker(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
   case 'toPrinter':e.g.rotation.y=PS[e.target].r+Math.PI;e.st='take';e.t=.6;break;
   case 'take':{const i=e.target,p=S.printers[i],j=p&&p.job;staffRes[i]=0;if(j&&j.p>=1&&!j.fail&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=MI[j.id].n;if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e);const pl=!workRes[i]&&inesPlan(p);if(pl){launch(i,pl.id,pl.mat);bubble(e,pl.ord?'Commande client en priorité 📋':'Plateau récupéré, c’est relancé !','good')}}e.st='idle';e.t=.2;break}
   case 'toBox':{const r=e.target,i=S.boxes.indexOf(r);boxRes.delete(r);e.g.rotation.y=0;if(i<0){e.st='idle';e.t=.2;break}S.boxes.splice(i,1);buildBoxes();if(r.kind==='myst')e.box={kind:'myst'};else{S.fil+=r.g;e.box={kind:'fil',g:r.g}}save();setStaffHold(e);sfx.pick();e.path=[D_OUT,D_IN,...nav(D_IN,[3.95,-7.3])];e.st='toRack';break}
-  case 'toRack':{e.g.rotation.y=Math.PI/2;if(e.box){if(e.box.kind==='myst'){const sp=rollMyst();bubble(e,`Bobine mystère : ${sp.name} ✨`,'good');toast(`${e.d.name} a ouvert une bobine mystère : ${sp.name} (+250 g, ×${fr(sp.mult)})`,'gold')}else{renderRack();bubble(e,`+${fmtG(e.box.g)} de PLA rangé`,'good')}e.box=null;setStaffHold(e);sfx.place();save()}e.st='idle';e.t=.4;break}
+  case 'toRack':{e.g.rotation.y=Math.PI/2;if(e.box){if(e.box.kind==='myst'){const sp=rollMyst();bubble(e,`Bobine mystère : ${sp.name} ✨`,'good');toast(`${e.d.name} a ouvert une bobine mystère : ${sp.name} (+${mystG()} g, ×${fr(sp.mult)})`,'gold')}else{renderRack();bubble(e,`+${fmtG(e.box.g)} de PLA rangé`,'good')}e.box=null;setStaffHold(e);sfx.place();save()}e.st='idle';e.t=.4;break}
   case 'toBoard':e.g.rotation.y=Math.PI/2;e.st='deliver';e.t=.5;break;
   case 'deliver':{const o=e.hold&&ordFor(e.hold.id,e.hold.mat);if(o)staffDeliver(e,o);e.st='idle';e.t=.3;break}
   case 'toComp':{const f=FU(e.target.u);if(f)e.g.rotation.y=faceShelf(f);e.st='place';e.t=.35;break}
@@ -1227,7 +1228,7 @@ function makeCar(){const g=new THREE.Group(),col=rnd(['#e63946','#3a86ff','#ffbe
 
 /* ================= factures ================= */
 function addBills(D){const wages=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0),nP=S.printers.filter(Boolean).length,nS=shelves().length;
- for(const[l,a] of [['Loyer',3000+500*S.exp],['Électricité',elecP()+100*nS],['Salaires',wages]])if(a>0)S.bills.push({id:S.billSeq++,label:l,day:D,amount:a,due:D+2,late:0})}
+ for(const[l,a] of [['Loyer',rentP()],['Électricité',elecB(nS)],['Salaires',wages]])if(a>0)S.bills.push({id:S.billSeq++,label:l,day:D,amount:a,due:D+2,late:0})}
 function lateFees(){let n=0;for(const b of S.bills){const over=S.day-b.due;if(over>0&&b.late<over){b.amount=Math.round(b.amount*Math.pow(1.1,over-b.late));b.late=over;n++}}return n}
 function payBill(id){const b=S.bills.find(x=>x.id===id);if(!b||S.money<b.amount)return;S.money-=b.amount;S.bills=S.bills.filter(x=>x!==b);goal('bills');sfx.cash();toast(`${b.label} payé : −${eur(b.amount)}`);save()}
 function payAll(){const t=S.bills.reduce((a,b)=>a+b.amount,0);if(!t||S.money<t)return;S.money-=t;S.bills=[];goal('bills');sfx.cash();toast(`Toutes les factures sont payées : −${eur(t)}`,'gold');save()}
@@ -1238,7 +1239,7 @@ const ORD=[{k:'f1',kind:'fil',g:1000,price:2000,name:'Bobine PLA 1 kg',desc:'Fil
  {k:'m1',kind:'myst',n:1,price:1200,name:'Bobine mystère',desc:'250 g de filament spécial au hasard, de la soie (×1,4) à l’or (×4,5).'},
  {k:'m3',kind:'myst',n:3,price:3300,name:'Lot de 3 bobines mystère',desc:'Trois cartons, trois chances de tomber sur l’or.'}];
 const UPS=[
- {id:'expand',name:'Agrandir la boutique',desc:()=>S.exp>=EXPN?'La boutique est à sa taille maximum.':`Agrandissement ${S.exp+1} sur ${EXPN} : la cloison recule et tu gagnes de la place pour tes meubles. Loyer : ${eur(3500+500*S.exp)} par jour au lieu de ${eur(3000+500*S.exp)}.`,cost:()=>[20000,50000,110000][Math.min(S.exp,2)],lvl:()=>[3,7,12][Math.min(S.exp,2)],done:()=>S.exp>=EXPN,buy:()=>{S.exp++;S.expanded=S.exp>=EXPN;applyExpand();banner(`Agrandissement ${S.exp}/${EXPN}`,'La boutique s’agrandit !');confetti()}},
+ {id:'expand',name:'Agrandir la boutique',desc:()=>S.exp>=EXPN?'La boutique est à sa taille maximum.':`Agrandissement ${S.exp+1} sur ${EXPN} : la cloison recule et tu gagnes de la place pour tes meubles. Loyer : ${eur(rentP(S.exp+1))} par jour au lieu de ${eur(rentP())}.`,cost:()=>[20000,50000,110000][Math.min(S.exp,2)],lvl:()=>[3,7,12][Math.min(S.exp,2)],done:()=>S.exp>=EXPN,buy:()=>{S.exp++;S.expanded=S.exp>=EXPN;applyExpand();banner(`Agrandissement ${S.exp}/${EXPN}`,'La boutique s’agrandit !');confetti()}},
  {id:'sensor',name:'Capteur anti-spaghetti',desc:()=>'Plus aucune impression ratée.',cost:()=>12000,lvl:()=>2,done:()=>!!S.up.sensor,buy:()=>{S.up.sensor=true}},
  {id:'fast',name:'Buses haute vitesse',desc:()=>'Toutes les impressions vont 60 % plus vite.',cost:()=>25000,lvl:()=>3,done:()=>!!S.up.fast,buy:()=>{S.up.fast=true}},
  {id:'bench2',name:'Deuxième établi',desc:()=>'4 emplacements d’imprimante en plus dans l’atelier (8 au total).',cost:()=>30000,lvl:()=>3,done:()=>!!S.up.bench2,buy:()=>{S.up.bench2=true;buildSlots()}},
@@ -1247,8 +1248,30 @@ const UPS=[
  {id:'ac',name:'Climatisation',desc:()=>'Les clients sont 50 % plus patients dans la file.',cost:()=>15000,lvl:()=>3,done:()=>!!S.up.ac,buy:()=>{S.up.ac=true}},
  {id:'web',name:'Site internet',desc:()=>'Jusqu’à 5 commandes clients, et plus de commandes chaque matin.',cost:()=>25000,lvl:()=>4,done:()=>!!S.up.web,buy:()=>{S.up.web=true;genOrders()}},
  {id:'loyal',name:'Carte de fidélité',desc:()=>'Les clients achètent souvent un objet de plus.',cost:()=>30000,lvl:()=>4,done:()=>!!S.up.loyal,buy:()=>{S.up.loyal=true}},
- {id:'vip',name:'Réseaux sociaux',desc:()=>'Attire des collectionneurs VIP 👑 : ils prennent les objets les plus chers et laissent 25 % de pourboire.',cost:()=>50000,lvl:()=>6,done:()=>!!S.up.vip,buy:()=>{S.up.vip=true}}];
-const oPrice=o=>o.kind==='fil'&&S.up.xl?Math.round(o.price*.75/10)*10:o.price;
+ {id:'vip',name:'Réseaux sociaux',desc:()=>'Attire des collectionneurs VIP 👑 : ils prennent les objets les plus chers et laissent 25 % de pourboire.',cost:()=>50000,lvl:()=>6,done:()=>!!S.up.vip,buy:()=>{S.up.vip=true}},
+ {id:'xp1',name:'Formation en ligne',desc:()=>'Tu gagnes 30 % d’XP en plus.',cost:()=>15000,lvl:()=>3,done:()=>!!S.up.xp1,buy:()=>{S.up.xp1=true}},
+ {id:'tipjar',name:'Pot à pourboires',desc:()=>'Chaque client laisse 5 % de pourboire.',cost:()=>12000,lvl:()=>4,done:()=>!!S.up.tipjar,buy:()=>{S.up.tipjar=true}},
+ {id:'express',name:'Livraison express',desc:()=>'Les camions livrent 3 fois plus vite.',cost:()=>15000,lvl:()=>5,done:()=>!!S.up.express,buy:()=>{S.up.express=true}},
+ {id:'coffee',name:'Machine à café',desc:()=>'Tes employés travaillent 25 % plus vite.',cost:()=>18000,lvl:()=>5,done:()=>!!S.up.coffee,buy:()=>{S.up.coffee=true}},
+ {id:'ads2',name:'Enseigne lumineuse',desc:()=>'+20 % de clients.',cost:()=>35000,lvl:()=>6,done:()=>!!S.up.ads2,buy:()=>{S.up.ads2=true}},
+ {id:'ac2',name:'Coin détente',desc:()=>'Les clients sont encore 50 % plus patients.',cost:()=>30000,lvl:()=>7,done:()=>!!S.up.ac2,buy:()=>{S.up.ac2=true}},
+ {id:'fast2',name:'Buses turbo',desc:()=>'Toutes les impressions vont 40 % plus vite.',cost:()=>60000,lvl:()=>8,done:()=>!!S.up.fast2,buy:()=>{S.up.fast2=true}},
+ {id:'xl2',name:'Contrat fournisseur',desc:()=>'Le PLA coûte encore 25 % moins cher.',cost:()=>40000,lvl:()=>9,done:()=>!!S.up.xl2,buy:()=>{S.up.xl2=true}},
+ {id:'solar',name:'Panneaux solaires',desc:()=>'La facture d’électricité est divisée par 2.',cost:()=>80000,lvl:()=>10,done:()=>!!S.up.solar,buy:()=>{S.up.solar=true}},
+ {id:'web2',name:'Boutique en ligne pro',desc:()=>'Les commandes clients rapportent 30 % de plus.',cost:()=>70000,lvl:()=>11,done:()=>!!S.up.web2,buy:()=>{S.up.web2=true}},
+ {id:'ads3',name:'Pub à la radio',desc:()=>'+30 % de clients.',cost:()=>90000,lvl:()=>12,done:()=>!!S.up.ads3,buy:()=>{S.up.ads3=true}},
+ {id:'loyal2',name:'Carte premium',desc:()=>'Les clients achètent encore plus souvent un objet de plus.',cost:()=>80000,lvl:()=>13,done:()=>!!S.up.loyal2,buy:()=>{S.up.loyal2=true}},
+ {id:'xp2',name:'Diplôme d’ingénieur',desc:()=>'Tu gagnes 50 % d’XP en plus.',cost:()=>120000,lvl:()=>14,done:()=>!!S.up.xp2,buy:()=>{S.up.xp2=true}},
+ {id:'vip2',name:'Club VIP',desc:()=>'Deux fois plus de collectionneurs VIP 👑.',cost:()=>150000,lvl:()=>15,done:()=>!!S.up.vip2,buy:()=>{S.up.vip2=true}},
+ {id:'fast3',name:'Tête d’impression diamant',desc:()=>'Toutes les impressions vont 50 % plus vite.',cost:()=>200000,lvl:()=>16,done:()=>!!S.up.fast3,buy:()=>{S.up.fast3=true}},
+ {id:'web3',name:'Application mobile',desc:()=>'Jusqu’à 7 commandes clients sur le tableau.',cost:()=>180000,lvl:()=>17,done:()=>!!S.up.web3,buy:()=>{S.up.web3=true;genOrders()}},
+ {id:'lucky',name:'Trèfle porte-bonheur',desc:()=>'Les bobines mystère tombent plus souvent sur les filaments rares.',cost:()=>150000,lvl:()=>18,done:()=>!!S.up.lucky,buy:()=>{S.up.lucky=true}},
+ {id:'myst2',name:'Fournisseur spécial',desc:()=>'Chaque bobine mystère donne 500 g au lieu de 250 g.',cost:()=>200000,lvl:()=>19,done:()=>!!S.up.myst2,buy:()=>{S.up.myst2=true}},
+ {id:'ads4',name:'Influenceur célèbre',desc:()=>'+40 % de clients.',cost:()=>300000,lvl:()=>20,done:()=>!!S.up.ads4,buy:()=>{S.up.ads4=true}},
+ {id:'bail',name:'Bail négocié',desc:()=>'Le loyer baisse de 30 %.',cost:()=>250000,lvl:()=>22,done:()=>!!S.up.bail,buy:()=>{S.up.bail=true}}];
+UPS.sort((a,b)=>a.lvl()-b.lvl());
+const oPrice=o=>o.kind==='fil'?Math.round(o.price*(S.up.xl?.75:1)*(S.up.xl2?.75:1)/10)*10:o.price;
+const rentP=(n=S.exp)=>Math.round((3000+500*n)*(S.up.bail?.7:1)/10)*10,elecB=nS=>Math.round((elecP()+100*nS)*(S.up.solar?.5:1)/10)*10;
 const countFurn=t=>S.furn.filter(f=>f.type===t).length+S.boxes.filter(b=>b.kind==='furn'&&b.ft===t).length+S.deliv.filter(d=>d.kind==='furn'&&d.ft===t).length+(S.held&&S.held.kind==='furn'&&S.held.ft===t?1:0);
 const countPrn=()=>S.printers.filter(Boolean).length+S.boxes.filter(b=>b.kind==='printer').length+S.deliv.filter(d=>d.kind==='printer').length+(S.held&&S.held.kind==='printer'?1:0);
 function canBuyPrn(k){const inst=S.printers.filter(Boolean),pend=countPrn()-inst.length,free=SLOTI.filter(i=>!S.printers[i]&&slotOpen(i)).length;if(free-pend>0)return true;return inst.filter(p=>tierOf(p.m)<tierOf(k)).length-Math.max(0,pend-free)>0}
@@ -1290,7 +1313,7 @@ function pcDeco(){const L=lvl();return `<p class="note">Une boutique plus jolie 
  +DECO.map(d=>{const own=S.deco[d.id],lk=L<d.lvl;return row(d.name,own?'<em>Installé</em>':lk?`<em>Niveau ${d.lvl}</em>`:buyB('deco',d.id,d.cost),d.desc,lk&&!own)}).join('')}
 function pcBilan(){const t=S.today,L=lvl(),wages=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0),nP=S.printers.filter(Boolean).length,nS=shelves().length;
  return `<div class="sum"><div><span>Niveau</span><b>${L}${L<MAXL?` · ${Math.floor(S.xp)} / ${lvlXp(L+1)} XP`:''}</b></div><div><span>Clients servis aujourd’hui</span><b>${t.cl}</b></div><div><span>Objets vendus</span><b>${t.n}</b></div><div><span>Séances de peinture</span><b>${t.paint}</b></div><div><span>Commandes clients livrées</span><b>${t.ord||0}</b></div><div><span>Ventes du jour</span><b>${eur(t.ca)}</b></div><div><span>Clients repartis sans rien</span><b>${t.lost}</b></div>
- <div><span>Facture de ce soir : loyer</span><b>${eur(3000+500*S.exp)}</b></div><div><span>Facture de ce soir : électricité</span><b>${eur(elecP()+100*nS)}</b></div><div><span>Facture de ce soir : salaires</span><b>${eur(wages)}</b></div></div><div class="row"><b>Filaments rares trouvés : ${Object.keys(S.found).length}/5</b><span class="coll">${SPECIALS.map(s=>S.found[s.id]?`<i style="background:${s.bg}"></i>`:'<i>?</i>').join('')}</span></div><p class="note">Chaque euro encaissé rapporte 1 point d’expérience.</p>`}
+ <div><span>Facture de ce soir : loyer</span><b>${eur(rentP())}</b></div><div><span>Facture de ce soir : électricité</span><b>${eur(elecB(nS))}</b></div><div><span>Facture de ce soir : salaires</span><b>${eur(wages)}</b></div></div><div class="row"><b>Filaments rares trouvés : ${Object.keys(S.found).length}/5</b><span class="coll">${SPECIALS.map(s=>S.found[s.id]?`<i style="background:${s.bg}"></i>`:'<i>?</i>').join('')}</span></div><p class="note">Chaque euro encaissé rapporte 1 point d’expérience.</p>`}
 const TROPH=[
  {id:'c10',name:'Premiers clients',desc:'Servir 10 clients',goal:10,v:()=>S.stats.cl,rew:2000},
  {id:'c100',name:'Boutique populaire',desc:'Servir 100 clients',goal:100,v:()=>S.stats.cl,rew:10000},
@@ -1317,7 +1340,7 @@ function openPC(t){const same=panelKind==='pc'&&!t,sc=same?$('#pB').scrollTop:0;
  const on=$('#pTabs .tab.on'),tb=$('#pTabs');if(on&&tb)tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
 function order(k){const o=ORD.find(x=>x.k===k);if(!o||S.money<oPrice(o))return;S.money-=oPrice(o);
  if(o.kind==='spray'){S.spray+=o.n;toast(`+${o.n} désodorisants dans ta poche (${S.spray})`);sfx.pick();openPC();save();return}
- if(o.kind==='fil')S.deliv.push({kind:'fil',g:o.g,eta:3+Math.random()*2});else for(let q=0;q<o.n;q++)S.deliv.push({kind:'myst',eta:3+Math.random()*2});
+ if(o.kind==='fil')S.deliv.push({kind:'fil',g:o.g,eta:(3+Math.random()*2)*(S.up.express?.35:1)});else for(let q=0;q<o.n;q++)S.deliv.push({kind:'myst',eta:(3+Math.random()*2)*(S.up.express?.35:1)});
  toast('Commande passée : le camion arrive bientôt');sfx.pick();openPC();save()}
 function placeDelivery(d){let spot=null;for(const s of DROP)if(!S.boxes.some(b=>Math.hypot(b.x-s[0],b.z-s[1])<.45)){spot=s;break}
  let y=0;if(!spot){spot=DROP[S.boxes.length%DROP.length];for(const b of S.boxes)if(Math.hypot(b.x-spot[0],b.z-spot[1])<.45)y=Math.max(y,(b.y||0)+boxH(b))}
@@ -1337,12 +1360,12 @@ function resetGame(){custs.forEach(c=>scene.remove(c.g));custs=[];queue=[];count
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||performance.now()-lastTap<350)return;const a=b.dataset.a,id=b.dataset.id;
  if(a==='tab')return openPC(b.dataset.t);
  if(a==='order')return order(b.dataset.k);
- if(a==='buyf'){const d=FT[id];if(!d||S.money<d.cost||lvl()<d.lvl||countFurn(id)>=d.max)return;S.money-=d.cost;S.deliv.push({kind:'furn',ft:id,eta:3+Math.random()*2});goal('furn');toast(d.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
+ if(a==='buyf'){const d=FT[id];if(!d||S.money<d.cost||lvl()<d.lvl||countFurn(id)>=d.max)return;S.money-=d.cost;S.deliv.push({kind:'furn',ft:id,eta:(3+Math.random()*2)*(S.up.express?.35:1)});goal('furn');toast(d.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
  if(a==='buyp'){const T=PRN[id];if(!T||lvl()<T.lvl||!canBuyPrn(id)||S.money<T.cost)return;S.money-=T.cost;
   const inst=S.printers.filter(Boolean),free=SLOTI.filter(n=>!S.printers[n]&&slotOpen(n)).length-(countPrn()-inst.length);
   if(free<=0){let k=-1;S.printers.forEach((pr,n)=>{if(pr&&tierOf(pr.m)<tierOf(id)&&(k<0||tierOf(pr.m)<tierOf(S.printers[k].m)))k=n});
    if(k>=0){const old=S.printers[k],v=Math.round(prnOf(old).cost/2);S.money+=v;S.printers[k]={job:old.job,last:old.last,m:id};buildPrinters();popIn(PR[k]&&PR[k].g,.35);sfx.cash();toast(`${T.name} installée à la place de l’${prnOf(old).name.toLowerCase().replace('imprimante ','imprimante ')} (revendue ${eur(v)})`,'gold');save();return openPC()}}
-  S.deliv.push({kind:'printer',pm:id,eta:3+Math.random()*2});goal('furn');toast(T.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
+  S.deliv.push({kind:'printer',pm:id,eta:(3+Math.random()*2)*(S.up.express?.35:1)});goal('furn');toast(T.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
  if(a==='hire'){const d=STAFF.find(x=>x.id===id);if(!d||lvl()<d.lvl)return;S.staff[id]=true;buildStaff();toast(`${d.name} est embauché${d.id==='tom'?'':'e'} ! Salaire : ${eur(wageOf(d))} par jour`,'gold');sfx.cash();save();return openPC()}
  if(a==='pause'){if(!S.staff[id])return;S.pause=S.pause||{};S.pause[id]=!S.pause[id];if(staffObjs[id]){const e=staffObjs[id];e.st='idle';e.path=[];if(id==='lea')leaT=0}buildStaff();const d=STAFF.find(x=>x.id===id);toast(S.pause[id]?`${d.name} ne fait plus rien (salaire toujours payé)`:`${d.name} reprend le travail`);save();return openPC()}
  if(a==='inespro'){if(S.inesPro||!S.staff.ines||lvl()<5||S.money<30000)return;S.money-=30000;S.inesPro=true;S.inesAuto=true;toast('Inès est stratège : elle lance toujours l’impression qui rapporte le plus !','gold');confetti();sfx.lvl();save();return openPC()}
@@ -1508,11 +1531,11 @@ function drawBoard(){const x=boardT.cx,w=512,h=341;x.fillStyle='#c79d68';x.fillR
   txt(x,o.due>S.day?`avant fin jour ${o.due}`:'aujourd’hui !',0,104,'800 17px Nunito, sans-serif',o.due>S.day?'#5d5d66':'#c1121f');x.restore()});
  if(S.orders.length>3)txt(x,`+${S.orders.length-3} autre${S.orders.length>4?'s':''}`,w-56,h-14,'800 18px Nunito, sans-serif','#1b1b1f');boardT.needsUpdate=true}
 function genOrders(){let gone=0;S.orders=S.orders.filter(o=>{if(o.due<S.day){gone++;return false}return true});if(gone)toast(gone>1?`${gone} commandes clients ont expiré`:'Une commande client a expiré');
- const ms=MODELS.filter(m=>S.lic[m.id]);let n=0;const mx=S.up.web?5:3;if(S.day>=2&&S.orders.length<mx&&ms.length)n=Math.min(mx-S.orders.length,S.up.web?(Math.random()<.5?2:3):(Math.random()<.55?1:2));
- for(let i=0;i<n;i++){const m=rnd(ms),k='c'+(Math.random()*8|0),q=m.n>=3?m.n*(Math.random()<.4?2:1):1+(Math.random()*3|0);S.orders.push({id:S.orderSeq++,m:m.id,mat:k,n:q,reward:r10(q*marketVal(m.id,k)*rr(1.8,2.3)),day:S.day,due:S.day+1})}
+ const ms=MODELS.filter(m=>S.lic[m.id]);let n=0;const mx=S.up.web3?7:S.up.web?5:3;if(S.day>=2&&S.orders.length<mx&&ms.length)n=Math.min(mx-S.orders.length,S.up.web?(Math.random()<.5?2:3):(Math.random()<.55?1:2));
+ for(let i=0;i<n;i++){const m=rnd(ms),k='c'+(Math.random()*8|0),q=m.n>=3?m.n*(Math.random()<.4?2:1):1+(Math.random()*3|0);S.orders.push({id:S.orderSeq++,m:m.id,mat:k,n:q,reward:r10(q*marketVal(m.id,k)*rr(1.8,2.3)*(S.up.web2?1.3:1)),day:S.day,due:S.day+1})}
  if(n)tip('orders','Nouvelle commande client sur le tableau derrière la caisse ! Imprime-la puis apporte le bac au tableau.');drawBoard()}
 function deliverOrder(o){const H=S.held;if(!o||!H||H.kind!=='tray'||H.id!==o.m||H.mat!==o.mat||H.n<o.n)return;H.n-=o.n;if(H.n<=0)S.held=null;S.orders=S.orders.filter(x=>x!==o);
- S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=o.reward/100;S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;renderHeld();drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();toast(`Commande livrée : +${eur(o.reward)} !`,'gold');goal('order');checkLevel();save()}
+ S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=xpOf(o.reward);S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;renderHeld();drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();toast(`Commande livrée : +${eur(o.reward)} !`,'gold');goal('order');checkLevel();save()}
 function openOrders(){showPanel('orders','Commandes clients',S.orders.length?`<p class="note">Imprime exactement ce que le client demande, puis apporte le bac au tableau derrière la caisse. Ça rapporte environ deux fois le prix du marché.</p>`
  +S.orders.map(o=>row(`${MI[o.m].name} ×${o.n}`,`<em>+${eur(o.reward)}</em>`,`<i class="sw2" style="background:${matCol(o.mat)}"></i>${matName(o.mat)} · ${o.due>S.day?`avant la fin du jour ${o.due}`:'à livrer aujourd’hui'}${S.lic[o.m]?'':' · licence nécessaire'}`)).join('')
  :`<p class="note">Aucune commande pour l’instant. De nouvelles commandes arrivent chaque matin à partir du jour 2.</p>`)}
@@ -1539,7 +1562,7 @@ function endDay(){paused=true;auto=null;const t=S.today,D=S.day;addBills(D);cons
  drawSignTex();updSky(true);save()}
 function sim(dt){
  if(S.dayOn){S.clock+=dt*RATE;if(S.open&&S.clock>=DAY_END){S.open=false;drawSignTex();toast('21:00 : la boutique ferme, on termine avec les derniers clients')}}
- const sp=S.up.fast?1.6:1;
+ const sp=speedM();
  S.printers.forEach((p,i)=>{const j=p&&p.job;if(!j||j.p>=1||j.fail)return;j.p=Math.min(1,j.p+dt*sp*prnOf(p).speed/MI[j.id].time);
   if(j.failAt&&j.p>=j.failAt){j.fail=true;toast(`Impression ratée sur l’imprimante ${i+1} : va nettoyer le plateau`);sfx.fail()}
   else if(j.p>=1){toast(`${MI[j.id].name} ×${MI[j.id].n} prêt sur l’imprimante ${i+1}`);sfx.done()}});
