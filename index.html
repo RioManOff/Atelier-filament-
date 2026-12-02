@@ -48,7 +48,7 @@ svg{display:block}
 #goal{background:linear-gradient(90deg,rgba(18,100,100,.92),rgba(31,138,138,.88));border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 18px rgba(0,0,0,.2);padding-left:38px;position:relative;text-align:left}
 #goal::before{content:'';position:absolute;left:11px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 3px,transparent 3.5px),radial-gradient(circle,transparent 0 5px,var(--gold) 5.5px 7px,transparent 7.5px),radial-gradient(circle,transparent 0 8px,rgba(255,194,51,.6) 8.5px)}
 #heldUI{background:var(--glass2);border:1px solid rgba(255,255,255,.12);font-size:13px}
-#toasts{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 140px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 12px;z-index:8}
+#toasts{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + var(--bw,76px));bottom:max(14px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:6px;pointer-events:none;z-index:8}#toasts .toast{text-align:right;font-size:13px;padding:8px 13px;max-width:min(100%,360px);animation:popR .25s}@keyframes popR{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 .toast{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:9px 16px;font-weight:800;font-size:14px;animation:pop .25s;max-width:min(100%,520px);text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.22)}
 .toast.gold{background:linear-gradient(135deg,#ffd45c,#ffb31a);color:#2b1d00;border-color:rgba(255,255,255,.5)}
 /* ---------- viseur, joystick, aide ---------- */
@@ -898,7 +898,7 @@ function musTick(){if(!AC||!MG||AC.state!=='running')return;MG.gain.setTargetAtT
  const beat=60/76;while(MUS.t<AC.currentTime+.3){try{musStep(MUS.s,MUS.t)}catch(e){}MUS.t+=beat*(MUS.s%2?.42:.58);MUS.s=(MUS.s+1)%32}}
 
 /* ================= interface ================= */
-function toast(t,cls){const el=document.createElement('div');el.className='toast'+(cls?' '+cls:'');el.textContent=t;const box=$('#toasts');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),3000)}
+function toast(t,cls){{const bt=$('#btns');if(bt)document.documentElement.style.setProperty('--bw',(bt.offsetWidth+10)+'px')}const el=document.createElement('div');el.className='toast'+(cls?' '+cls:'');el.textContent=t;const box=$('#toasts');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),3000)}
 function tip(id,t){if(S.tips[id])return;S.tips[id]=1;toast(t,'gold')}
 let panelKind='',resetArm=false,paused=true,lastTap=0,last=performance.now();
 const keys={},joyV={x:0,y:0},ptrs=new Map();let joyId=null,joyO=null;
