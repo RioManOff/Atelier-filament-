@@ -299,11 +299,12 @@ const matCol=k=>isSp(k)?spOf(k).col:COLORS[+k.slice(1)][0];
 /* plan (x vers la droite, z vers la rue) */
 const LEVELS=[.35,.85,1.35],CZ=[-.4,.4],SLOTS=[[.1,-.25],[.1,0],[.1,.25],[-.1,-.25],[-.1,0],[-.1,.25]],SLOTS2=[[.09,-.19],[.09,.19],[-.11,-.19],[-.11,.19]];
 const BIG={hex:1,box:1,dragon:1,bust:1,castle:1,trophy:1,planet:1,ship:1,tower:1,dino:1,temple:1,mech:1,diorama:1,pirate:1,guitar:1,car:1,heli:1,lighthouse:1,windmill:1,unicorn:1,city:1},capOf=id=>BIG[id]?4:6;
-const BTOP=.82,NSLOT=29,SLOTI=Array.from({length:29},(_,i)=>i);
+const AX=2,BTOP=.82,NSLOT=29,SLOTI=Array.from({length:29},(_,i)=>i);
 const PS=[{x:1.6,z:-10.86,r:0},{x:.35,z:-10.86,r:0},{x:2.85,z:-10.86,r:0},{x:-.9,z:-10.86,r:0},{x:-1.41,z:-5.3,r:Math.PI/2},{x:-1.41,z:-6.55,r:Math.PI/2},{x:-1.41,z:-7.8,r:Math.PI/2},{x:-1.41,z:-9.05,r:Math.PI/2},{x:-2.45,z:-10.86,r:0},{x:-3.85,z:-10.86,r:0},{x:-4.47,z:-5.85,r:Math.PI/2},{x:-4.47,z:-6.95,r:Math.PI/2},{x:-4.47,z:-8.05,r:Math.PI/2},{x:-4.47,z:-9.15,r:Math.PI/2}];
-for(let k=1;k<=15;k++)PS.push({x:-5.4-(k-1)*1.2,z:-10.86,r:0});
+for(let k=1;k<=15;k++)PS.push({x:-5.4-(k-1)*1.2,z:-10.86,r:0});PS.forEach(p=>p.x+=AX);
 const PST=i=>[PS[i].x+Math.sin(PS[i].r)*.91,PS[i].z+Math.cos(PS[i].r)*.91];
 const STORE=[[4.45,.08,-10.5],[4.45,.08,-9.7],[4.45,.08,-8.9],[4.45,1.04,-10.5],[4.45,1.04,-9.7],[4.45,1.04,-8.9]],STORE2=[[-4,.08,-4.75,Math.PI],[-3.2,.08,-4.75,Math.PI],[-2.4,.08,-4.75,Math.PI],[-4,1.04,-4.75,Math.PI],[-3.2,1.04,-4.75,Math.PI],[-2.4,1.04,-4.75,Math.PI]];
+for(const a of [STORE,STORE2])for(const p of a)p[0]+=AX;
 const D_IN=[1.8,3.9],D_OUT=[1.8,5.9],QX=1.45,CTOP=1.06,CIX=2.45,PART_X=-1.95;
 const QUEUE=[[QX,.6],[QX,-.3],[QX,-1.2],[QX,-2.1],[QX,-3]];
 const DROP=[];for(const z of [5.5,6.15,6.8])for(const x of [2.7,3.3,3.9,4.5,5.1,5.7,6.3])DROP.push([x,z]);DROP.sort((a,b)=>Math.hypot(a[0]-1.8,a[1]-5.9)-Math.hypot(b[0]-1.8,b[1]-5.9));
@@ -319,8 +320,8 @@ const STAND=[.3,1.15,-.84,.84];
 const STAFF=[
  {id:'lea',name:'Léa',role:'caissière',desc:'Scanne les articles et encaisse les clients à ta place.',wage:2500,lvl:2,shirt:'#ff5d3a',skin:'#d9a07a',hair:'#2a1d16',style:3,home:[3.5,.6],homeR:-Math.PI/2},
  {id:'tom',work:1,name:'Tom',role:'employé polyvalent',desc:'Fait tout : récupère les plateaux, remplit les rayons, relance les impressions, livre les commandes et range le PLA.',wage:3000,lvl:3,shirt:'#3a86ff',skin:'#f1c7a3',hair:'#6b3e26',style:1,home:[.6,-3.05],homeR:Math.PI},
- {id:'ines',work:1,f:1,name:'Inès',role:'employée polyvalente',desc:'Fait tout : récupère les plateaux, remplit les rayons, relance les impressions, livre les commandes et range le PLA.',wage:3500,lvl:4,shirt:'#9b5de5',skin:'#8d5524',hair:'#111111',style:2,home:[1,-8.4],homeR:Math.PI},
- {id:'hugo',work:1,name:'Hugo',role:'employé polyvalent',desc:'Un renfort de plus : il fait tout comme Tom et Inès.',wage:5000,lvl:10,shirt:'#2a9d8f',skin:'#c68642',hair:'#2b1b10',style:1,home:[2.9,-6],homeR:Math.PI},
+ {id:'ines',work:1,f:1,name:'Inès',role:'employée polyvalente',desc:'Fait tout : récupère les plateaux, remplit les rayons, relance les impressions, livre les commandes et range le PLA.',wage:3500,lvl:4,shirt:'#9b5de5',skin:'#8d5524',hair:'#111111',style:2,home:[1+AX,-8.4],homeR:Math.PI},
+ {id:'hugo',work:1,name:'Hugo',role:'employé polyvalent',desc:'Un renfort de plus : il fait tout comme Tom et Inès.',wage:5000,lvl:10,shirt:'#2a9d8f',skin:'#c68642',hair:'#2b1b10',style:1,home:[2.9+AX,-6],homeR:Math.PI},
  {id:'sarah',work:1,f:1,name:'Sarah',role:'employée polyvalente',desc:'La reine de la logistique : elle fait tout, comme les autres.',wage:6000,lvl:18,shirt:'#ffbe0b',skin:'#f1c7a3',hair:'#b5651d',style:2,home:[-.6,3.4],homeR:Math.PI}];
 const SLV=['Débutant','Confirmé','Expert'],sLv=id=>(S.slv&&S.slv[id])||1,spd=id=>[1,1.6,2.3][sLv(id)-1]*(S.up.coffee?1.25:1),wageOf=d=>Math.round(d.wage*(1+.3*(sLv(d.id)-1))/10)*10,upCost=(d,l)=>d.wage*(l===2?5:10);
 const PRN={std:{name:'Imprimante classique',speed:1,cost:15000,lvl:1,elec:400,frame:'#2a2c31',acc:'#ff5d3a',desc:'La base : fiable mais lente.'},
@@ -339,13 +340,13 @@ const DECO=[
  {id:'posters',name:'Affiches d’impression 3D',desc:'Aux murs. +2,5 % de clients.',cost:6000,lvl:1,bonus:.025},
  {id:'lights',name:'Guirlande lumineuse',desc:'Dans la vitrine. +4 % de clients.',cost:9000,lvl:2,bonus:.04},
  {id:'neon',name:'Néon « Ouvert »',desc:'Visible depuis la rue. +7,5 % de clients.',cost:18000,lvl:2,bonus:.075}];
-const STATIC_IN=[[-1.35,3.3,-11.2,-10.52],[-4.8,-1.35,-11.2,-10.52],[-1.75,-1.07,-9.45,-4.8],[4.28,4.8,-8.1,-6.5],[4.1,4.8,-10.9,-8.5],[2.3,4.4,-4.2,-3.5],[3.1,3.6,-3.25,-2.75],[2.2,2.9,-.2,2.4],[2.2,4.8,2.4,3]];
-const EXTN=15,EXTW=1.2,GXL=-4.8-EXTN*EXTW,xS=()=>-4.8-(S.sext||0)*EXTW,xA=()=>-4.8-(S.aext||0)*EXTW;
-const WALLS_IN=[[4.75,4.8,-11.4,4.8],[GXL,1,-4.45,-4.15],[2.2,4.8,-4.45,-4.15],[GXL,1,4.75,4.8],[2.6,4.8,4.75,4.8],[GXL,4.8,-11.4,-11.15]];
-const extRects=()=>[[GXL,xS(),-4.2,4.8],[GXL,xA(),-11.4,-4.45],[GXL,-5,-4.4,-4.2],[GXL,-5,4.8,5],...((S.aext||0)?[[xA(),-4.8,-11.2,-10.52]]:[])];
-const ATL_BLOCK=[-4.8,-1.75,-11.4,-4.45],ATL_WALL=[-1.95,-1.75,-11.4,-4.4],atlRects=()=>[...(S.aexp>=2?[[-4.4,-2,-5.1,-4.4]]:[]),...(S.aexp>=3?[[-4.8,-4.12,-9.45,-5.5]]:[])];
+const STATIC_IN=[...[[-1.35,3.3,-11.2,-10.52],[-4.8,-1.35,-11.2,-10.52],[-1.75,-1.07,-9.45,-4.8],[4.28,4.8,-8.1,-6.5],[4.1,4.8,-10.9,-8.5]].map(r=>[r[0]+AX,r[1]+AX,r[2],r[3]]),[.3,2.4,-4.2,-3.5],[1.1,1.6,-3.25,-2.75],[2.2,2.9,-.2,2.4],[2.2,4.8,2.4,3]];
+const EXTN=15,EXTW=1.2,GXL=-4.8-EXTN*EXTW+AX,GXR=4.8+EXTN*EXTW,xS=()=>-4.8,xR=()=>4.8+(S.sext||0)*EXTW,xA=()=>-4.8-(S.aext||0)*EXTW+AX;
+const WALLS_IN=[[4.75+AX,4.8+AX,-11.4,-4.45],[GXL,3,-4.45,-4.15],[4.2,GXR,-4.45,-4.15],[GXL,1,4.75,4.8],[2.6,GXR,4.75,4.8],[GXL,4.8+AX,-11.4,-11.15]];
+const extRects=()=>[[GXL,xS(),-4.2,4.8],[GXL,xA(),-11.4,-4.45],[GXL,-5,-4.4,-4.2],[GXL,-5,4.8,5],...((S.aext||0)?[[xA(),-4.8+AX,-11.2,-10.52]]:[]),[xR(),GXR,-4.45,4.8],[4.8+AX,GXR,-11.4,-4.45],(S.sext||0)?[4.75,4.85,-.6,4.8]:[4.75,4.8,-4.45,4.8]];
+const ATL_BLOCK=[-4.8+AX,-1.75+AX,-11.4,-4.45],ATL_WALL=[-1.95+AX,-1.75+AX,-11.4,-4.4],atlRects=()=>[...(S.aexp>=2?[[-4.4+AX,-2+AX,-5.1,-4.4]]:[]),...(S.aexp>=3?[[-4.8+AX,-4.12+AX,-9.45,-5.5]]:[])];
 const EXPN=3,EXPW=.95,partX=()=>PART_X-S.exp*EXPW,PART_RECT_=()=>[partX()-.1,partX()+.1,-4.2,4.8];
-const NOBUILD=[[.6,3,3.3,4.8],[.9,2.3,-4.2,1.25],[2.9,4.8,-1.75,2.4],[2.2,4.4,-3.5,-2.4]];
+const NOBUILD=[[.6,3,3.3,4.8],[.9,2.3,-4.2,1.25],[2.9,4.8,-1.75,2.4],[.2,2.4,-3.5,-2.4],[2.8,4.4,-4.2,-.2]];
 
 function fresh(){const o=f=>Object.fromEntries(MODELS.map(m=>[m.id,f(m)]));
  return{v:4,money:8000,day:1,clock:DAY_START,dayOn:false,open:false,xp:0,fil:1000,spec:{},prints:0,
@@ -360,6 +361,8 @@ if(S.printers.length<8){if(S.printers.slice(4).some(Boolean)){S.up=S.up||{};S.up
 if(!Array.isArray(S.furn))S.furn=fresh().furn;
 if(!Array.isArray(S.orders))S.orders=[];if(!S.found||typeof S.found!=='object')S.found={};if(!S.stats)S.stats={cl:0,sold:0,ca:0,ord:0,spray:0};if(!S.troph)S.troph={};if(typeof S.name!=='string'||!S.name.trim())S.name='Atelier Filament';
 if(S.exp==null)S.exp=S.expanded?3:0;if(!S.eco4){if(had){for(const m of MODELS)S.prices[m.id]=m.val;S.orders=[]}S.eco4=1}if(S.aexp==null)S.aexp=0;while(S.printers.length<29)S.printers.push(null);if(S.sext==null)S.sext=0;if(S.aext==null)S.aext=0;for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
+if(!S.lay2){if(had){for(const b of S.boxes||[]){if(b.z<-4.4)b.x+=AX;else if(b.z<4.8&&b.x<-4.6){b.x=-4.2+Math.random()*.6;b.z=3+Math.random()*.6;b.y=0}}
+ if(S.pos){if(S.pos.z<-4.4)S.pos.x+=AX;else if(S.pos.z<4.8&&S.pos.x<-4.5){S.pos.x=1.8;S.pos.z=3}}S.fixFurn=1}S.lay2=1}
 const P={x:S.pos.x,z:S.pos.z,yaw:S.pos.yaw,pitch:S.pos.pitch};
 function save(){S.pos={x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3)};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const xpM=()=>(S.up.xp1?1.3:1)*(S.up.xp2?1.5:1),xpOf=c=>c/400*xpM(),MAXL=1000000,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
@@ -399,6 +402,7 @@ const SPH=(r,w=16,h=12)=>G('s'+[r,w,h],()=>new THREE.SphereGeometry(r,w,h));
 const PL=(w,h)=>G('p'+w+'_'+h,()=>new THREE.PlaneGeometry(w,h));
 function mk(g,m,x=0,y=0,z=0,cast=true){const o=new THREE.Mesh(g,typeof m==='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;return o}
 const add=(...o)=>{scene.add(...o);return o[0]};
+function shiftNew(i0,c0,dx){for(const o of scene.children.slice(i0))o.position.x+=dx;for(let i=c0;i<COLS.length;i++){const c=COLS[i];COLS[i]=[c[0]+dx,c[1]+dx,c[2],c[3]]}}
 const HITM=new THREE.MeshBasicMaterial({visible:false});
 function hitbox(w,h,d,x,y,z,int){const o=new THREE.Mesh(B(1,1,1),HITM);o.scale.set(w,h,d);o.position.set(x,y,z);o.userData.int=int;return o}
 function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.cx=x;t.redraw=()=>{draw(x,w,h);t.needsUpdate=true};t.redraw();return t}
@@ -482,11 +486,12 @@ for(const [x,z] of [[-3.3,-1.5],[-3.3,1.7],[-.35,-1.5],[-.35,1.7],[2.55,-1.5],[2
 const OCC=[],COLS=[];
 function wallBox(x0,x1,y0,y1,z0,z1,m,occ=true,col=true){const o=add(mk(B(+(x1-x0).toFixed(3),+(y1-y0).toFixed(3),+(z1-z0).toFixed(3)),m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,false));if(occ)OCC.push(o);if(col)COLS.push([x0,x1,z0,z1]);return o}
 const wallM=new THREE.MeshStandardMaterial({map:plasterT,roughness:.92}),wainM=new THREE.MeshStandardMaterial({map:slatT,roughness:.62}),trimM=mat(C.wood,{roughness:.5}),accM=new THREE.MeshStandardMaterial({map:plasterT,color:'#3f7e82',roughness:.9}),brickM=new THREE.MeshStandardMaterial({map:brickT,roughness:.95}),railM=mat('#f7f3ec',{roughness:.5}),baseM=mat('#3a3530',{roughness:.6});
-wallBox(-5,1,0,1.05,-4.4,-4.2,wainM);wallBox(2.2,5,0,1.05,-4.4,-4.2,wainM);wallBox(-5,1,1.05,RH,-4.4,-4.2,accM,true,false);wallBox(2.2,5,1.05,RH,-4.4,-4.2,accM,true,false);wallBox(1,2.2,2.25,RH,-4.4,-4.2,accM,true,false);
-wallBox(4.8,5,0,1.05,-4.4,5,wainM);wallBox(4.8,5,1.05,RH,-4.4,5,brickM,true,false);
-add(mk(B(5.8,.06,.05),railM,-1.9,1.05,-4.175,false),mk(B(2.6,.06,.05),railM,3.5,1.05,-4.175,false),mk(B(.05,.06,9),railM,4.775,1.05,.3,false));
-add(mk(B(5.8,.1,.03),baseM,-1.9,.05,-4.185,false),mk(B(2.6,.1,.03),baseM,3.5,.05,-4.185,false),mk(B(.03,.1,9),baseM,4.785,.05,.3,false));
-aoStrip(-1.9,-4.17,5.8,0);aoStrip(3.5,-4.17,2.6,0);aoStrip(4.77,.3,9,-Math.PI/2);aoStrip(-1.9,4.8,5.8,Math.PI);aoStrip(3.7,4.8,2.2,Math.PI);
+wallBox(-5,3,0,1.05,-4.4,-4.2,wainM);wallBox(4.2,5,0,1.05,-4.4,-4.2,wainM);wallBox(-5,3,1.05,RH,-4.4,-4.2,accM,true,false);wallBox(4.2,5,1.05,RH,-4.4,-4.2,accM,true,false);wallBox(3,4.2,2.25,RH,-4.4,-4.2,accM,true,false);
+wallBox(4.8,5,0,1.05,-.6,5,wainM);wallBox(4.8,5,1.05,RH,-.6,5,brickM,true,false);
+add(mk(B(7.8,.06,.05),railM,-.9,1.05,-4.175,false),mk(B(.6,.06,.05),railM,4.5,1.05,-4.175,false),mk(B(.05,.06,5.4),railM,4.775,1.05,2.1,false));
+add(mk(B(7.8,.1,.03),baseM,-.9,.05,-4.185,false),mk(B(.6,.1,.03),baseM,4.5,.05,-4.185,false),mk(B(.03,.1,5.4),baseM,4.785,.05,2.1,false));
+aoStrip(-.9,-4.17,7.8,0);aoStrip(4.5,-4.17,.6,0);aoStrip(4.77,2.1,5.4,-Math.PI/2);
+const rwOcc=[],rwG=add(new THREE.Group());DYN.add(rwG);{const w1=mk(B(.2,1.05,3.8),wainM,4.9,.525,-2.5),w2=mk(B(.2,RH-1.05,3.8),brickM,4.9,(RH+1.05)/2,-2.5);rwG.add(w1,w2,mk(B(.05,.06,3.6),railM,4.775,1.05,-2.4,false),mk(B(.03,.1,3.6),baseM,4.785,.05,-2.4,false));rwOcc.push(w1,w2);aoStrip(4.77,-2.4,3.6,-Math.PI/2,rwG)}aoStrip(-1.9,4.8,5.8,Math.PI);aoStrip(3.7,4.8,2.2,Math.PI);
 // façade et vitrine
 const facM=mat('#f2ede3',{roughness:.9});
 wallBox(-5,-4.4,0,RH,4.8,5,facM);wallBox(-4.4,.4,0,.7,4.8,5,facM);wallBox(-4.4,.4,2.5,RH,4.8,5,facM,true,false);wallBox(.4,1,0,RH,4.8,5,facM);
@@ -512,6 +517,7 @@ const clockG=new THREE.Group();clockG.position.set(3.35,2.3,-4.16);add(clockG);D
  for(let i=0;i<12;i++){const t=mk(B(.02,.05,.01),C.dark,Math.sin(i/12*Math.PI*2)*.24,Math.cos(i/12*Math.PI*2)*.24,.025,false);t.rotation.z=-i/12*Math.PI*2;clockG.add(t)}}
 const hourH=new THREE.Group(),minH=new THREE.Group();hourH.position.z=.03;minH.position.z=.035;hourH.add(mk(B(.03,.15,.01),C.dark,0,.065,0,false));minH.add(mk(B(.02,.23,.01),C.orange,0,.1,0,false));clockG.add(hourH,minH);
 // établi des imprimantes
+const _sA=scene.children.length,_cA=COLS.length;
 const drawerT=ctex(256,128,(x,w,h)=>{x.fillStyle='#ece5d8';x.fillRect(0,0,w,h);x.strokeStyle='#bfb3a0';x.lineWidth=3;x.strokeRect(9,9,w/2-14,h-18);x.strokeRect(w/2+5,9,w/2-14,h-18);x.fillStyle='#4a4f56';x.fillRect(w/4-18,28,36,7);x.fillRect(3*w/4-18,28,36,7)});
 drawerT.wrapS=THREE.RepeatWrapping;drawerT.repeat.set(4,1);
 const drawerM=new THREE.MeshStandardMaterial({map:drawerT,roughness:.7});
@@ -524,7 +530,9 @@ for(const y of [.12,.62,1.12,1.62])rackG.add(mk(B(1.6,.03,.48),trimM,0,y,0));
 const rackSp=add(new THREE.Group());rackSp.position.set(4.55,0,-7.3);rackSp.rotation.y=-Math.PI/2;DYN.add(rackSp);
 const rackHit=add(hitbox(.62,2,1.7,4.52,1,-7.3,{t:'rack'}));
 aoStrip(4.27,-7.3,1.6,-Math.PI/2,null,.35);
+shiftNew(_sA,_cA,AX);
 // coin bureau
+const _sO=scene.children.length,_cO=COLS.length;
 add(mk(B(2.1,.05,.7),trimM,3.35,.735,-3.86));for(const [x,z] of [[2.35,-4.15],[4.35,-4.15],[2.35,-3.56],[4.35,-3.56]])add(mk(B(.05,.72,.05),C.metal,x,.36,z));
 add(mk(B(.78,.48,.04),C.dark,3.35,1.08,-4.02),mk(B(.06,.3,.06),C.dark,3.35,.88,-4.05),mk(B(.3,.02,.2),C.dark,3.35,.77,-4.05),mk(B(.46,.02,.15),'#3b3c42',3.35,.77,-3.66),mk(B(.06,.02,.1),'#3b3c42',3.75,.77,-3.66));
 add(mk(CY(.04,.036,.1,14),'#fffdf9',2.62,.81,-3.72),mk(G('mugH',()=>new THREE.TorusGeometry(.025,.007,6,12)),'#fffdf9',2.665,.815,-3.72,false));
@@ -533,6 +541,7 @@ const pcT=ctex(512,300,(x,w,h)=>{x.fillStyle='#2f6f73';x.fillRect(0,0,w,h);x.fil
 add(mk(PL(.72,.42),basic(pcT),3.35,1.08,-3.998,false));
 {const ch=new THREE.Group();ch.position.set(3.35,0,-3);ch.add(mk(B(.48,.07,.46),'#3b3c42',0,.47,0),mk(B(.46,.52,.06),'#3b3c42',0,.78,.23),mk(CY(.03,.03,.42,8),C.metal,0,.22,0),mk(B(.5,.03,.06),C.metal,0,.02,0),mk(B(.06,.03,.5),C.metal,0,.02,0));add(ch)}
 const pcHit=add(hitbox(.9,.7,.6,3.35,1.05,-3.86,{t:'pc'}));OCC.push(add(hitbox(2.1,.76,.7,3.35,.38,-3.86,null)));
+shiftNew(_sO,_cO,-2);clockG.position.x-=2;
 // comptoir de caisse
 const cntM=mat(C.teal,{roughness:.7}),topM=mat('#efe9df',{roughness:.28});
 add(mk(B(.7,1,2.6),cntM,2.55,.5,1.1),mk(B(2.6,1,.6),cntM,3.5,.5,2.7),mk(B(.8,.06,2.7),topM,2.55,1.03,1.1),mk(B(2.7,.06,.7),topM,3.5,1.03,2.7));
@@ -575,6 +584,7 @@ const partT=ctex(512,256,(x,w,h)=>{x.fillStyle='#ffbe0b';x.fillRect(0,0,w,h);x.f
 const partOcc=partG.children.slice();
 aoStrip(PART_X+.1,.3,9,Math.PI/2,partG);
 // ===== atelier et réserve : la salle derrière la boutique =====
+const _sB=scene.children.length,_cB=COLS.length;
 const concT=ctex(512,512,(x,w,h)=>{x.fillStyle='#7f817c';x.fillRect(0,0,w,h);for(let i=0;i<5200;i++){x.fillStyle=Math.random()<.5?`rgba(255,255,255,${Math.random()*.07})`:`rgba(40,40,40,${Math.random()*.08})`;x.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*3,2+Math.random()*3)}x.strokeStyle='rgba(60,60,60,.28)';x.lineWidth=2;x.strokeRect(1,1,w-2,h-2)});
 concT.wrapS=concT.wrapT=THREE.RepeatWrapping;concT.repeat.set(3,3.1);
 const floor2=add(mk(PL(6.55,6.8),new THREE.MeshStandardMaterial({map:concT,roughness:.72,envMapIntensity:.5}),1.525,0,-7.8,false));floor2.rotation.x=-Math.PI/2;DYN.add(floor2);
@@ -634,7 +644,8 @@ atLB.add(mk(B(.66,.77,3.95),drawerM,-4.47,.385,-7.475),mk(B(.72,.05,4.01),trimM,
 const lbHit=hitbox(.7,.8,3.95,-4.45,.4,-7.475,null);atLB.add(lbHit);aoStrip(-4.11,-7.475,3.95,Math.PI/2,atLB,.35);
 {const b=mk(PL(.06,3.6),ylM2,-3.9,.004,-7.475,false);b.rotation.x=-Math.PI/2;atLB.add(b)}
 function applyAexp(){partA.visible=S.aexp<1;atR2.visible=S.aexp>=2;atLB.visible=S.aexp>=3;atlL.intensity=S.aexp>=1?.55:0;rebuildColliders();NAV=buildNav();buildSlots()}
-// ===== extensions de la boutique et de l’atelier (vers la gauche) =====
+shiftNew(_sB,_cB,AX);
+// ===== extensions : la boutique vers la droite, l’atelier vers la gauche =====
 const FLOORS=[];let extOcc=[];
 const extG=add(new THREE.Group());DYN.add(extG);
 let nbM=null;const nbG=add(new THREE.Group());DYN.add(nbG);
@@ -649,32 +660,34 @@ function mergeGroup(g){g.updateMatrixWorld(true);const groups=new Map();g.traver
   const M=new THREE.Mesh(q,arr[0].material);M.castShadow=arr[0].castShadow;M.receiveShadow=true;M.userData.merged=1;g.add(M)})}
 function buildExt(){while(extG.children.length){const c=extG.children[0];extG.remove(c);if(c.userData.merged)c.geometry.dispose()}
  extFloors=[];extOcc=[];
- const xs=xS(),xa=xA(),ws=-4.8-xs,wa=-4.8-xa,A=(...o)=>{extG.add(...o);return o[0]},occ=(w,h,d,x,y,z)=>{const o=hitbox(w,h,d,x,y,z,null);extG.add(o);extOcc.push(o)};
- if(ws>0){const cx=(xs-4.8)/2,L=-5-xs,fx=(xs-5)/2;
+ const xs=xS(),xr=xR(),xa=xA(),AL=-4.8+AX,ws=xr-4.8,wa=AL-xa,A=(...o)=>{extG.add(...o);return o[0]},occ=(w,h,d,x,y,z)=>{const o=hitbox(w,h,d,x,y,z,null);extG.add(o);extOcc.push(o)};
+ if(ws>0){const cx=(4.8+xr)/2,L=ws,fx=cx;
   extFloorT.repeat.set(ws/9.6,1);const f=mk(PL(ws,9),extFloorM,cx,0,.3,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f);
-  {const c=mk(PL(ws+.2,9.4),mat('#2f3238',{roughness:.95}),cx-.1,RH,.3,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;A(c)}
+  {const c=mk(PL(ws+.2,9.4),mat('#2f3238',{roughness:.95}),cx+.1,RH,.3,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;A(c)}
   for(const z of [-2.6,.3,3.2])A(mk(B(+ws.toFixed(2),.16,.12),beamM,cx,RH-.08,z,false));
-  A(mk(B(.2,1.05,9.2),wainM,xs-.1,.525,.3,false),mk(B(.2,RH-1.05,9.2),wallM,xs-.1,(RH+1.05)/2,.3,false),mk(B(.05,.06,9),railM,xs+.025,1.05,.3,false),mk(B(.03,.1,9),baseM,xs+.015,.05,.3,false));
-  aoStrip(xs+.03,.3,9,Math.PI/2,extG);occ(.2,RH,9.2,xs-.1,RH/2,.3);
-  if(L>.01){A(mk(B(+L.toFixed(2),1.05,.2),wainM,fx,.525,-4.3,false),mk(B(+L.toFixed(2),RH-1.05,.2),accM,fx,(RH+1.05)/2,-4.3,false),mk(B(+L.toFixed(2),.06,.05),railM,fx,1.05,-4.175,false),mk(B(+L.toFixed(2),.1,.03),baseM,fx,.05,-4.185,false));aoStrip(fx,-4.17,L,0,extG);occ(L,RH,.2,fx,RH/2,-4.3);
-   A(mk(B(+L.toFixed(2),.7,.2),facM,fx,.35,4.9,false),mk(B(+L.toFixed(2),RH-2.5,.2),facM,fx,(RH+2.5)/2,4.9,false),mk(B(+(L+.1).toFixed(2),1.1,.3),extTealM,fx,RH+.55,4.95,false),mk(B(+L.toFixed(2),.07,.26),extDarkM,fx,.7,4.9,false),mk(B(+L.toFixed(2),.07,.26),extDarkM,fx,2.5,4.9,false));
-   const gl=mk(PL(L,1.8),extGlassM,fx,1.6,4.9,false);A(gl);occ(L,RH,.2,fx,RH/2,4.9);aoStrip(fx,4.8,L,Math.PI,extG)}
-  for(let k=1;k<=(S.sext||0);k++){const x=-4.8-k*EXTW;A(mk(B(.07,1.8,.24),extDarkM,x+.6,1.6,4.9,false));
-   for(const z of [-1.5,1.7])A(mk(CY(.007,.007,.6,6),'#111111',x+.6,RH-.3,z,false),mk(CY(.06,.21,.2,20,true),shadeM,x+.6,2.42,z,false),mk(SPH(.055,12,8),bulbM,x+.6,2.37,z,false))}}
- if(wa>0){const cx=(xa-4.8)/2;
+  A(mk(B(.2,1.05,9.2),wainM,xr+.1,.525,.3,false),mk(B(.2,RH-1.05,9.2),wallM,xr+.1,(RH+1.05)/2,.3,false),mk(B(.05,.06,9),railM,xr-.025,1.05,.3,false),mk(B(.03,.1,9),baseM,xr-.015,.05,.3,false));
+  aoStrip(xr-.03,.3,9,-Math.PI/2,extG);occ(.2,RH,9.2,xr+.1,RH/2,.3);
+  A(mk(B(+L.toFixed(2),1.05,.2),wainM,fx,.525,-4.3,false),mk(B(+L.toFixed(2),RH-1.05,.2),accM,fx,(RH+1.05)/2,-4.3,false),mk(B(+L.toFixed(2),.06,.05),railM,fx,1.05,-4.175,false),mk(B(+L.toFixed(2),.1,.03),baseM,fx,.05,-4.185,false));aoStrip(fx,-4.17,L,0,extG);occ(L,RH,.2,fx,RH/2,-4.3);
+  A(mk(B(+L.toFixed(2),.7,.2),facM,fx,.35,4.9,false),mk(B(+L.toFixed(2),RH-2.5,.2),facM,fx,(RH+2.5)/2,4.9,false),mk(B(+(L+.1).toFixed(2),1.1,.3),extTealM,fx,RH+.55,4.95,false),mk(B(+L.toFixed(2),.07,.26),extDarkM,fx,.7,4.9,false),mk(B(+L.toFixed(2),.07,.26),extDarkM,fx,2.5,4.9,false));
+  const gl=mk(PL(L,1.8),extGlassM,fx,1.6,4.9,false);A(gl);occ(L,RH,.2,fx,RH/2,4.9);aoStrip(fx,4.8,L,Math.PI,extG);
+  for(let k=1;k<=(S.sext||0);k++){const x=4.8+k*EXTW;A(mk(B(.07,1.8,.24),extDarkM,x-.6,1.6,4.9,false));
+   for(const z of [-1.5,1.7])A(mk(CY(.007,.007,.6,6),'#111111',x-.6,RH-.3,z,false),mk(CY(.06,.21,.2,20,true),shadeM,x-.6,2.42,z,false),mk(SPH(.055,12,8),bulbM,x-.6,2.37,z,false))}}
+ if(wa>0){const cx=(xa+AL)/2;
   extConcT.repeat.set(3*wa/6.55,3.1);const f=mk(PL(wa,6.8),extConcM,cx,0,-7.8,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f);
   {const c=mk(PL(wa+.2,7.2),mat('#2f3238',{roughness:.95}),cx-.1,RH,-7.8,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;A(c)}
   A(mk(B(+wa.toFixed(2),RH,.2),workM,cx,RH/2,-11.3,false),mk(B(+wa.toFixed(2),RH,.02),workM,cx,RH/2,-4.41,false),mk(B(.2,RH,7),workM,xa-.1,RH/2,-7.8,false),mk(B(.03,.1,6.8),baseM,xa+.015,.05,-7.8,false),mk(B(+wa.toFixed(2),.1,.03),baseM,cx,.05,-11.185,false));
   aoStrip(xa+.03,-7.8,6.8,Math.PI/2,extG);aoStrip(cx,-11.18,wa,0,extG);occ(.2,RH,7,xa-.1,RH/2,-7.8);
   const yl=mk(PL(wa,.06),ylM2,cx,.004,-10.25,false);yl.rotation.x=-Math.PI/2;A(yl);
-  for(let k=1;k<=(S.aext||0);k++){const x=-5.4-(k-1)*EXTW;A(mk(B(1.2,.77,.66),drawerM,x,.385,-10.87),mk(B(1.2,.05,.72),trimM,x,.795,-10.85),mk(B(1,.05,.14),extDarkM,x,RH-.03,-7.8,false),mk(B(.9,.02,.08),new THREE.MeshBasicMaterial({color:'#eef6ff',toneMapped:false}),x,RH-.065,-7.8,false))}
+  for(let k=1;k<=(S.aext||0);k++){const x=-5.4+AX-(k-1)*EXTW;A(mk(B(1.2,.77,.66),drawerM,x,.385,-10.87),mk(B(1.2,.05,.72),trimM,x,.795,-10.85),mk(B(1,.05,.14),extDarkM,x,RH-.03,-7.8,false),mk(B(.9,.02,.08),new THREE.MeshBasicMaterial({color:'#eef6ff',toneMapped:false}),x,RH-.065,-7.8,false))}
   occ(wa,.8,.7,cx,.4,-10.85);aoStrip(cx,-10.51,wa,0,extG,.35)}
+ else{A(mk(B(.2,RH,7),workM,xa-.1,RH/2,-7.8,false),mk(B(.03,.1,6.8),baseM,xa+.015,.05,-7.8,false));occ(.2,RH,7,xa-.1,RH/2,-7.8)}
  mergeGroup(extG);FLOORS.length=0;FLOORS.push(floor,floor2,walk2,wingFloor,...extFloors);
  if(!nbM){const t=winT.clone();t.needsUpdate=true;nbM=new THREE.MeshStandardMaterial({map:t,color:'#d98f6f',roughness:.9})}
  while(nbG.children.length)nbG.remove(nbG.children[0]);const nw=(xs-.2)+24.8;if(nw>.5){nbM.map.repeat.set(nw/4,8/3.2);nbG.add(mk(B(+nw.toFixed(2),8,9),nbM,-24.8+nw/2,4,.5,false))}
- ws2Sign.position.x=xa+.015}
+ ws2Sign.position.x=xa+.015;
+ rwG.visible=!(S.sext||0);{const W=24.8-(xr+.2);nbR.visible=W>.5;if(W>.5){nbR.scale.x=W/19.8;nbR.position.x=xr+.2+W/2;nbR.material.map.repeat.set(W/4,9/3.2)}}}
 function applyExt(){buildExt();rebuildColliders();NAV=buildNav();buildSlots()}
-const occList=()=>[...OCC,...extOcc,...(S.exp>=EXPN?[]:partOcc),...(S.aexp>=1?[]:partAOcc),...(S.aexp>=3?[lbHit]:[])];
+const occList=()=>[...OCC,...((S.sext||0)?[]:rwOcc),...extOcc,...(S.exp>=EXPN?[]:partOcc),...(S.aexp>=1?[]:partAOcc),...(S.aexp>=3?[lbHit]:[])];
 // rue et bâtiments
 const paveT=ctex(256,256,(x,w,h)=>{x.fillStyle='#c9c3b8';x.fillRect(0,0,w,h);x.strokeStyle='#b0a99c';x.lineWidth=3;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke()}for(let j=0;j<4;j++)for(let i=0;i<=4;i++){const o=(j%2)*32;x.beginPath();x.moveTo(i*64+o,j*64);x.lineTo(i*64+o,j*64+64);x.stroke()}});
 paveT.wrapS=paveT.wrapT=THREE.RepeatWrapping;paveT.repeat.set(30,2.3);
@@ -685,8 +698,8 @@ add(mk(B(60,.15,.3),mat('#a19c94'),0,.07,9.65,false));
 const winT=ctex(256,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#4f6f88';for(let i=0;i<2;i++)for(let j=0;j<2;j++)x.fillRect(34+i*128,40+j*128,60,72);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,w,10)});
 winT.wrapS=winT.wrapT=THREE.RepeatWrapping;
 function bld(x,z,w,h,d,col){const t=winT.clone();t.needsUpdate=true;t.repeat.set(w/4,h/3.2);return add(mk(B(w,h,d),new THREE.MeshStandardMaterial({map:t,color:col,roughness:.9}),x,h/2,z,false))}
-bld(-15,22.5,14,12,6,'#e9a87c');bld(0,23,12,14,7,'#f3d9a4');bld(14,22.5,14,10,6,'#a9c9c1');bld(14.9,-.1,19.8,9,10.2,'#9fb7c9');
-COLS.push([5,13,-6,5.05]);
+bld(-15,22.5,14,12,6,'#e9a87c');bld(0,23,12,14,7,'#f3d9a4');bld(14,22.5,14,10,6,'#a9c9c1');const nbR=bld(14.9,.35,19.8,9,9.3,'#9fb7c9');DYN.add(nbR);
+
 for(const x of [-8,9]){add(mk(CY(.1,.14,2.2,8),'#6b4a2f',x,1.1,8.9),mk(SPH(1,12,10),mat('#5aa34f',{roughness:.9}),x,2.75,8.9),mk(SPH(.7,10,8),mat('#6cb85c',{roughness:.9}),x+.4,3.2,8.7));COLS.push([x-.3,x+.3,8.6,9.2])}
 const lampM=new THREE.MeshBasicMaterial({color:'#d8d4c8',toneMapped:false});
 for(const x of [-6.5,7.5])add(mk(CY(.05,.07,3.6,8),C.dark,x,1.8,9.3),mk(B(.6,.05,.05),C.dark,x-.28,3.55,9.3),mk(B(.28,.1,.18),lampM,x-.55,3.5,9.3,false));
@@ -961,7 +974,7 @@ function boxMesh(r,withHit){const g=new THREE.Group(),[w,h,d]=boxDims(r);
  if(withHit){const hb=hitbox(w+.12,h+.14,d+.12,0,h/2,0,{t:'box',b:r});g.add(hb);g.userData.hit=hb;if(!(r.y>0))g.add(blob(w*1.7,d*1.7))}
  return g}
 let BOXO=[];
-const onRack1=b=>b.x>4.2&&b.z<-8.3&&b.z>-11,onRack2=b=>b.x<-1.9&&b.x>-4.5&&b.z>-5.2&&b.z<-4.3&&b.y>.01,onRack=b=>onRack1(b)||onRack2(b);
+const onRack1=b=>b.x>4.2+AX&&b.z<-8.3&&b.z>-11,onRack2=b=>b.x<-1.9+AX&&b.x>-4.5+AX&&b.z>-5.2&&b.z<-4.3&&b.y>.01,onRack=b=>onRack1(b)||onRack2(b);
 function settleBoxes(){const L=S.boxes.filter(b=>!onRack(b)).sort((a,b)=>(a.y||0)-(b.y||0)),done=[];
  for(const b of L){let y=0;for(const o of done)if(Math.hypot(o.x-b.x,o.z-b.z)<.4)y=Math.max(y,(o.y||0)+boxH(o));if((b.y||0)>y+.005){b._from=Math.max(b._from||0,b.y||0);b.y=y}done.push(b)}}
 let FALL=[];
@@ -981,7 +994,7 @@ function renderRack(){while(rackSp.children.length)rackSp.remove(rackSp.children
  SPECIALS.forEach((sp,q)=>{if((S.spec[sp.id]||0)>0)rackSp.add(mk(itemGeo('spool'),itemMat('s:'+sp.id),-.66+q*.22,1.12+.14,0))})}
 
 /* ================= navigation (chemins des clients et employés) ================= */
-const NX=Math.round((4.8-GXL)/.3),NZ=54,CELL=.3,GX0=GXL,GZ0=-11.4,NB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+const NX=Math.round((GXR-GXL)/.3),NZ=54,CELL=.3,GX0=GXL,GZ0=-11.4,NB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 let NAV=new Uint8Array(NX*NZ);
 const cellOf=(x,z)=>[clamp(Math.floor((x-GX0)/CELL),0,NX-1),clamp(Math.floor((z-GZ0)/CELL),0,NZ-1)];
 const cellC=(i,j)=>[GX0+(i+.5)*CELL,GZ0+(j+.5)*CELL];
@@ -1005,7 +1018,7 @@ function nav(from,to){const g=NAV,fx=from.x!==undefined?from.x:from[0],fz=from.z
 
 /* ================= collisions ================= */
 let COL=[];
-function rebuildColliders(){COL=[...COLS,...(S.exp>=EXPN?[]:[PART_RECT_()]),...(S.aexp>=1?[]:[ATL_WALL]),...atlRects(),...extRects(),[-24.8,xS()-.2,-6,5.05],...S.furn.map(furnRect)]}
+function rebuildColliders(){COL=[...COLS,...(S.exp>=EXPN?[]:[PART_RECT_()]),...(S.aexp>=1?[]:[ATL_WALL]),...atlRects(),...extRects(),[-24.8,xS()-.2,-6,5.05],[xR()+.2,26,-4.2,5.05],...((S.sext||0)?[]:[[4.8,5,-4.4,-.6]]),...S.furn.map(furnRect)]}
 function collide(){const r=.32;
  for(const [x0,x1,z0,z1] of COL){const cx=clamp(P.x,x0,x1),cz=clamp(P.z,z0,z1),dx=P.x-cx,dz=P.z-cz,d2=dx*dx+dz*dz;if(d2>=r*r)continue;
   if(d2>1e-9){const d=Math.sqrt(d2);P.x=cx+dx/d*r;P.z=cz+dz/d*r}
@@ -1107,7 +1120,7 @@ function takeBack(u,k){const f=FU(u),c=f&&f.c[k];if(!c||S.held)return;c.n--;S.he
 function pickBox(r){if(S.held)return toast('Tes mains sont pleines');const i=S.boxes.indexOf(r);if(i<0)return;S.boxes.splice(i,1);const{x,y,z,ry,...rest}=r;S.held=rest;buildBoxes();renderHeld();sfx.pick();
  if(rest.kind==='myst')goal('box');if(rest.kind==='furn')tip('place','Vise le sol dans la boutique : le fantôme vert montre où ton meuble sera posé.');if(rest.kind==='printer'){if(SLOTI.some(i=>!S.printers[i]&&slotOpen(i)))tip('slot','Va à l’établi du fond : les emplacements libres sont en vert.');else tip('replace','Plus d’emplacement libre : vise une imprimante plus lente pour la remplacer.')}save()}
 function dropHeld(){const H=S.held;if(!H)return;let x=P.x-Math.sin(P.yaw)*.85,z=P.z-Math.cos(P.yaw)*.85;
- if(P.z<-4.4){x=clamp(x,S.aexp>=1?((S.aext||0)?xA()+.5:-4.3):-1.3,4.3);z=clamp(z,-10.3,-4.9)}else if(P.z<4.8){x=clamp(x,S.exp>=EXPN?xS()+.4:partX()+.4,4.4);z=clamp(z,-3.3,4.4)}else{x=clamp(x,-11.5,11.5);z=clamp(z,5.3,9.2)}
+ if(P.z<-4.4){x=clamp(x,S.aexp>=1?((S.aext||0)?xA()+.5:-4.3+AX):-1.3+AX,4.3+AX);z=clamp(z,-10.3,-4.9)}else if(P.z<4.8){x=clamp(x,S.exp>=EXPN?xS()+.4:partX()+.4,xR()-.4);z=clamp(z,-3.3,4.4)}else{x=clamp(x,-11.5,11.5);z=clamp(z,5.3,9.2)}
  let y=0;for(const b of S.boxes)if(Math.hypot(b.x-x,b.z-z)<.4)y=Math.max(y,(b.y||0)+boxH(b));
  S.boxes.push({...H,x,y,z,ry:P.yaw,_from:y+1});S.held=null;buildBoxes();renderHeld();sfx.place();save()}
 function storeFil(){const H=S.held;if(!H||H.kind!=='fil')return;S.fil+=H.g;S.held=null;renderHeld();renderRack();toast(`+${fmtG(H.g)} de PLA en stock`);sfx.place();save()}
@@ -1323,7 +1336,7 @@ const ordFor=(id,mat)=>S.orders.find(o=>o.m===id&&o.mat===mat);
 function orderNeed(o){let n=o.n;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&j.id===o.m&&j.mat===o.mat)n-=MI[j.id].n}for(const e of workers()){const t=e&&e.hold;if(t&&t.id===o.m&&t.mat===o.mat)n-=t.n}const H=S.held;if(H&&H.kind==='tray'&&H.id===o.m&&H.mat===o.mat)n-=H.n;return n}
 function staffDeliver(e,o){const H=e.hold;if(!o||!H||H.id!==o.m||H.mat!==o.mat||H.n<o.n)return false;H.n-=o.n;if(H.n<=0)e.hold=null;setStaffHold(e);S.orders=S.orders.filter(x=>x!==o);
  S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=xpOf(o.reward);S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();bubble(e,'Commande livrée ! 📋','good');toast(`${e.d.name} a livré une commande client : +${eur(o.reward)}`,'gold');checkLevel();save();return true}
-let workRes={},boxRes=new Set();const RACKP=[3.95,-7.3];
+let workRes={},boxRes=new Set();const RACKP=[3.95+AX,-7.3];
 const topBox=b=>!S.boxes.some(o=>o!==b&&Math.hypot(o.x-b.x,o.z-b.z)<.4&&(o.y||0)>(b.y||0)+.01);
 function findBox(e){const p=e.g.position;let best=null,bv=1e9;for(const b of S.boxes){if((b.kind!=='fil'&&b.kind!=='myst')||boxRes.has(b)||!topBox(b))continue;const v=Math.hypot(b.x-p.x,b.z-p.z)+(onRack(b)?30:0);if(v<bv){bv=v;best=b}}return best}
 function haul(e,b){boxRes.add(b);e.target=b;const p=e.g.position;
@@ -1399,7 +1412,7 @@ const UPS=[
  {id:'sensor',name:'Capteur anti-spaghetti',desc:()=>'Plus aucune impression ratée.',cost:()=>12000,lvl:()=>2,done:()=>!!S.up.sensor,buy:()=>{S.up.sensor=true}},
  {id:'fast',name:'Buses haute vitesse',desc:()=>'Toutes les impressions vont 60 % plus vite.',cost:()=>25000,lvl:()=>3,done:()=>!!S.up.fast,buy:()=>{S.up.fast=true}},
  {id:'aexp',name:'Agrandir l’atelier',desc:()=>S.aexp>=3?'L’atelier est à sa taille maximum : 14 emplacements d’imprimante et 2 réserves.':['Agrandissement 1 sur 3 : la cloison tombe et l’établi du fond est prolongé. +2 emplacements d’imprimante.','Agrandissement 2 sur 3 : une deuxième réserve pour ranger 6 cartons de plus.','Agrandissement 3 sur 3 : un nouvel établi contre le mur. +4 emplacements d’imprimante (14 au total).'][S.aexp],cost:()=>[30000,50000,90000][Math.min(S.aexp,2)],lvl:()=>[6,9,13][Math.min(S.aexp,2)],done:()=>S.aexp>=3,buy:()=>{S.aexp++;applyAexp();buildPrinters();banner(`Atelier agrandi ${S.aexp}/3`,['L’établi du fond est prolongé','Nouvelle réserve pour tes cartons','Nouvel établi : 4 places de plus'][S.aexp-1]);confetti()}},
- {id:'sext',name:'Extension de la boutique',req:()=>S.exp<EXPN?'Finis d’abord « Agrandir la boutique »':null,desc:()=>(S.sext||0)>=EXTN?'Toutes les extensions de la boutique sont faites.':`Extension ${(S.sext||0)+1} sur ${EXTN} : la boutique s’agrandit vers la gauche (+1,2 m). +2 étagères possibles et 1 client de plus en même temps. Loyer +10 € par jour.`,cost:()=>Math.round(150000*Math.pow(1.3,S.sext||0)/100)*100,lvl:()=>14+2*(S.sext||0),done:()=>(S.sext||0)>=EXTN,buy:()=>{S.sext=(S.sext||0)+1;applyExt();banner(`Boutique : extension ${S.sext}/${EXTN}`,'La boutique s’agrandit !');confetti()}},
+ {id:'sext',name:'Extension de la boutique',req:()=>S.exp<EXPN?'Finis d’abord « Agrandir la boutique »':null,desc:()=>(S.sext||0)>=EXTN?'Toutes les extensions de la boutique sont faites.':`Extension ${(S.sext||0)+1} sur ${EXTN} : la boutique s’agrandit vers la droite, côté caisse (+1,2 m). +2 étagères possibles et 1 client de plus en même temps. Loyer +10 € par jour.`,cost:()=>Math.round(150000*Math.pow(1.3,S.sext||0)/100)*100,lvl:()=>14+2*(S.sext||0),done:()=>(S.sext||0)>=EXTN,buy:()=>{S.sext=(S.sext||0)+1;applyExt();banner(`Boutique : extension ${S.sext}/${EXTN}`,'La boutique s’agrandit !');confetti()}},
  {id:'aext',name:'Extension de l’atelier',req:()=>S.aexp<3?'Finis d’abord « Agrandir l’atelier »':null,desc:()=>(S.aext||0)>=EXTN?'Toutes les extensions de l’atelier sont faites.':`Extension ${(S.aext||0)+1} sur ${EXTN} : l’atelier s’agrandit vers la gauche avec un nouvel établi. +1 emplacement d’imprimante (${15+(S.aext||0)} au total). Loyer +10 € par jour.`,cost:()=>Math.round(120000*Math.pow(1.3,S.aext||0)/100)*100,lvl:()=>15+2*(S.aext||0),done:()=>(S.aext||0)>=EXTN,buy:()=>{S.aext=(S.aext||0)+1;applyExt();buildPrinters();banner(`Atelier : extension ${S.aext}/${EXTN}`,'Un emplacement d’imprimante de plus');confetti()}},
  {id:'bench2',name:'Deuxième établi',desc:()=>'4 emplacements d’imprimante en plus dans l’atelier (8 au total).',cost:()=>30000,lvl:()=>3,done:()=>!!S.up.bench2,buy:()=>{S.up.bench2=true;buildSlots()}},
  {id:'xl',name:'Gros fournisseur de PLA',desc:()=>'Le filament PLA coûte 25 % moins cher.',cost:()=>10000,lvl:()=>2,done:()=>!!S.up.xl,buy:()=>{S.up.xl=true}},
@@ -1562,7 +1575,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
 
 /* ================= placement des meubles ================= */
 const ghostG=add(new THREE.Group());ghostG.visible=false;let ghostType='',ghostOk=false,ghostPos=null,ghostKey='';
-function validFurn(type,x,z,r,ign){const T=FT[type],Rr=worldRect(T.rect,x,z,r),minX=S.exp>=EXPN?xS()+.02:partX()+.11,inB=q=>q[0]>=minX&&q[1]<=4.78&&q[2]>=-4.18&&q[3]<=4.78;
+function validFurn(type,x,z,r,ign){const T=FT[type],Rr=worldRect(T.rect,x,z,r),minX=S.exp>=EXPN?xS()+.02:partX()+.11,inB=q=>q[0]>=minX&&q[1]<=xR()-.02&&q[2]>=-4.18&&q[3]<=4.78&&!ovl(q,[4.7,5.05,(S.sext||0)?-.6:-4.45,4.8]);
  if(!inB(Rr))return false;
  const others=S.furn.filter(f=>f.u!==ign),solids=[...STATIC_IN,...others.map(f=>worldRect(FT[f.type].rect,f.x,f.z,f.r))];
  if(solids.some(o=>ovl(Rr,o))||NOBUILD.some(o=>ovl(Rr,o)))return false;
@@ -1841,7 +1854,12 @@ function startModal(resume){startNew=!resume;modal(`<div class="logo"><i></i></d
  <ul><li>${isTouch?'Pouce gauche pour marcher, glisse à droite pour regarder. Touche un objet pour y aller.':'ZQSD pour marcher, clic-glisser pour regarder. Clic sur un objet pour y aller, E pour agir.'}</li><li>Sur l’ordinateur : meubles, employés, factures, commandes et prix.</li>${resume?'':'<li>Suis la flèche jaune pour bien démarrer.</li>'}</ul>
  <button class="big" data-m="start">${resume?`Reprendre (jour ${S.day})`:'Ouvrir ma boutique'}</button>`,'start')}
 addEventListener('resize',fit);
-applyGfx();buildAll();$('#load').remove();startModal(had);requestAnimationFrame(frame);
+applyGfx();buildAll();
+if(S.fixFurn){const bad=S.furn.filter(f=>!validFurn(f.type,f.x,f.z,f.r,f.u));for(const f of bad){let ok=false;
+  for(let x=-4.2;x<xR()-.3&&!ok;x+=.6)for(let z=-3.6;z<4.3&&!ok;z+=.6){if(validFurn(f.type,x,z,f.r,f.u)){f.x=x;f.z=z;ok=true}}
+  if(!ok){S.furn=S.furn.filter(q=>q!==f);S.boxes.push({kind:'furn',ft:f.type,x:1.8+Math.random()*.6,y:0,z:5.6,ry:0})}}
+ delete S.fixFurn;buildFurn();save()}
+$('#load').remove();startModal(had);requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 40px Fredoka'),document.fonts.load('700 40px Fredoka'),document.fonts.load('800 24px Nunito')]).then(()=>{facadeT.redraw();neonT.redraw();pcT.redraw();filLabT.redraw();mystT.redraw();furnLabT.redraw();prnLabT.redraw();promoT.redraw();shelfT.redraw();atT.redraw();wsT.redraw();rsvT.redraw();neon3T.redraw();caisseT.redraw();matT.redraw();vinylT.redraw();qT.redraw();partT.redraw();vanT.redraw();drawBoard();drawSignTex();refreshTags();regShow(regA,regB);PR.forEach(p=>{if(p)p.scr=''})}).catch(()=>{});
 /*@hook*/
 })();
