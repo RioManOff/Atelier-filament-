@@ -1112,12 +1112,12 @@ function rollMyst(){let s=roll1();if(S.up.lucky){const t=roll1();if(t.mult>s.mul
 function openMyst(){if(!S.held||S.held.kind!=='myst')return;S.held=null;renderHeld();const s=rollMyst();goal('myst');paused=true;
  modal(`<div class="myst"><div class="spool" style="--c:${s.bg}"></div><p class="rar r-${s.id}">${s.rar}</p><h2>${s.name}</h2><p>+${mystG()} g de filament spécial. Les objets imprimés avec se vendent <b>×${fr(s.mult)}</b>. Choisis-le dans le menu de l’imprimante.</p><button class="big" data-m="ok">Génial !</button></div>`);
  sfx.rev();save()}
-function pickFurn(u){const f=FU(u);if(!f||S.held)return;if(FT[f.type].shelf&&f.c.some(Boolean))return toast('Vide l’étagère avant de la déplacer');
+function pickFurn(u){const f=FU(u);if(!f||S.held)return;
  if(f.type==='paint'&&custs.some(c=>c.seatKey&&c.seatKey.startsWith(f.u+':')))return toast('Des clients peignent : attends qu’ils partent');
- S.furn=S.furn.filter(x=>x!==f);S.held={kind:'furn',ft:f.type,u:f.u,r:f.r};buildFurn();renderHeld();ghostKey='';sfx.pick();save()}
+ S.furn=S.furn.filter(x=>x!==f);S.held={kind:'furn',ft:f.type,u:f.u,r:f.r};if(f.c&&f.c.some(Boolean))S.held.c=f.c.map(x=>x&&{...x});buildFurn();renderHeld();ghostKey='';sfx.pick();save()}
 function rotGhost(){const H=S.held;if(!H||H.kind!=='furn')return;H.r=((H.r||0)+1)%4;ghostKey='';sfx.key()}
 function placeFurn(){const H=S.held;if(!H||H.kind!=='furn'||!ghostOk||!ghostPos)return;const f={u:H.u||S.nextU++,type:H.ft,x:ghostPos[0],z:ghostPos[1],r:H.r||0};
- if(FT[H.ft].shelf)f.c=Array(FT[H.ft].levels*2).fill(null);S.furn.push(f);S.held=null;buildFurn();popIn(FO.get(f.u)&&FO.get(f.u).g,.35);renderHeld();ghostKey='';goal('place');sfx.place();toast(FT[f.type].name+' : c’est installé !','gold');save()}
+ if(FT[H.ft].shelf){const n=FT[H.ft].levels*2;f.c=Array(n).fill(null);if(H.c)H.c.slice(0,n).forEach((x,k)=>f.c[k]=x)}S.furn.push(f);S.held=null;buildFurn();popIn(FO.get(f.u)&&FO.get(f.u).g,.35);renderHeld();ghostKey='';goal('place');sfx.place();toast(FT[f.type].name+' : c’est installé !','gold');save()}
 function installPrinter(i){const H=S.held;if(!H||H.kind!=='printer'||S.printers[i]||!slotOpen(i))return;S.printers[i]={job:null,last:null,m:H.pm||'std'};S.held=null;buildPrinters();popIn(PR[i]&&PR[i].g,.35);renderHeld();goal('place');sfx.place();toast('Imprimante installée !','gold');save()}
 function replacePrinter(i){const H=S.held,pr=S.printers[i];if(!H||H.kind!=='printer'||!pr||pr.job||tierOf(H.pm)<=tierOf(pr.m))return;const refund=Math.round(prnOf(pr).cost/2);
  S.money+=refund;S.printers[i]={job:null,last:pr.last,m:H.pm||'std'};S.held=null;buildPrinters();popIn(PR[i]&&PR[i].g,.35);renderHeld();sfx.place();goal('place');
@@ -1589,7 +1589,7 @@ function ctx(tg){const H=S.held,r={p:null,s:null,t:null};
   case 'slot':if(H&&H.kind==='printer')r.p={l:'Installer ici',f:()=>installPrinter(tg.i)};break;
   case 'comp':{const f=FU(tg.u);if(!f)break;const c=f.c[tg.k];
    if(H&&H.kind==='tray'){if(canPut(f,tg.k,H)){r.p={l:'Poser 1',f:()=>placeOne(tg.u,tg.k)};r.s={l:'Tout poser',f:()=>placeAll(tg.u,tg.k)}}else r.p={l:c&&c.id===H.id&&c.mat===H.mat?'Rayon plein':'Autre objet ici',dis:1}}
-   else if(!H){r.p=c?{l:'Reprendre 1',f:()=>takeBack(tg.u,tg.k)}:{l:'Rayon vide',dis:1};if(f.c.every(x=>!x)){r.s={l:'Déplacer l’étagère',f:()=>pickFurn(tg.u)};if(shelves().length>1)r.t={l:`Vendre · +${eur(FT[f.type].cost/2)}`,f:()=>sellFurn(tg.u)}}}
+   else if(!H){r.p=c?{l:'Reprendre 1',f:()=>takeBack(tg.u,tg.k)}:{l:'Rayon vide',dis:1};r.s={l:'Déplacer l’étagère',f:()=>pickFurn(tg.u)};if(f.c.every(x=>!x)&&shelves().length>1)r.t={l:`Vendre · +${eur(FT[f.type].cost/2)}`,f:()=>sellFurn(tg.u)}}
    else r.p={l:'Mains pleines',dis:1};break}
   case 'furn':{const f=FU(tg.u);if(!f)break;r.p=H?{l:'Mains pleines',dis:1}:{l:'Déplacer',f:()=>pickFurn(tg.u)};if(!H)r.s={l:`Vendre · +${eur(FT[f.type].cost/2)}`,f:()=>sellFurn(tg.u)};break}
   case 'box':r.p=H?{l:'Mains pleines',dis:1}:{l:'Prendre le carton',f:()=>pickBox(tg.b)};break;
