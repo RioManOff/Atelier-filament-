@@ -845,7 +845,14 @@ function boxMesh(r,withHit){const g=new THREE.Group(),[w,h,d]=boxDims(r);
  if(withHit){const hb=hitbox(w+.12,h+.14,d+.12,0,h/2,0,{t:'box',b:r});g.add(hb);g.userData.hit=hb;if(!(r.y>0))g.add(blob(w*1.7,d*1.7))}
  return g}
 let BOXO=[];
-function buildBoxes(nNew){BOXO.forEach(o=>scene.remove(o.g));BOXO=S.boxes.map(r=>{const g=boxMesh(r,true);g.position.set(r.x,r.y||0,r.z);g.rotation.y=r.ry||0;scene.add(g);return{g,r,hit:g.userData.hit}});if(nNew)BOXO.slice(-nNew).forEach(o=>popIn(o.g,.35))}
+const onRack=b=>b.x>4.2&&b.z<-8.3&&b.z>-11;
+function settleBoxes(){const L=S.boxes.filter(b=>!onRack(b)).sort((a,b)=>(a.y||0)-(b.y||0)),done=[];
+ for(const b of L){let y=0;for(const o of done)if(Math.hypot(o.x-b.x,o.z-b.z)<.4)y=Math.max(y,(o.y||0)+boxH(o));if((b.y||0)>y+.005){b._from=Math.max(b._from||0,b.y||0);b.y=y}done.push(b)}}
+let FALL=[];
+function updFall(dt){for(let i=FALL.length-1;i>=0;i--){const f=FALL[i],o=f.o;f.vy-=9.8*dt;let y=o.position.y+f.vy*dt;o.rotation.z=f.tz*Math.min(1,Math.max(0,y-f.to));
+  if(y<=f.to){y=f.to;if(f.vy<-1.4){if(f.n++===0)sfx.thud();f.vy=-f.vy*.28}else{FALL.splice(i,1);o.rotation.z=0}}o.position.y=y}}
+function buildBoxes(nNew){settleBoxes();BOXO.forEach(o=>scene.remove(o.g));FALL=[];BOXO=S.boxes.map(r=>{const g=boxMesh(r,true);g.position.set(r.x,r.y||0,r.z);g.rotation.y=r.ry||0;scene.add(g);
+  if(r._from>(r.y||0)+.005){g.position.y=r._from;FALL.push({o:g,vy:0,to:r.y||0,n:0,tz:(Math.random()-.5)*.5})}delete r._from;return{g,r,hit:g.userData.hit}});if(nNew)BOXO.slice(-nNew).forEach(o=>popIn(o.g,.35))}
 const handM=mat('#f1c7a3',{roughness:.6}),sleeveM=mat('#ff5d3a',{roughness:.7});
 const heldG=new THREE.Group();heldG.rotation.y=-.4;cam.add(heldG);
 const heldName=H=>H.kind==='tray'?`${MI[H.id].name} ${matName(H.mat)} ×${H.n}`:H.kind==='fil'?`carton de PLA ${fmtG(H.g)}`:H.kind==='myst'?'bobine mystère':H.kind==='printer'?'carton : '+prnOf({m:H.pm}).name.toLowerCase():'carton : '+FT[H.ft].name.toLowerCase();
@@ -897,7 +904,7 @@ function audio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioConte
  if(AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});musicStart()}catch(e){}}
 function tone(f,d,type='sine',v=.08,delay=0){if(!AC||!S.sound)return;try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(SG);o.start(t);o.stop(t+d+.03)}catch(e){}}
 function sNoise(d,v,f,type='bandpass',delay=0){if(!AC||!NBUF||!S.sound)return;try{const t=AC.currentTime+delay,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NBUF;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(SG);s.start(t,Math.random()*.4);s.stop(t+d+.02)}catch(e){}}
-const sfx={scan:()=>tone(1500,.09,'square',.04),cash:()=>{tone(1320,.12,'triangle',.08);tone(1760,.28,'triangle',.08,.1)},place:()=>tone(520,.07,'sine',.07),pick:()=>tone(360,.08,'sine',.07),
+const sfx={thud:()=>{tone(110,.12,'sine',.12);tone(70,.18,'triangle',.08)},scan:()=>tone(1500,.09,'square',.04),cash:()=>{tone(1320,.12,'triangle',.08);tone(1760,.28,'triangle',.08,.1)},place:()=>tone(520,.07,'sine',.07),pick:()=>tone(360,.08,'sine',.07),
  bell:()=>{tone(880,.35,'sine',.05);tone(660,.45,'sine',.05,.16)},done:()=>{tone(660,.12,'sine',.06);tone(880,.12,'sine',.06,.12);tone(1100,.22,'sine',.06,.24)},
  rev:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.07,i*.1)),err:()=>tone(170,.2,'sawtooth',.05),key:()=>tone(900,.04,'square',.03),coin:()=>tone(2200,.06,'triangle',.05),fail:()=>{tone(300,.2,'sawtooth',.05);tone(200,.3,'sawtooth',.05,.18)},
  pop:()=>tone(980,.05,'sine',.035),spray:()=>sNoise(.6,.12,5200,'highpass'),van:()=>{tone(110,.6,'sawtooth',.012);tone(98,.8,'sawtooth',.01,.3)},lvl:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.3,'triangle',.07,i*.09))};
@@ -983,7 +990,7 @@ function pickBox(r){if(S.held)return toast('Tes mains sont pleines');const i=S.b
 function dropHeld(){const H=S.held;if(!H)return;let x=P.x-Math.sin(P.yaw)*.85,z=P.z-Math.cos(P.yaw)*.85;
  if(P.z<-4.4){x=clamp(x,-1.3,4.3);z=clamp(z,-10.3,-4.9)}else if(P.z<4.8){x=clamp(x,S.exp>=EXPN?-4.4:partX()+.4,4.4);z=clamp(z,-3.3,4.4)}else{x=clamp(x,-11.5,11.5);z=clamp(z,5.3,9.2)}
  let y=0;for(const b of S.boxes)if(Math.hypot(b.x-x,b.z-z)<.4)y=Math.max(y,(b.y||0)+boxH(b));
- S.boxes.push({...H,x,y,z,ry:P.yaw});S.held=null;buildBoxes();renderHeld();sfx.place();save()}
+ S.boxes.push({...H,x,y,z,ry:P.yaw,_from:y+1});S.held=null;buildBoxes();renderHeld();sfx.place();save()}
 function storeFil(){const H=S.held;if(!H||H.kind!=='fil')return;S.fil+=H.g;S.held=null;renderHeld();renderRack();toast(`+${fmtG(H.g)} de PLA en stock`);sfx.place();save()}
 const mystG=()=>S.up.myst2?500:250;function roll1(){let r=Math.random(),s=SPECIALS[0];for(const x of SPECIALS){if(r<x.p){s=x;break}r-=x.p}return s}
 function rollMyst(){let s=roll1();if(S.up.lucky){const t=roll1();if(t.mult>s.mult)s=t}S.spec[s.id]=(S.spec[s.id]||0)+mystG();S.found[s.id]=1;renderRack();return s}
@@ -1344,7 +1351,7 @@ function order(k){const o=ORD.find(x=>x.k===k);if(!o||S.money<oPrice(o))return;S
  toast('Commande passée : le camion arrive bientôt');sfx.pick();openPC();save()}
 function placeDelivery(d){let spot=null;for(const s of DROP)if(!S.boxes.some(b=>Math.hypot(b.x-s[0],b.z-s[1])<.45)){spot=s;break}
  let y=0;if(!spot){spot=DROP[S.boxes.length%DROP.length];for(const b of S.boxes)if(Math.hypot(b.x-spot[0],b.z-spot[1])<.45)y=Math.max(y,(b.y||0)+boxH(b))}
- const r={kind:d.kind,x:spot[0],y,z:spot[1],ry:(Math.random()-.5)*.6};if(d.kind==='fil')r.g=d.g;if(d.kind==='furn')r.ft=d.ft;if(d.kind==='printer')r.pm=d.pm||'std';S.boxes.push(r)}
+ const r={kind:d.kind,x:spot[0],y,z:spot[1],ry:(Math.random()-.5)*.6,_from:y+1.4};if(d.kind==='fil')r.g=d.g;if(d.kind==='furn')r.ft=d.ft;if(d.kind==='printer')r.pm=d.pm||'std';S.boxes.push(r)}
 
 /* ================= menu ================= */
 function openMenu(){showPanel('menu','Menu',`<div class="row"><b>Se déplacer</b><span>${isTouch?'Pouce gauche : marcher. Glisse à droite : regarder. Touche le sol pour y aller, touche un objet pour aller l’utiliser.':'ZQSD ou flèches : marcher, Maj : courir. Clic-glisser : regarder. Clic sur le sol : y aller. E : agir, F : action secondaire, R : tourner un meuble.'}</span></div>
@@ -1597,7 +1604,7 @@ function updArrow(gp){if(!gp||blocked()){ga.style.display='none';return}
  if(!behind&&Math.abs(x)<.9&&Math.abs(y)<.9){ga.style.display='none';return}
  const a=Math.atan2(y,x),k=1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),px=(Math.cos(a)*k+1)/2*innerWidth,py=(1-Math.sin(a)*k)/2*innerHeight;
  ga.style.display='block';ga.style.transform=`translate(${clamp(px,34,innerWidth-34).toFixed(0)}px,${clamp(py,120,innerHeight-150).toFixed(0)}px) translate(-50%,-50%) rotate(${(-a).toFixed(3)}rad)`}
-function visuals(dt){updPops(dt);updFlyers(dt);updFloats(dt);updStink(dt);updMist(dt);for(const c of clouds){c.position.x+=dt*.25;if(c.position.x>75)c.position.x=-75}
+function visuals(dt){updPops(dt);updFall(dt);updFlyers(dt);updFloats(dt);updStink(dt);updMist(dt);for(const c of clouds){c.position.x+=dt*.25;if(c.position.x>75)c.position.x=-75}
  PR.forEach((p,i)=>{if(!p)return;syncPlate(i);const j=S.printers[i].job;
   if(j&&j.p<1&&!j.fail){p.plate.children.forEach(it=>{it.scale.y=it.scale.x*Math.max(.03,j.p)});const y=p.base+p.h*j.p+.07;
    if(p.bed){p.head.position.set(Math.sin(clock*7+i)*.16,y,0);p.gantry.position.y=y;p.bed.position.z=Math.cos(clock*5.3+i)*.08}
