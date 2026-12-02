@@ -174,7 +174,7 @@ button.row:active{border-color:var(--acc);transform:scale(.99)}
 .spool::after{content:'';position:absolute;inset:52px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 6px #2a2b30}
 .myst .rar,.myst h2,.myst p,.myst .big{animation:fadeup .4s .9s both}
 .rar{display:inline-block;border-radius:999px;padding:3px 14px;font-weight:900;color:#fff!important;margin:0 0 6px!important}
-.r-silk{background:#8b8b93}.r-marble{background:var(--ok)}.r-glow{background:#3a86ff}.r-rainbow{background:linear-gradient(90deg,#ff3b3b,#ff9f1c,#3bd16f,#2f9bff,#8b5cf6)}.r-gold{background:linear-gradient(90deg,#c98a00,#ffc233)}
+.r-silk{background:#8b8b93}.r-marble{background:var(--ok)}.r-glow{background:#3a86ff}.r-rainbow{background:linear-gradient(90deg,#ff3b3b,#ff9f1c,#3bd16f,#2f9bff,#8b5cf6)}.r-gold{background:linear-gradient(90deg,#c98a00,#ffc233)}.r-diamond{background:linear-gradient(90deg,#4fc3f7,#9eeaff)}.r-nebula{background:linear-gradient(90deg,#7b2cff,#ff4fd8)}
 .fld{display:block;margin:0 0 14px;text-align:left}.fld span{display:block;font-weight:900;margin-bottom:6px}
 .fld input{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font:700 18px Nunito,sans-serif;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text;touch-action:manipulation}
 .fld input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,107,61,.18)}
@@ -269,7 +269,15 @@ const MODELS=[
  {id:'dino',name:'T-rex articulé',n:1,g:350,time:150,val:29900,lvl:20,lic:350000},
  {id:'temple',name:'Temple japonais',n:1,g:420,time:170,val:38900,lvl:23,lic:480000},
  {id:'mech',name:'Robot géant',n:1,g:500,time:190,val:49900,lvl:26,lic:650000},
- {id:'diorama',name:'Diorama légendaire',n:1,g:650,time:220,val:69900,lvl:29,lic:900000}];
+ {id:'diorama',name:'Diorama légendaire',n:1,g:650,time:220,val:69900,lvl:29,lic:900000},
+ {id:'pirate',name:'Bateau pirate',n:1,g:700,time:230,val:82900,lvl:32,lic:1100000},
+ {id:'guitar',name:'Guitare électrique',n:1,g:720,time:235,val:95900,lvl:36,lic:1400000},
+ {id:'car',name:'Voiture de course',n:1,g:760,time:240,val:109900,lvl:40,lic:1800000},
+ {id:'heli',name:'Hélicoptère',n:1,g:800,time:250,val:125900,lvl:45,lic:2300000},
+ {id:'lighthouse',name:'Phare breton',n:1,g:850,time:260,val:144900,lvl:50,lic:2900000},
+ {id:'windmill',name:'Moulin à vent',n:1,g:900,time:270,val:169900,lvl:60,lic:3600000},
+ {id:'unicorn',name:'Licorne',n:1,g:1000,time:290,val:199900,lvl:75,lic:4500000},
+ {id:'city',name:'Mini-ville',n:1,g:1200,time:320,val:249900,lvl:100,lic:6000000}];
 const MI=Object.fromEntries(MODELS.map(m=>[m.id,m]));
 const COLORS=[['#ff5d3a','orange'],['#f4f1ea','blanc'],['#2a2b30','noir'],['#3a86ff','bleu'],['#ffbe0b','jaune'],['#8ac926','vert'],['#9b5de5','violet'],['#e63946','rouge']];
 const SPECIALS=[
@@ -277,7 +285,9 @@ const SPECIALS=[
  {id:'marble',name:'Marbre',rar:'Peu commune',p:.27,mult:1.7,col:'#e9e6e1',bg:'linear-gradient(135deg,#ffffff,#bdb7ae 55%,#f3f1ec)'},
  {id:'glow',name:'Phosphorescent',rar:'Rare',p:.15,mult:2.2,col:'#b9ffb0',bg:'radial-gradient(circle,#e6ffe0,#5dff6a)'},
  {id:'rainbow',name:'Arc-en-ciel',rar:'Épique',p:.09,mult:3,col:'#ff5d8f',bg:'linear-gradient(135deg,#ff3b3b,#ff9f1c,#ffe14d,#3bd16f,#2f9bff,#8b5cf6)'},
- {id:'gold',name:'Or',rar:'Légendaire',p:.04,mult:4.5,col:'#f2c335',bg:'linear-gradient(135deg,#fff1a8,#e0a800 50%,#a87400)'}];
+ {id:'gold',name:'Or',rar:'Légendaire',p:.04,mult:4.5,col:'#f2c335',bg:'linear-gradient(135deg,#fff1a8,#e0a800 50%,#a87400)'},
+ {id:'diamond',name:'Diamant',rar:'Mythique',p:.03,mult:6,lvl:40,col:'#bff6ff',bg:'linear-gradient(135deg,#ffffff,#9eeaff 45%,#4fc3f7)'},
+ {id:'nebula',name:'Nébuleuse',rar:'Cosmique',p:.015,mult:8,lvl:75,col:'#a34bff',bg:'radial-gradient(circle at 30% 30%,#ff7ad9,#7b2cff 55%,#140a2e)'}];
 const SP=Object.fromEntries(SPECIALS.map(s=>[s.id,s]));
 const isSp=k=>k[0]==='s';
 const spOf=k=>SP[k.slice(2)];
@@ -286,11 +296,11 @@ const matMult=k=>isSp(k)?spOf(k).mult:1;
 const matCol=k=>isSp(k)?spOf(k).col:COLORS[+k.slice(1)][0];
 /* plan (x vers la droite, z vers la rue) */
 const LEVELS=[.35,.85,1.35],CZ=[-.4,.4],SLOTS=[[.1,-.25],[.1,0],[.1,.25],[-.1,-.25],[-.1,0],[-.1,.25]],SLOTS2=[[.09,-.19],[.09,.19],[-.11,-.19],[-.11,.19]];
-const BIG={hex:1,box:1,dragon:1,bust:1,castle:1,trophy:1,planet:1,ship:1,tower:1,dino:1,temple:1,mech:1,diorama:1},capOf=id=>BIG[id]?4:6;
-const BTOP=.82,NSLOT=8,SLOTI=[0,1,2,3,4,5,6,7];
-const PS=[{x:1.6,z:-10.86,r:0},{x:.35,z:-10.86,r:0},{x:2.85,z:-10.86,r:0},{x:-.9,z:-10.86,r:0},{x:-1.41,z:-5.3,r:Math.PI/2},{x:-1.41,z:-6.55,r:Math.PI/2},{x:-1.41,z:-7.8,r:Math.PI/2},{x:-1.41,z:-9.05,r:Math.PI/2}];
+const BIG={hex:1,box:1,dragon:1,bust:1,castle:1,trophy:1,planet:1,ship:1,tower:1,dino:1,temple:1,mech:1,diorama:1,pirate:1,guitar:1,car:1,heli:1,lighthouse:1,windmill:1,unicorn:1,city:1},capOf=id=>BIG[id]?4:6;
+const BTOP=.82,NSLOT=14,SLOTI=[0,1,2,3,4,5,6,7,8,9,10,11,12,13];
+const PS=[{x:1.6,z:-10.86,r:0},{x:.35,z:-10.86,r:0},{x:2.85,z:-10.86,r:0},{x:-.9,z:-10.86,r:0},{x:-1.41,z:-5.3,r:Math.PI/2},{x:-1.41,z:-6.55,r:Math.PI/2},{x:-1.41,z:-7.8,r:Math.PI/2},{x:-1.41,z:-9.05,r:Math.PI/2},{x:-2.45,z:-10.86,r:0},{x:-3.85,z:-10.86,r:0},{x:-4.47,z:-6.1,r:Math.PI/2},{x:-4.47,z:-7.35,r:Math.PI/2},{x:-4.47,z:-8.6,r:Math.PI/2},{x:-4.47,z:-9.85,r:Math.PI/2}];
 const PST=i=>[PS[i].x+Math.sin(PS[i].r)*.91,PS[i].z+Math.cos(PS[i].r)*.91];
-const STORE=[[4.45,.08,-10.5],[4.45,.08,-9.7],[4.45,.08,-8.9],[4.45,1.04,-10.5],[4.45,1.04,-9.7],[4.45,1.04,-8.9]];
+const STORE=[[4.45,.08,-10.5],[4.45,.08,-9.7],[4.45,.08,-8.9],[4.45,1.04,-10.5],[4.45,1.04,-9.7],[4.45,1.04,-8.9]],STORE2=[[-4,.08,-4.75,Math.PI],[-3.2,.08,-4.75,Math.PI],[-2.4,.08,-4.75,Math.PI],[-4,1.04,-4.75,Math.PI],[-3.2,1.04,-4.75,Math.PI],[-2.4,1.04,-4.75,Math.PI]];
 const D_IN=[1.8,3.9],D_OUT=[1.8,5.9],QX=1.45,CTOP=1.06,CIX=2.45,PART_X=-1.95;
 const QUEUE=[[QX,.6],[QX,-.3],[QX,-1.2],[QX,-2.1],[QX,-3]];
 const DROP=[];for(const z of [5.5,6.15,6.8])for(const x of [2.7,3.3,3.9,4.5,5.1,5.7,6.3])DROP.push([x,z]);DROP.sort((a,b)=>Math.hypot(a[0]-1.8,a[1]-5.9)-Math.hypot(b[0]-1.8,b[1]-5.9));
@@ -312,7 +322,9 @@ const PRN={std:{name:'Imprimante classique',speed:1,cost:15000,lvl:1,elec:400,fr
  pro:{name:'Imprimante pro',speed:2.8,cost:90000,lvl:5,elec:900,frame:'#151518',acc:'#ffbe0b',safe:true,desc:'2,8 fois plus vite, et ses impressions ne ratent jamais.'},
  ultra:{name:'Imprimante Ultra',speed:4.5,cost:200000,lvl:8,elec:1400,frame:'#ece8e1',acc:'#9b5de5',safe:true,desc:'4,5 fois plus vite, jamais ratée. La reine de la boutique.'},
  giga:{name:'Imprimante Giga',speed:7,cost:450000,lvl:15,elec:2000,frame:'#1b1d22',acc:'#06d6a0',safe:true,look:'ultra',desc:'7 fois plus vite, jamais ratée.'},
- quantum:{name:'Imprimante Quantique',speed:11,cost:1000000,lvl:25,elec:2800,frame:'#2b1144',acc:'#ff4fd8',safe:true,look:'ultra',desc:'11 fois plus vite ! La machine ultime.'}};
+ quantum:{name:'Imprimante Quantique',speed:11,cost:1000000,lvl:25,elec:2800,frame:'#2b1144',acc:'#ff4fd8',safe:true,look:'ultra',desc:'11 fois plus vite !'},
+ hyper:{name:'Imprimante Hyper',speed:16,cost:2500000,lvl:40,elec:3600,frame:'#0b2239',acc:'#2ff3e0',safe:true,look:'ultra',desc:'16 fois plus vite.'},
+ cosmic:{name:'Imprimante Cosmique',speed:24,cost:6000000,lvl:75,elec:4800,frame:'#120a1f',acc:'#ffd23f',safe:true,look:'ultra',desc:'24 fois plus vite ! La machine ultime.'}};
 const PRK=Object.keys(PRN),prnOf=p=>PRN[(p&&p.m)||'std']||PRN.std,tierOf=k=>PRK.indexOf(k||'std'),patM=()=>(S.up.ac?1.5:1)*(S.up.ac2?1.5:1),speedM=()=>(S.up.fast?1.6:1)*(S.up.fast2?1.4:1)*(S.up.fast3?1.5:1);
 const ptime=(i,m)=>Math.max(1,Math.round(m.time/(prnOf(S.printers[i]).speed*speedM())));
 const elecP=()=>S.printers.reduce((a,p)=>a+(p?prnOf(p).elec:0),0);
@@ -321,15 +333,16 @@ const DECO=[
  {id:'posters',name:'Affiches d’impression 3D',desc:'Aux murs. +5 % de clients.',cost:6000,lvl:1,bonus:.05},
  {id:'lights',name:'Guirlande lumineuse',desc:'Dans la vitrine. +8 % de clients.',cost:9000,lvl:2,bonus:.08},
  {id:'neon',name:'Néon « Ouvert »',desc:'Visible depuis la rue. +15 % de clients.',cost:18000,lvl:2,bonus:.15}];
-const STATIC_IN=[[-1.35,3.3,-11.2,-10.52],[-1.75,-1.07,-9.45,-4.8],[4.28,4.8,-8.1,-6.5],[4.1,4.8,-10.9,-8.5],[2.3,4.4,-4.2,-3.5],[3.1,3.6,-3.25,-2.75],[2.2,2.9,-.2,2.4],[2.2,4.8,2.4,3]];
-const WALLS_IN=[[-4.8,-4.75,-4.2,4.8],[4.75,4.8,-11.4,4.8],[-4.8,1,-4.45,-4.15],[2.2,4.8,-4.45,-4.15],[-4.8,1,4.75,4.8],[2.6,4.8,4.75,4.8],[-4.8,-1.75,-11.4,-4.45],[-1.75,4.8,-11.4,-11.15]];
+const STATIC_IN=[[-1.35,3.3,-11.2,-10.52],[-4.8,-1.35,-11.2,-10.52],[-1.75,-1.07,-9.45,-4.8],[4.28,4.8,-8.1,-6.5],[4.1,4.8,-10.9,-8.5],[2.3,4.4,-4.2,-3.5],[3.1,3.6,-3.25,-2.75],[2.2,2.9,-.2,2.4],[2.2,4.8,2.4,3]];
+const WALLS_IN=[[-4.8,-4.75,-4.2,4.8],[4.75,4.8,-11.4,4.8],[-4.8,1,-4.45,-4.15],[2.2,4.8,-4.45,-4.15],[-4.8,1,4.75,4.8],[2.6,4.8,4.75,4.8],[-4.8,4.8,-11.4,-11.15],[-4.8,-4.75,-11.4,-4.45]];
+const ATL_BLOCK=[-4.8,-1.75,-11.4,-4.45],ATL_WALL=[-1.95,-1.75,-11.4,-4.4],atlRects=()=>[...(S.aexp>=2?[[-4.4,-2,-5.1,-4.4]]:[]),...(S.aexp>=3?[[-4.8,-4.12,-10.3,-5.6]]:[])];
 const EXPN=3,EXPW=.95,partX=()=>PART_X-S.exp*EXPW,PART_RECT_=()=>[partX()-.1,partX()+.1,-4.2,4.8];
 const NOBUILD=[[.6,3,3.3,4.8],[.9,2.3,-4.2,1.25],[2.9,4.8,-1.75,2.4],[2.2,4.4,-3.5,-2.4]];
 
 function fresh(){const o=f=>Object.fromEntries(MODELS.map(m=>[m.id,f(m)]));
  return{v:4,money:8000,day:1,clock:DAY_START,dayOn:false,open:false,xp:0,fil:1000,spec:{},prints:0,
-  printers:[{job:null,last:null},null,null,null,null,null,null,null],furn:[{u:1,type:'shelf2',x:-1.55,z:-.5,r:0,c:[null,null,null,null]}],nextU:2,
-  prices:o(m=>m.val),mf:o(()=>1),pmf:o(()=>1),lic:{key:true,benchy:true},up:{},deco:{},staff:{},expanded:false,exp:0,bills:[],billSeq:1,
+  printers:[{job:null,last:null},null,null,null,null,null,null,null,null,null,null,null,null,null],furn:[{u:1,type:'shelf2',x:-1.55,z:-.5,r:0,c:[null,null,null,null]}],nextU:2,
+  prices:o(m=>m.val),mf:o(()=>1),pmf:o(()=>1),lic:{key:true,benchy:true},up:{},deco:{},staff:{},expanded:false,exp:0,aexp:0,bills:[],billSeq:1,
   boxes:[{kind:'myst',x:3.3,y:0,z:5.55,ry:.4}],deliv:[],held:null,pos:{x:.4,z:3.5,yaw:.17,pitch:-.1},sel:'c0',goals:{},tips:{},
   today:{n:0,ca:0,cl:0,lost:0,paint:0,ord:0},sound:true,music:true,gfx:'beau',gfxAuto:0,name:'Atelier Filament',orders:[],orderSeq:1,spray:5,found:{},stats:{cl:0,sold:0,ca:0,ord:0,spray:0},troph:{}}}
 let S=fresh(),had=false;
@@ -338,7 +351,7 @@ if(!Array.isArray(S.printers)||!S.printers.length)S.printers=fresh().printers;
 if(S.printers.length<8){if(S.printers.slice(4).some(Boolean)){S.up=S.up||{};S.up.bench2=true}while(S.printers.length<8)S.printers.push(null)}
 if(!Array.isArray(S.furn))S.furn=fresh().furn;
 if(!Array.isArray(S.orders))S.orders=[];if(!S.found||typeof S.found!=='object')S.found={};if(!S.stats)S.stats={cl:0,sold:0,ca:0,ord:0,spray:0};if(!S.troph)S.troph={};if(typeof S.name!=='string'||!S.name.trim())S.name='Atelier Filament';
-if(S.exp==null)S.exp=S.expanded?3:0;for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
+if(S.exp==null)S.exp=S.expanded?3:0;if(S.aexp==null)S.aexp=0;while(S.printers.length<14)S.printers.push(null);for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
 const P={x:S.pos.x,z:S.pos.z,yaw:S.pos.yaw,pitch:S.pos.pitch};
 function save(){S.pos={x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3)};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const xpM=()=>(S.up.xp1?1.3:1)*(S.up.xp2?1.5:1),xpOf=c=>c/400*xpM(),MAXL=1000000,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
@@ -560,10 +573,10 @@ concT.wrapS=concT.wrapT=THREE.RepeatWrapping;concT.repeat.set(3,3.1);
 const floor2=add(mk(PL(6.55,6.8),new THREE.MeshStandardMaterial({map:concT,roughness:.72,envMapIntensity:.5}),1.525,0,-7.8,false));floor2.rotation.x=-Math.PI/2;DYN.add(floor2);
 {const c=mk(PL(6.95,7.2),mat('#2f3238',{roughness:.95}),1.525,RH,-7.8,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;add(c)}
 const workM=new THREE.MeshStandardMaterial({map:plasterT,color:'#c4cad3',roughness:.92});
-wallBox(-1.95,-1.75,0,RH,-11.4,-4.4,workM);wallBox(4.8,5,0,RH,-11.4,-4.4,workM);wallBox(-1.95,5,0,RH,-11.4,-11.2,workM);
+wallBox(4.8,5,0,RH,-11.4,-4.4,workM);wallBox(-1.95,5,0,RH,-11.4,-11.2,workM);
 add(mk(B(2.75,RH,.02),workM,-.375,RH/2,-4.41,false),mk(B(2.6,RH,.02),workM,3.5,RH/2,-4.41,false),mk(B(1.2,RH-2.25,.02),workM,1.6,2.25+(RH-2.25)/2,-4.41,false));
-add(mk(B(6.55,.1,.03),baseM,1.525,.05,-11.185,false),mk(B(.03,.1,6.8),baseM,-1.735,.05,-7.8,false),mk(B(.03,.1,6.8),baseM,4.785,.05,-7.8,false));
-aoStrip(1.525,-11.18,6.55,0);aoStrip(-1.74,-7.8,6.8,Math.PI/2);aoStrip(4.79,-7.8,6.8,-Math.PI/2);aoStrip(-.375,-4.42,2.75,Math.PI);aoStrip(3.5,-4.42,2.6,Math.PI);
+add(mk(B(6.55,.1,.03),baseM,1.525,.05,-11.185,false),mk(B(.03,.1,6.8),baseM,4.785,.05,-7.8,false));
+aoStrip(1.525,-11.18,6.55,0);aoStrip(4.79,-7.8,6.8,-Math.PI/2);aoStrip(-.375,-4.42,2.75,Math.PI);aoStrip(3.5,-4.42,2.6,Math.PI);
 for(const x of [.96,2.24])add(mk(B(.08,2.29,.26),C.dark,x,1.145,-4.3,false));add(mk(B(1.36,.08,.26),C.dark,1.6,2.25,-4.3,false));
 const atT=ctex(512,96,(x,w,h)=>{x.fillStyle='#1c1f2e';x.fillRect(0,0,w,h);x.fillStyle='#ffc233';x.fillRect(0,h-8,w,8);fitTxt(x,'ATELIER · RÉSERVE',w/2,46,480,46,700,'Fredoka, sans-serif','#ffffff')});
 add(mk(PL(1.15,.22),basic(atT),1.6,2.45,-4.185,false));
@@ -579,7 +592,41 @@ const rsvT=ctex(256,64,(x,w,h)=>{x.fillStyle='#e07b1a';x.fillRect(0,0,w,h);txt(x
 {const r=mk(PL(.62,.16),basic(rsvT),4.09,2.15,-9.7,false);r.rotation.y=-Math.PI/2;add(r)}
 const storeHit=add(hitbox(.14,2.1,2.4,4.74,1.05,-9.7,{t:'store'}));
 aoStrip(4.09,-9.7,2.4,-Math.PI/2,null,.35);
-const occList=()=>S.exp>=EXPN?OCC:OCC.concat(partOcc);
+// ===== agrandissement de l’atelier : l’aile gauche =====
+const partA=add(new THREE.Group());DYN.add(partA);
+const partAT=ctex(512,256,(x,w,h)=>{x.fillStyle='#ffbe0b';x.fillRect(0,0,w,h);x.fillStyle='rgba(27,27,31,.12)';for(let i=-2;i<12;i++){x.beginPath();x.moveTo(i*60,0);x.lineTo(i*60+30,0);x.lineTo(i*60-10,h);x.lineTo(i*60-40,h);x.closePath();x.fill()}txt(x,'Agrandir l’atelier',w/2,100,'700 54px Fredoka, sans-serif','#1b1b1f');txt(x,'à acheter sur l’ordinateur',w/2,172,'800 30px Nunito, sans-serif','#1b1b1f')});
+{const om=new THREE.MeshStandardMaterial({map:osbT,roughness:.85}),hz=new THREE.MeshStandardMaterial({map:hazT,roughness:.6});
+ partA.add(mk(B(.2,RH,6.8),om,-1.85,RH/2,-7.8,false),mk(B(.21,.14,6.8),hz,-1.85,.07,-7.8,false),mk(B(.21,.1,6.8),hz,-1.85,RH-.05,-7.8,false));
+ for(let z=-10.6;z<-4.6;z+=1.22)partA.add(mk(B(.214,RH-.24,.04),'#a8834d',-1.85,RH/2,z,false));
+ const sg=mk(PL(1.6,.8),basic(partAT),-1.738,1.95,-7.1,false);sg.rotation.y=Math.PI/2;partA.add(sg)}
+const partAOcc=partA.children.slice();
+{const cT=concT.clone();cT.needsUpdate=true;cT.repeat.set(1.45,3.1);
+ const f=mk(PL(3.05,6.8),new THREE.MeshStandardMaterial({map:cT,roughness:.72,envMapIntensity:.5}),-3.275,0,-7.8,false);f.rotation.x=-Math.PI/2;add(f);DYN.add(f);
+ const c=mk(PL(3.05,7.2),mat('#2f3238',{roughness:.95}),-3.475,RH,-7.8,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;add(c)}
+wallBox(-5,-4.8,0,RH,-11.4,-4.4,workM);wallBox(-5,-1.95,0,RH,-11.4,-11.2,workM);
+add(mk(B(3.05,RH,.02),workM,-3.275,RH/2,-4.41,false));
+add(mk(B(3.05,.1,.03),baseM,-3.275,.05,-11.185,false),mk(B(.03,.1,6.8),baseM,-4.785,.05,-7.8,false),mk(B(3.05,.1,.03),baseM,-3.275,.05,-4.425,false));
+aoStrip(-3.275,-11.18,3.05,0);aoStrip(-4.79,-7.8,6.8,Math.PI/2);aoStrip(-3.275,-4.42,3.05,Math.PI);
+{const tubeM=new THREE.MeshBasicMaterial({color:'#eef6ff',toneMapped:false});for(const z of [-6.3,-9.4])add(mk(B(1.25,.05,.14),C.dark,-3.3,RH-.03,z,false),mk(B(1.15,.02,.08),tubeM,-3.3,RH-.065,z,false))}
+const atlL=new THREE.PointLight(0xeef4ff,0,7,1.3);atlL.position.set(-3.3,2.6,-8.6);add(atlL);
+const ws2T=ctex(1024,128,(x,w,h)=>{x.clearRect(0,0,w,h);fitTxt(x,'EXTENSION DE L’ATELIER',w/2,64,980,70,700,'Fredoka, sans-serif','#1f8a8a')});
+{const pl=mk(PL(3.2,.4),new THREE.MeshBasicMaterial({map:ws2T,transparent:true,toneMapped:false}),-4.785,2.35,-7.9,false);pl.rotation.y=Math.PI/2;add(pl)}
+add(mk(B(3.45,.77,.66),drawerM,-3.075,.385,-10.87),mk(B(3.45,.05,.72),trimM,-3.075,.795,-10.85));OCC.push(add(hitbox(3.45,.8,.7,-3.075,.4,-10.85,null)));aoStrip(-3.075,-10.51,3.45,0,null,.35);
+const ylM2=mat('#ffc233',{roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
+{const a=mk(PL(2.9,.06),ylM2,-3.2,.004,-10.25,false);a.rotation.x=-Math.PI/2;add(a)}
+const atR2=add(new THREE.Group());DYN.add(atR2);
+const rsvT2=ctex(256,64,(x,w,h)=>{x.fillStyle='#e07b1a';x.fillRect(0,0,w,h);txt(x,'RÉSERVE 2',w/2,34,'700 36px Fredoka, sans-serif','#ffffff')});
+{const g=new THREE.Group();g.position.set(-3.2,0,-4.75);const om=mat('#e07b1a',{roughness:.5}),gm=mat('#9aa0a8',{roughness:.45,metalness:.5});
+ for(const [dx,dz] of [[-1.18,-.33],[1.18,-.33],[-1.18,.33],[1.18,.33]])g.add(mk(B(.05,2.1,.05),om,dx,1.05,dz));
+ for(const y of [.06,1.02,1.98])g.add(mk(B(2.4,.04,.7),gm,0,y,0),mk(B(2.42,.08,.05),om,0,y,-.34));atR2.add(g);
+ const r=mk(PL(.62,.16),basic(rsvT2),-3.2,2.15,-5.11,false);r.rotation.y=Math.PI;atR2.add(r);aoStrip(-3.2,-5.1,2.4,Math.PI,atR2,.35)}
+const storeHit2=add(hitbox(2.4,2.1,.14,-3.2,1.05,-4.46,{t:'store'}));
+const atLB=add(new THREE.Group());DYN.add(atLB);
+atLB.add(mk(B(.66,.77,4.7),drawerM,-4.47,.385,-7.95),mk(B(.72,.05,4.76),trimM,-4.45,.795,-7.95));
+const lbHit=hitbox(.7,.8,4.7,-4.45,.4,-7.95,null);atLB.add(lbHit);aoStrip(-4.11,-7.95,4.7,Math.PI/2,atLB,.35);
+{const b=mk(PL(.06,4.3),ylM2,-3.9,.004,-7.95,false);b.rotation.x=-Math.PI/2;atLB.add(b)}
+function applyAexp(){partA.visible=S.aexp<1;atR2.visible=S.aexp>=2;atLB.visible=S.aexp>=3;atlL.intensity=S.aexp>=1?.55:0;rebuildColliders();NAV=buildNav();buildSlots()}
+const occList=()=>[...OCC,...(S.exp>=EXPN?[]:partOcc),...(S.aexp>=1?[]:partAOcc),...(S.aexp>=3?[lbHit]:[])];
 // rue et bâtiments
 const paveT=ctex(256,256,(x,w,h)=>{x.fillStyle='#c9c3b8';x.fillRect(0,0,w,h);x.strokeStyle='#b0a99c';x.lineWidth=3;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke()}for(let j=0;j<4;j++)for(let i=0;i<=4;i++){const o=(j%2)*32;x.beginPath();x.moveTo(i*64+o,j*64);x.lineTo(i*64+o,j*64+64);x.stroke()}});
 paveT.wrapS=paveT.wrapT=THREE.RepeatWrapping;paveT.repeat.set(30,2.3);
@@ -657,6 +704,22 @@ const GB={
   P.push(pt(CY(.004,.004,.04,4),.02,.31,0,{c:.4}));return merge(P)},
  diorama:()=>{const P=[pt(B(.24,.04,.2),0,.02,0,{c:.45}),pt(B(.24,.012,.2),0,.046,0,{c:.75}),pt(B(.07,.1,.07),-.05,.1,-.04),pt(new THREE.ConeGeometry(.055,.06,4),-.05,.18,-.04,{ry:Math.PI/4,c:.82}),pt(CY(.02,.022,.15,8),-.09,.12,-.07),pt(new THREE.ConeGeometry(.026,.045,8),-.09,.218,-.07,{c:.82}),pt(SPH(.03,10,8),.08,.09,.05,{c:.6}),pt(CY(.03,.035,.03,10),.08,.06,.05,{c:.5})];
   for(const [x,z,h] of [[.08,-.06,.1],[.1,.0,.08],[.05,-.07,.07]])P.push(pt(CY(.006,.006,.03,5),x,.065,z,{c:.4}),pt(new THREE.ConeGeometry(.025,h,8),x,.08+h/2,z,{c:1.1}));return merge(P)},
+ pirate:()=>{const P=[pt(B(.16,.012,.06),0,.006,0,{c:.4}),pt(CY(.004,.004,.025,5),-.04,.02,0,{c:.4}),pt(CY(.004,.004,.025,5),.04,.02,0,{c:.4}),pt(B(.2,.05,.09),0,.055,0),pt(new THREE.ConeGeometry(.045,.07,4),.13,.06,0,{rz:-Math.PI/2,ry:Math.PI/4,s:[1,1,.75],c:.9}),pt(B(.2,.012,.096),0,.083,0,{c:.75}),pt(B(.055,.04,.092),-.075,.1,0,{c:.85}),pt(B(.004,.01,.004),-.1,.125,0,{c:.4})];
+  for(const [x,h] of [[.035,.2],[-.035,.16]]){P.push(pt(CY(.005,.006,h,6),x,.083+h/2,0,{c:.45}),pt(B(.006,h*.42,.1),x+.006,.083+h*.55,0,{c:1.2}),pt(B(.006,h*.22,.07),x+.006,.083+h*.85,0,{c:1.2}))}
+  P.push(pt(B(.035,.018,.003),.05,.29,0,{c:.25}));return merge(P)},
+ guitar:()=>merge([pt(B(.11,.01,.07),0,.005,0,{c:.4}),pt(B(.012,.11,.012),0,.06,-.03,{rx:.28,c:.4}),pt(CY(.056,.056,.026,18),0,.075,0,{rx:Math.PI/2}),pt(CY(.043,.043,.026,18),0,.14,0,{rx:Math.PI/2}),pt(CY(.015,.015,.028,12),0,.118,0,{rx:Math.PI/2,c:.15}),pt(B(.034,.007,.03),0,.062,.002,{c:.45}),pt(B(.018,.13,.012),0,.235,0,{c:.8}),pt(B(.028,.045,.013),0,.32,0,{c:.6}),pt(CY(.004,.004,.01,5),-.017,.31,0,{rz:Math.PI/2,c:.4}),pt(CY(.004,.004,.01,5),.017,.33,0,{rz:Math.PI/2,c:.4})]),
+ car:()=>{const P=[pt(B(.2,.035,.085),0,.045,0),pt(B(.06,.022,.075),.12,.036,0,{c:.92}),pt(B(.03,.006,.12),.15,.018,0,{c:.5}),pt(SPH(.03,12,8),-.01,.072,0,{s:[1.4,.75,1],c:.2}),pt(B(.026,.006,.12),-.1,.1,0,{c:.55}),pt(B(.006,.035,.006),-.1,.08,.035,{c:.4}),pt(B(.006,.035,.006),-.1,.08,-.035,{c:.4}),pt(B(.04,.02,.098),-.03,.052,0,{c:.8})];
+  for(const [x,z] of [[.07,.052],[.07,-.052],[-.065,.055],[-.065,-.055]])P.push(pt(CY(.026,.026,.022,14),x,.026,z,{rx:Math.PI/2,c:.18}),pt(CY(.012,.012,.024,10),x,.026,z,{rx:Math.PI/2,c:.7}));return merge(P)},
+ heli:()=>{const P=[pt(SPH(.055,14,10),0,.1,0,{s:[1.4,1,1]}),pt(SPH(.038,12,8),.05,.11,0,{s:[1,.9,1.05],c:.25}),pt(B(.13,.022,.022),-.12,.11,0,{c:.9}),pt(B(.02,.055,.006),-.18,.135,0,{c:.8}),pt(CY(.025,.025,.004,12),-.18,.13,.012,{rx:Math.PI/2,c:.4}),pt(CY(.008,.008,.025,8),0,.165,0,{c:.4}),pt(B(.28,.004,.018),0,.18,0,{c:.35}),pt(B(.018,.004,.28),0,.18,0,{c:.35})];
+  for(const z of [-.045,.045])P.push(pt(B(.17,.008,.01),0,.012,z,{c:.4}),pt(B(.006,.045,.006),.045,.035,z,{c:.4}),pt(B(.006,.045,.006),-.045,.035,z,{c:.4}));return merge(P)},
+ lighthouse:()=>merge([pt(CY(.08,.1,.04,10),0,.02,0,{c:.45}),pt(CY(.035,.055,.2,16),0,.14,0),pt(CY(.0498,.0522,.032,16),0,.1,0,{c:.55}),pt(CY(.0408,.0432,.032,16),0,.18,0,{c:.55}),pt(B(.018,.03,.006),0,.065,.054,{c:.3}),pt(CY(.052,.052,.01,16),0,.245,0,{c:.7}),pt(CY(.028,.028,.04,12),0,.27,0,{c:1.35}),pt(new THREE.ConeGeometry(.038,.04,12),0,.31,0,{c:.6}),pt(SPH(.008,8,6),0,.335,0,{c:.5})]),
+ windmill:()=>{const P=[pt(B(.13,.012,.13),0,.006,0,{c:.45}),pt(CY(.04,.062,.18,8),0,.102,0),pt(new THREE.ConeGeometry(.052,.06,8),0,.222,0,{c:.75}),pt(B(.026,.042,.006),0,.034,.058,{c:.3}),pt(CY(.012,.012,.03,8),0,.2,.05,{rx:Math.PI/2,c:.5})];
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;P.push(pt(B(.024,.13,.004),Math.sin(a)*.072,.2+Math.cos(a)*.072,.066,{rz:-a,c:1.12}),pt(B(.006,.135,.006),Math.sin(a)*.07,.2+Math.cos(a)*.07,.062,{rz:-a,c:.5}))}return merge(P)},
+ unicorn:()=>{const P=[pt(B(.15,.01,.08),0,.005,0,{c:.4}),pt(SPH(.05,14,10),0,.125,0,{s:[1.55,1,1]}),pt(CY(.019,.024,.08,10),.07,.17,0,{rz:-.6}),pt(SPH(.027,12,8),.105,.205,0,{s:[1.45,1,.9]}),pt(new THREE.ConeGeometry(.008,.065,8),.11,.255,0,{rz:-.35,c:1.25}),pt(B(.05,.022,.012),.06,.2,0,{rz:-.65,c:.7}),pt(new THREE.ConeGeometry(.016,.08,8),-.095,.12,0,{rz:Math.PI/2+.55,c:.7}),pt(SPH(.005,6,4),.125,.212,.018,{c:.1}),pt(SPH(.005,6,4),.125,.212,-.018,{c:.1})];
+  for(const [x,z] of [[.045,.024],[.045,-.024],[-.05,.024],[-.05,-.024]])P.push(pt(CY(.011,.009,.085,8),x,.052,z),pt(CY(.012,.012,.012,8),x,.014,z,{c:.6}));return merge(P)},
+ city:()=>{const P=[pt(B(.25,.016,.21),0,.008,0,{c:.4}),pt(B(.25,.003,.032),0,.0175,.005,{c:.2}),pt(B(.032,.003,.21),.005,.0175,0,{c:.2})];
+  for(const [x,z,w,d,h,c] of [[-.085,-.065,.055,.05,.17,1],[-.03,-.07,.04,.04,.11,.85],[.065,-.065,.06,.055,.24,1.05],[-.085,.06,.05,.05,.1,.9],[-.03,.06,.045,.045,.14,1],[.06,.06,.055,.05,.19,.95]]){P.push(pt(B(w,h,d),x,.018+h/2,z,{c}));for(let y=.04;y<h;y+=.04)P.push(pt(B(w+.003,.008,d+.003),x,.018+y,z,{c:c*.7}))}
+  P.push(pt(CY(.003,.003,.05,4),.065,.283,-.065,{c:.4}),pt(SPH(.022,10,8),-.03,.145,.06,{s:[1,.6,1],c:.8}));return merge(P)},
  lampbase:()=>merge([pt(CY(.05,.07,.06,16),0,.03,0)]),
  moon:()=>merge([pt(SPH(.14,24,16),0,.2,0)]),
  dragon:()=>{const ps=[];for(let i=0;i<10;i++){const t=i/9,x=-.16+t*.3,z=Math.sin(t*Math.PI*2)*.045,y=.05+Math.sin(t*Math.PI)*.04,s=1-t*.45,ang=Math.atan2(Math.cos(t*Math.PI*2)*.045*Math.PI*2,.3);ps.push(pt(B(.045,.04,.055),x,y,z,{ry:-ang,s}))}
@@ -681,6 +744,8 @@ function itemMat(k){if(IM[k])return IM[k];const o={side:THREE.DoubleSide,vertexC
   else if(s==='marble')m=new THREE.MeshStandardMaterial(Object.assign({map:marbleT,roughness:.3},o));
   else if(s==='glow')m=new THREE.MeshStandardMaterial(Object.assign({color:'#c8ffbf',emissive:'#46ff5a',emissiveIntensity:.85,roughness:.4},o));
   else if(s==='rainbow')m=new THREE.MeshStandardMaterial(Object.assign({map:rainbowT,roughness:.35,emissive:'#222222'},o));
+  else if(s==='diamond')m=new THREE.MeshStandardMaterial(Object.assign({color:'#c9f6ff',metalness:.35,roughness:.06,emissive:'#3fb9e0',emissiveIntensity:.3},o));
+  else if(s==='nebula')m=new THREE.MeshStandardMaterial(Object.assign({color:'#7b2cff',roughness:.3,emissive:'#ff4fd8',emissiveIntensity:.45},o));
   else m=new THREE.MeshStandardMaterial(Object.assign({color:'#f2c335',metalness:.6,roughness:.25,emissive:'#6a4800',emissiveIntensity:.35},o))}
  return IM[k]=m}
 function lampMat(k){if(LM[k])return LM[k];const m=itemMat(k).clone();m.emissive=new THREE.Color(matCol(k));m.emissiveIntensity=.5;if(!m.map)m.map=moonT;return LM[k]=m}
@@ -779,7 +844,7 @@ function updFlyers(dt){for(let i=flyers.length-1;i>=0;i--){const F=flyers[i];F.t
 
 /* ================= imprimantes ================= */
 let PR=[];
-const slotOpen=i=>i<4||!!S.up.bench2;
+const slotOpen=i=>i<4||(i<8&&!!S.up.bench2)||(i<10&&S.aexp>=1)||(i<14&&S.aexp>=3);
 const prnMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.25});
 function buildPrinters(){PR.forEach(p=>{if(p){scene.remove(p.g);p.lab.remove()}});PR=[];
  for(let i=0;i<NSLOT;i++){const pr=S.printers[i];if(!pr){PR.push(null);continue}
@@ -834,7 +899,7 @@ const furnLabT=ctex(256,128,(x,w,h)=>{x.fillStyle='#2f6f73';x.fillRect(0,0,w,h);
 const prnLabT=ctex(256,128,(x,w,h)=>{x.fillStyle='#1b1b1f';x.fillRect(0,0,w,h);txt(x,'IMPRIMANTE 3D',w/2,h/2+4,'700 34px Fredoka, sans-serif','#ffbe0b')});
 const filLabM=new THREE.MeshStandardMaterial({map:filLabT,roughness:.6}),mystM=new THREE.MeshStandardMaterial({map:mystT,roughness:.6}),furnLabM=new THREE.MeshStandardMaterial({map:furnLabT,roughness:.6}),prnLabM=new THREE.MeshStandardMaterial({map:prnLabT,roughness:.6});
 const FBOX={shelf2:[1.1,.22,.6],shelf3:[1.2,.26,.62],paint:[1.1,.25,.7],promo:[.8,.3,.8],plant:[.5,.5,.5],statue:[.9,.8,.9]};
-const boxDims=r=>r.kind==='tray'?[.5,.18,.36]:r.kind==='myst'?[.36,.36,.36]:r.kind==='printer'?[.7,.7,.66]:r.kind==='furn'?FBOX[r.ft]:r.g>1000?[.6,.42,.5]:[.45,.32,.45];
+const boxDims=r=>r.kind==='tray'?[.5,.18,.36]:r.kind==='myst'?[.36,.36,.36]:r.kind==='printer'?[.7,.7,.66]:r.kind==='furn'?FBOX[r.ft]:r.g>=100000?[.66,.66,.6]:r.g>=20000?[.6,.5,.52]:r.g>1000?[.6,.42,.5]:[.45,.32,.45];
 const boxH=r=>boxDims(r)[1];
 function boxMesh(r,withHit){const g=new THREE.Group(),[w,h,d]=boxDims(r);
  if(r.kind==='tray'){g.add(mk(B(.5,.04,.36),C.teal,0,.02,0));for(const [x,z,ww,dd] of [[0,.17,.5,.02],[0,-.17,.5,.02],[.24,0,.02,.36],[-.24,0,.02,.36]])g.add(mk(B(ww,.1,dd),C.teal,x,.07,z));
@@ -845,7 +910,7 @@ function boxMesh(r,withHit){const g=new THREE.Group(),[w,h,d]=boxDims(r);
  if(withHit){const hb=hitbox(w+.12,h+.14,d+.12,0,h/2,0,{t:'box',b:r});g.add(hb);g.userData.hit=hb;if(!(r.y>0))g.add(blob(w*1.7,d*1.7))}
  return g}
 let BOXO=[];
-const onRack=b=>b.x>4.2&&b.z<-8.3&&b.z>-11;
+const onRack1=b=>b.x>4.2&&b.z<-8.3&&b.z>-11,onRack2=b=>b.x<-1.9&&b.x>-4.5&&b.z>-5.2&&b.z<-4.3&&b.y>.01,onRack=b=>onRack1(b)||onRack2(b);
 function settleBoxes(){const L=S.boxes.filter(b=>!onRack(b)).sort((a,b)=>(a.y||0)-(b.y||0)),done=[];
  for(const b of L){let y=0;for(const o of done)if(Math.hypot(o.x-b.x,o.z-b.z)<.4)y=Math.max(y,(o.y||0)+boxH(o));if((b.y||0)>y+.005){b._from=Math.max(b._from||0,b.y||0);b.y=y}done.push(b)}}
 let FALL=[];
@@ -862,14 +927,14 @@ function renderHeld(){while(heldG.children.length)heldG.remove(heldG.children[0]
  const el=$('#heldUI');if(H){el.textContent='Dans tes mains : '+heldName(H);el.style.display='block'}else el.style.display='none'}
 function renderRack(){while(rackSp.children.length)rackSp.remove(rackSp.children[0]);const n=Math.min(12,Math.ceil(S.fil/250));
  for(let q=0;q<n;q++)rackSp.add(mk(itemGeo('spool'),itemMat('c'+(q%8)),-.65+(q%6)*.26,(q<6?.12:.62)+.14,0));
- SPECIALS.forEach((sp,q)=>{if((S.spec[sp.id]||0)>0)rackSp.add(mk(itemGeo('spool'),itemMat('s:'+sp.id),-.6+q*.3,1.12+.14,0))})}
+ SPECIALS.forEach((sp,q)=>{if((S.spec[sp.id]||0)>0)rackSp.add(mk(itemGeo('spool'),itemMat('s:'+sp.id),-.66+q*.22,1.12+.14,0))})}
 
 /* ================= navigation (chemins des clients et employés) ================= */
 const NX=32,NZ=54,CELL=.3,GX0=-4.8,GZ0=-11.4,NB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 let NAV=new Uint8Array(NX*NZ);
 const cellOf=(x,z)=>[clamp(Math.floor((x-GX0)/CELL),0,NX-1),clamp(Math.floor((z-GZ0)/CELL),0,NZ-1)];
 const cellC=(i,j)=>[GX0+(i+.5)*CELL,GZ0+(j+.5)*CELL];
-const navObs=ign=>[...STATIC_IN,...WALLS_IN,...(S.exp>=EXPN?[]:[PART_RECT_()]),...S.furn.filter(f=>f.u!==ign).map(furnRect)];
+const navObs=ign=>[...STATIC_IN,...WALLS_IN,...(S.exp>=EXPN?[]:[PART_RECT_()]),...(S.aexp>=1?[]:[ATL_BLOCK]),...atlRects(),...S.furn.filter(f=>f.u!==ign).map(furnRect)];
 function buildNav(extra,ign){const g=new Uint8Array(NX*NZ),obs=[...navObs(ign),...(extra||[])];
  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const[x,z]=cellC(i,j);for(const o of obs)if(x>o[0]-.24&&x<o[1]+.24&&z>o[2]-.24&&z<o[3]+.24){g[j*NX+i]=1;break}}return g}
 function nearestFree(i,j,g){if(!g[j*NX+i])return[i,j];for(let r=1;r<9;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=NX||b>=NZ)continue;if(!g[b*NX+a])return[a,b]}return[-1,-1]}
@@ -889,7 +954,7 @@ function nav(from,to){const g=NAV,fx=from.x!==undefined?from.x:from[0],fz=from.z
 
 /* ================= collisions ================= */
 let COL=[];
-function rebuildColliders(){COL=[...COLS,...(S.exp>=EXPN?[]:[PART_RECT_()]),...S.furn.map(furnRect)]}
+function rebuildColliders(){COL=[...COLS,...(S.exp>=EXPN?[]:[PART_RECT_()]),...(S.aexp>=1?[]:[ATL_WALL]),...atlRects(),...S.furn.map(furnRect)]}
 function collide(){const r=.32;
  for(const [x0,x1,z0,z1] of COL){const cx=clamp(P.x,x0,x1),cz=clamp(P.z,z0,z1),dx=P.x-cx,dz=P.z-cz,d2=dx*dx+dz*dz;if(d2>=r*r)continue;
   if(d2>1e-9){const d=Math.sqrt(d2);P.x=cx+dx/d*r;P.z=cz+dz/d*r}
@@ -953,7 +1018,10 @@ function goal(id){if(!S.goals[id]){S.goals[id]=1;updGoal()}}
 let curGoal=null;
 function updGoal(){const g=GOALS.find(x=>!S.goals[x[0]]),el=$('#goal');curGoal=g?g[0]:null;if(g){el.textContent=g[1];el.style.display='block'}else el.style.display='none'}
 let prevL=lvl();
-function checkLevel(){const L=lvl();if(L>prevL){prevL=L;banner(`Niveau ${L} !`,'Nouveautés sur l’ordinateur');confetti();sfx.lvl()}}
+const RANKS=[[1,'Apprenti'],[5,'Artisan'],[10,'Technicien'],[20,'Expert'],[30,'Maître imprimeur'],[50,'Grand maître'],[75,'Légende'],[100,'Mythique'],[250,'Divin'],[500,'Cosmique'],[1000,'Infini']];
+const rankOf=L=>{let r=RANKS[0][1];for(const [l,n] of RANKS)if(L>=l)r=n;return r},lvPrize=l=>l*l*30;
+function checkLevel(){const L=lvl();if(L>prevL){let prize=0;for(let l=Math.ceil((prevL+1)/10)*10;l<=L;l+=10)prize+=lvPrize(l);const nr=rankOf(L)!==rankOf(prevL);prevL=L;
+ if(prize){S.money+=prize;toast(`Prime de niveau : +${eur(prize)}`,'gold')}banner(`Niveau ${L} !`,nr?`Nouveau rang : ${rankOf(L)}`:prize?`Prime de niveau : +${eur(prize)}`:'Nouveautés sur l’ordinateur');confetti();sfx.lvl()}}
 let floats=[];
 function floatText(x,y,z,t,cls){const el=document.createElement('div');el.className='fl hide'+(cls?' '+cls:'');el.textContent=t;$('#labels').appendChild(el);floats.push({el,x,y,z,t:0})}
 function updFloats(dt){floats=floats.filter(f=>{f.t+=dt;if(f.t>1.5){f.el.remove();return false}place(f.el,f.x,f.y+f.t*.45,f.z,25);f.el.style.opacity=f.t>1?((1.5-f.t)/.5).toFixed(2):'1';return true})}
@@ -988,11 +1056,11 @@ function takeBack(u,k){const f=FU(u),c=f&&f.c[k];if(!c||S.held)return;c.n--;S.he
 function pickBox(r){if(S.held)return toast('Tes mains sont pleines');const i=S.boxes.indexOf(r);if(i<0)return;S.boxes.splice(i,1);const{x,y,z,ry,...rest}=r;S.held=rest;buildBoxes();renderHeld();sfx.pick();
  if(rest.kind==='myst')goal('box');if(rest.kind==='furn')tip('place','Vise le sol dans la boutique : le fantôme vert montre où ton meuble sera posé.');if(rest.kind==='printer'){if(SLOTI.some(i=>!S.printers[i]&&slotOpen(i)))tip('slot','Va à l’établi du fond : les emplacements libres sont en vert.');else tip('replace','Plus d’emplacement libre : vise une imprimante plus lente pour la remplacer.')}save()}
 function dropHeld(){const H=S.held;if(!H)return;let x=P.x-Math.sin(P.yaw)*.85,z=P.z-Math.cos(P.yaw)*.85;
- if(P.z<-4.4){x=clamp(x,-1.3,4.3);z=clamp(z,-10.3,-4.9)}else if(P.z<4.8){x=clamp(x,S.exp>=EXPN?-4.4:partX()+.4,4.4);z=clamp(z,-3.3,4.4)}else{x=clamp(x,-11.5,11.5);z=clamp(z,5.3,9.2)}
+ if(P.z<-4.4){x=clamp(x,S.aexp>=1?-4.3:-1.3,4.3);z=clamp(z,-10.3,-4.9)}else if(P.z<4.8){x=clamp(x,S.exp>=EXPN?-4.4:partX()+.4,4.4);z=clamp(z,-3.3,4.4)}else{x=clamp(x,-11.5,11.5);z=clamp(z,5.3,9.2)}
  let y=0;for(const b of S.boxes)if(Math.hypot(b.x-x,b.z-z)<.4)y=Math.max(y,(b.y||0)+boxH(b));
  S.boxes.push({...H,x,y,z,ry:P.yaw,_from:y+1});S.held=null;buildBoxes();renderHeld();sfx.place();save()}
 function storeFil(){const H=S.held;if(!H||H.kind!=='fil')return;S.fil+=H.g;S.held=null;renderHeld();renderRack();toast(`+${fmtG(H.g)} de PLA en stock`);sfx.place();save()}
-const mystG=()=>S.up.myst2?500:250;function roll1(){let r=Math.random(),s=SPECIALS[0];for(const x of SPECIALS){if(r<x.p){s=x;break}r-=x.p}return s}
+const mystG=()=>S.up.myst2?500:250;function roll1(){const pool=SPECIALS.filter(x=>!x.lvl||lvl()>=x.lvl);let r=Math.random()*pool.reduce((a,x)=>a+x.p,0),s=pool[0];for(const x of pool){if(r<x.p){s=x;break}r-=x.p}return s}
 function rollMyst(){let s=roll1();if(S.up.lucky){const t=roll1();if(t.mult>s.mult)s=t}S.spec[s.id]=(S.spec[s.id]||0)+mystG();S.found[s.id]=1;renderRack();return s}
 function openMyst(){if(!S.held||S.held.kind!=='myst')return;S.held=null;renderHeld();const s=rollMyst();goal('myst');paused=true;
  modal(`<div class="myst"><div class="spool" style="--c:${s.bg}"></div><p class="rar r-${s.id}">${s.rar}</p><h2>${s.name}</h2><p>+${mystG()} g de filament spécial. Les objets imprimés avec se vendent <b>×${fr(s.mult)}</b>. Choisis-le dans le menu de l’imprimante.</p><button class="big" data-m="ok">Génial !</button></div>`);
@@ -1017,9 +1085,9 @@ function sellFurn(u){const f=FU(u);if(!f)return;const T=FT[f.type];
  if(f.type==='paint'&&custs.some(c=>c.seatKey&&c.seatKey.startsWith(f.u+':')))return toast('Des clients peignent : attends qu’ils partent');
  if(sellFArm.u!==u||performance.now()-sellFArm.t>3000){sellFArm={u,t:performance.now()};return toast(`Touche encore « Vendre » pour vendre : ${T.name.toLowerCase()} (${eur(T.cost/2)})`)}
  const v=Math.round(T.cost/2);S.money+=v;S.furn=S.furn.filter(x=>x!==f);sellFArm={u:-1,t:0};buildFurn();sfx.cash();floatText(f.x,1.4,f.z,'+'+eur(v));toast(`${T.name} vendue : +${eur(v)}`,'gold');save()}
-function storeSpot(){return STORE.find(sp=>!S.boxes.some(b=>Math.abs(b.x-sp[0])<.3&&Math.abs(b.z-sp[2])<.3&&Math.abs((b.y||0)-sp[1])<.3))}
+function storeSpot(){return [...STORE,...(S.aexp>=2?STORE2:[])].find(sp=>!S.boxes.some(b=>Math.abs(b.x-sp[0])<.3&&Math.abs(b.z-sp[2])<.3&&Math.abs((b.y||0)-sp[1])<.3))}
 function storeBox(){const H=S.held;if(!H||!['fil','myst','printer'].includes(H.kind))return;const sp=storeSpot();if(!sp)return toast('La réserve est pleine');
- S.boxes.push({...H,x:sp[0],y:sp[1],z:sp[2],ry:-Math.PI/2});S.held=null;buildBoxes(1);renderHeld();sfx.place();tip('stock','Carton rangé dans la réserve : reviens le chercher quand tu en as besoin !');save()}
+ S.boxes.push({...H,x:sp[0],y:sp[1],z:sp[2],ry:sp[3]!=null?sp[3]:-Math.PI/2});S.held=null;buildBoxes(1);renderHeld();sfx.place();tip('stock','Carton rangé dans la réserve : reviens le chercher quand tu en as besoin !');save()}
 let closeArm=0,spawnT=2;
 function toggleSign(){
  if(!S.open){if(S.dayOn&&S.clock>=DAY_END)return toast('Il est trop tard, reviens demain matin');S.open=true;S.dayOn=true;spawnT=2;toast('La boutique est ouverte !','gold');goal('open')}
@@ -1197,11 +1265,15 @@ const topBox=b=>!S.boxes.some(o=>o!==b&&Math.hypot(o.x-b.x,o.z-b.z)<.4&&(o.y||0)
 function findBox(e){const p=e.g.position;let best=null,bv=1e9;for(const b of S.boxes){if((b.kind!=='fil'&&b.kind!=='myst')||boxRes.has(b)||!topBox(b))continue;const v=Math.hypot(b.x-p.x,b.z-p.z)+(onRack(b)?30:0);if(v<bv){bv=v;best=b}}return best}
 function haul(e,b){boxRes.add(b);e.target=b;const p=e.g.position;
  if(b.z>4.8)e.path=p.z>4.8?[[b.x,b.z-.45]]:[...nav(p,D_IN),D_OUT,[b.x,b.z-.45]];
- else{const pa=onRack(b)?nav(p,[3.95,b.z]):nav(p,[b.x,b.z]);if(!onRack(b))while(pa.length>1&&Math.hypot(pa[pa.length-1][0]-b.x,pa[pa.length-1][1]-b.z)<.5)pa.pop();e.path=pa}
+ else{const pa=onRack1(b)?nav(p,[3.95,b.z]):onRack2(b)?nav(p,[b.x,-5.45]):nav(p,[b.x,b.z]);if(!onRack(b))while(pa.length>1&&Math.hypot(pa[pa.length-1][0]-b.x,pa[pa.length-1][1]-b.z)<.5)pa.pop();e.path=pa}
  e.st='toBox'}
 function releaseE(e){if(e.st==='toPrinter'||e.st==='take')staffRes[e.target]=0;if(e.st==='go'||e.st==='work')workRes[e.target]=0;if(e.st==='toBox'&&e.target)boxRes.delete(e.target);e.st='idle';e.t=0}
 function goTake(e,i){staffRes[i]=1;e.target=i;e.path=nav(e.g.position,PST(i));e.st='toPrinter'}
-function startWork(e){const i=S.printers.findIndex((p,n)=>p&&!p.job&&!workRes[n]&&inesPlan(p));if(i<0)return false;workRes[i]=1;e.target=i;e.act='start';e.path=nav(e.g.position,PST(i));e.st='go';return true}
+function shelfRoom(id,mat){let r=0;for(const f of shelves())for(const c of f.c){if(!c)r+=capOf(id);else if(c.id===id&&c.mat===mat)r+=Math.max(0,capOf(id)-c.n)}return r}
+function pendingN(){let n=0;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&!ordFor(j.id,j.mat))n+=MI[j.id].n}for(const e of [staffObjs.tom,staffObjs.ines])if(e&&e.hold&&!ordFor(e.hold.id,e.hold.mat))n+=e.hold.n;return n}
+const canStock=pl=>!!pl&&(pl.ord||pendingN()+MI[pl.id].n<=shelfRoom(pl.id,pl.mat));
+const stockPlan=p=>{const pl=inesPlan(p);return canStock(pl)?pl:null};
+function startWork(e){const i=S.printers.findIndex((p,n)=>p&&!p.job&&!workRes[n]&&stockPlan(p));if(i<0)return false;workRes[i]=1;e.target=i;e.act='start';e.path=nav(e.g.position,PST(i));e.st='go';return true}
 function updWorker(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
  switch(e.st){
   case 'idle':{e.t=.6;
@@ -1220,7 +1292,7 @@ function updWorker(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
    if(fb)return haul(e,fb);
    goHome(e);break}
   case 'toPrinter':e.g.rotation.y=PS[e.target].r+Math.PI;e.st='take';e.t=.6;break;
-  case 'take':{const i=e.target,p=S.printers[i],j=p&&p.job;staffRes[i]=0;if(j&&j.p>=1&&!j.fail&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=MI[j.id].n;if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e);const pl=!workRes[i]&&inesPlan(p);if(pl){launch(i,pl.id,pl.mat);bubble(e,pl.ord?'Commande client en priorité 📋':'Plateau récupéré, c’est relancé !','good')}}e.st='idle';e.t=.2;break}
+  case 'take':{const i=e.target,p=S.printers[i],j=p&&p.job;staffRes[i]=0;if(j&&j.p>=1&&!j.fail&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=MI[j.id].n;if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e);const pl=!workRes[i]&&stockPlan(p);if(pl){launch(i,pl.id,pl.mat);bubble(e,pl.ord?'Commande client en priorité 📋':'Plateau récupéré, c’est relancé !','good')}}e.st='idle';e.t=.2;break}
   case 'toBox':{const r=e.target,i=S.boxes.indexOf(r),p=e.g.position;boxRes.delete(r);if(i<0){e.st='idle';e.t=.2;break}e.g.rotation.y=Math.atan2(r.x-p.x,r.z-p.z);S.boxes.splice(i,1);buildBoxes();if(r.kind==='myst')e.box={kind:'myst'};else{S.fil+=r.g;e.box={kind:'fil',g:r.g}}save();setStaffHold(e);sfx.pick();e.path=p.z>4.8?[D_OUT,D_IN,...nav(D_IN,RACKP)]:nav(p,RACKP);e.st='toRack';break}
   case 'toRack':{e.g.rotation.y=Math.PI/2;if(e.box){if(e.box.kind==='myst'){const sp=rollMyst();bubble(e,`Bobine mystère : ${sp.name} ✨`,'good');toast(`${e.d.name} a ouvert une bobine mystère : ${sp.name} (+${mystG()} g, ×${fr(sp.mult)})`,'gold')}else{renderRack();bubble(e,`+${fmtG(e.box.g)} de PLA rangé`,'good')}e.box=null;setStaffHold(e);sfx.place();save()}e.st='idle';e.t=.4;break}
   case 'toBoard':e.g.rotation.y=Math.PI/2;e.st='deliver';e.t=.5;break;
@@ -1228,7 +1300,7 @@ function updWorker(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
   case 'toComp':{const f=FU(e.target.u);if(f)e.g.rotation.y=faceShelf(f);e.st='place';e.t=.35;break}
   case 'place':{const tg=e.target,f=FU(tg.u);if(f&&e.hold&&canPut(f,tg.k,e.hold)){putOne(f,tg.k,e.hold);renderComp(tg.u,tg.k);drawTag(tg.u,tg.k);if(e.hold.n<=0){e.hold=null;e.st='idle';e.t=.3}setStaffHold(e);if(e.hold)e.t=.35}else{e.st='idle';e.t=.3}break}
   case 'go':e.g.rotation.y=PS[e.target].r+Math.PI;e.st='work';e.t=1.2;break;
-  case 'work':{workRes[e.target]=0;const p=S.printers[e.target];if(p){if(e.act==='clean'&&p.job&&p.job.fail){p.job=null;bubble(e,'Plateau nettoyé')}else if(e.act==='start'&&!p.job){const pl=inesPlan(p);if(pl){launch(e.target,pl.id,pl.mat);bubble(e,pl.ord?`Commande client en priorité 📋`:S.inesPro&&S.inesAuto?`Le plus rentable : ${MI[pl.id].name}${isSp(pl.mat)?' ✨':''}`:isSp(pl.mat)?`Relancé en ${spOf(pl.mat).name.toLowerCase()} ✨`:'Impression relancée')}}}e.st='idle';e.t=.5;break}}}
+  case 'work':{workRes[e.target]=0;const p=S.printers[e.target];if(p){if(e.act==='clean'&&p.job&&p.job.fail){p.job=null;bubble(e,'Plateau nettoyé')}else if(e.act==='start'&&!p.job){const pl=stockPlan(p);if(pl){launch(e.target,pl.id,pl.mat);bubble(e,pl.ord?`Commande client en priorité 📋`:S.inesPro&&S.inesAuto?`Le plus rentable : ${MI[pl.id].name}${isSp(pl.mat)?' ✨':''}`:isSp(pl.mat)?`Relancé en ${spOf(pl.mat).name.toLowerCase()} ✨`:'Impression relancée')}}}e.st='idle';e.t=.5;break}}}
 function inesPlan(p){if(!p)return null;for(const o of S.orders)if(S.lic[o.m]&&S.fil>=MI[o.m].g&&orderNeed(o)>0)return{id:o.m,mat:o.mat,ord:true};const base=p.last&&!isSp(p.last.mat)?p.last.mat:'c0';
  const mats=g=>{const o=[];if(S.bestFil){const sp=[...SPECIALS].sort((a,b)=>b.mult-a.mult).find(x=>(S.spec[x.id]||0)>=g);if(sp)o.push('s:'+sp.id)}if(S.fil>=g)o.push(base);return o};
  if(S.inesPro&&S.inesAuto){let best=null,bv=-1;for(const m of MODELS){if(!S.lic[m.id])continue;for(const k of mats(m.g)){const v=m.n*marketVal(m.id,k)+.001/m.time;if(v>bv){bv=v;best={id:m.id,mat:k}}}}return best}
@@ -1252,12 +1324,15 @@ function payAll(){const t=S.bills.reduce((a,b)=>a+b.amount,0);if(!t||S.money<t)r
 /* ================= ordinateur ================= */
 const ORD=[{k:'f1',kind:'fil',g:1000,price:2000,name:'Bobine PLA 1 kg',desc:'Filament standard, toutes les couleurs.'},
  {k:'f3',kind:'fil',g:3000,price:5400,name:'Carton PLA 3 kg',desc:'10 % moins cher au kilo.'},
- {k:'m1',kind:'myst',n:1,price:1200,name:'Bobine mystère',desc:'250 g de filament spécial au hasard, de la soie (×1,4) à l’or (×4,5).'},
+ {k:'f20',kind:'fil',g:20000,price:30000,lvl:12,name:'Palette PLA 20 kg',desc:'25 % moins cher au kilo, en un seul gros carton.'},
+ {k:'f100',kind:'fil',g:100000,price:130000,lvl:30,name:'Conteneur PLA 100 kg',desc:'35 % moins cher au kilo, en un seul énorme carton.'},
+ {k:'m1',kind:'myst',n:1,price:1200,name:'Bobine mystère',desc:'250 g de filament spécial au hasard, de la soie (×1,4) à l’or (×4,5). Le diamant (niv. 40) et la nébuleuse (niv. 75) sont encore plus rares.'},
  {k:'m3',kind:'myst',n:3,price:3300,name:'Lot de 3 bobines mystère',desc:'Trois cartons, trois chances de tomber sur l’or.'}];
 const UPS=[
  {id:'expand',name:'Agrandir la boutique',desc:()=>S.exp>=EXPN?'La boutique est à sa taille maximum.':`Agrandissement ${S.exp+1} sur ${EXPN} : la cloison recule et tu gagnes de la place pour tes meubles. Loyer : ${eur(rentP(S.exp+1))} par jour au lieu de ${eur(rentP())}.`,cost:()=>[20000,50000,110000][Math.min(S.exp,2)],lvl:()=>[3,7,12][Math.min(S.exp,2)],done:()=>S.exp>=EXPN,buy:()=>{S.exp++;S.expanded=S.exp>=EXPN;applyExpand();banner(`Agrandissement ${S.exp}/${EXPN}`,'La boutique s’agrandit !');confetti()}},
  {id:'sensor',name:'Capteur anti-spaghetti',desc:()=>'Plus aucune impression ratée.',cost:()=>12000,lvl:()=>2,done:()=>!!S.up.sensor,buy:()=>{S.up.sensor=true}},
  {id:'fast',name:'Buses haute vitesse',desc:()=>'Toutes les impressions vont 60 % plus vite.',cost:()=>25000,lvl:()=>3,done:()=>!!S.up.fast,buy:()=>{S.up.fast=true}},
+ {id:'aexp',name:'Agrandir l’atelier',desc:()=>S.aexp>=3?'L’atelier est à sa taille maximum : 14 emplacements d’imprimante et 2 réserves.':['Agrandissement 1 sur 3 : la cloison tombe et l’établi du fond est prolongé. +2 emplacements d’imprimante.','Agrandissement 2 sur 3 : une deuxième réserve pour ranger 6 cartons de plus.','Agrandissement 3 sur 3 : un nouvel établi contre le mur. +4 emplacements d’imprimante (14 au total).'][S.aexp],cost:()=>[30000,50000,90000][Math.min(S.aexp,2)],lvl:()=>[6,9,13][Math.min(S.aexp,2)],done:()=>S.aexp>=3,buy:()=>{S.aexp++;applyAexp();buildPrinters();banner(`Atelier agrandi ${S.aexp}/3`,['L’établi du fond est prolongé','Nouvelle réserve pour tes cartons','Nouvel établi : 4 places de plus'][S.aexp-1]);confetti()}},
  {id:'bench2',name:'Deuxième établi',desc:()=>'4 emplacements d’imprimante en plus dans l’atelier (8 au total).',cost:()=>30000,lvl:()=>3,done:()=>!!S.up.bench2,buy:()=>{S.up.bench2=true;buildSlots()}},
  {id:'xl',name:'Gros fournisseur de PLA',desc:()=>'Le filament PLA coûte 25 % moins cher.',cost:()=>10000,lvl:()=>2,done:()=>!!S.up.xl,buy:()=>{S.up.xl=true}},
  {id:'ads',name:'Publicité dans le quartier',desc:()=>'Affiches et flyers : +20 % de clients.',cost:()=>20000,lvl:()=>3,done:()=>!!S.up.ads,buy:()=>{S.up.ads=true}},
@@ -1295,11 +1370,11 @@ const row=(t,right,sub,lock)=>`<div class="row${lock?' lock':''}"><b>${t}</b>${r
 const buyB=(a,id,c,extra)=>`<button class="buy" data-a="${a}" data-id="${id}"${S.money<c||extra?' disabled':''}>${eur(c)}</button>`;
 function pcOrders(){const n=S.deliv.length,soon=n?Math.min(...S.deliv.map(d=>d.eta)):0;
  return (n?`<p class="note">En route : ${n} carton${n>1?'s':''}. ${soon<=0?'Le camion de livraison arrive !':`Le camion part dans ${Math.ceil(soon)} s.`}</p>`:'<p class="note">Un camion livre tes cartons devant la porte en quelques secondes.</p>')
- +ORD.map(o=>row(o.name,`<button class="buy" data-a="order" data-k="${o.k}"${S.money<oPrice(o)?' disabled':''}>${eur(oPrice(o))}</button>`,o.desc+(o.kind==='spray'?` Tu en as ${S.spray}.`:''))).join('')
+ +ORD.map(o=>{const lk=lvl()<(o.lvl||1);return row(o.name,lk?`<em>Niveau ${o.lvl}</em>`:`<button class="buy" data-a="order" data-k="${o.k}"${S.money<oPrice(o)?' disabled':''}>${eur(oPrice(o))}</button>`,o.desc+(o.kind==='spray'?` Tu en as ${S.spray}.`:''),lk)}).join('')
  +`<p class="note">Stock : PLA ${fmtG(S.fil)}${SPECIALS.filter(s=>S.spec[s.id]).map(s=>` · ${s.name} ${fmtG(S.spec[s.id])}`).join('')}</p>`}
 function pcFurn(){const L=lvl(),ni=S.printers.filter(Boolean).length,ns=SLOTI.filter(slotOpen).length;
  let h='<p class="note">Comme dans un vrai magasin : tes meubles arrivent en carton devant la porte. Porte-les à l’intérieur, vise le sol et pose-les où tu veux.</p>';
- h+=`<p class="note"><b>Imprimantes</b> : ${ni} installée${ni>1?'s':''} sur ${ns} emplacements${S.up.bench2?'':' (8 avec le deuxième établi, dans Améliorations)'}. Si tous les emplacements sont pris, une imprimante plus rapide remplace automatiquement la plus lente (revendue à moitié prix). Tu peux aussi vendre une imprimante : vise-la et touche « Vendre ».</p>`;
+ h+=`<p class="note"><b>Imprimantes</b> : ${ni} installée${ni>1?'s':''} sur ${ns} emplacements${ns<14?' (jusqu’à 14 avec le deuxième établi et les agrandissements de l’atelier, dans Améliorations)':''}. Si tous les emplacements sont pris, une imprimante plus rapide remplace automatiquement la plus lente (revendue à moitié prix). Tu peux aussi vendre une imprimante : vise-la et touche « Vendre ».</p>`;
  for(const k of PRK){const T=PRN[k];h+=row(`${T.name} ${'⚡'.repeat(PRK.indexOf(k)+1)}`,L<T.lvl?`<em>Niveau ${T.lvl}</em>`:canBuyPrn(k)?buyB('buyp',k,T.cost):'<em>Plus de place</em>',`${T.desc} Électricité : ${eur(T.elec)} par jour.`,L<T.lvl)}
  for(const t of Object.keys(FT)){const d=FT[t],n=countFurn(t);h+=row(d.name,n>=d.max?'<em>Maximum</em>':L<d.lvl?`<em>Niveau ${d.lvl}</em>`:buyB('buyf',t,d.cost),`${d.desc} Tu en as ${n}.`,L<d.lvl)}
  return h}
@@ -1329,7 +1404,7 @@ function pcDeco(){const L=lvl();return `<p class="note">Une boutique plus jolie 
  +DECO.map(d=>{const own=S.deco[d.id],lk=L<d.lvl;return row(d.name,own?'<em>Installé</em>':lk?`<em>Niveau ${d.lvl}</em>`:buyB('deco',d.id,d.cost),d.desc,lk&&!own)}).join('')}
 function pcBilan(){const t=S.today,L=lvl(),wages=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0),nP=S.printers.filter(Boolean).length,nS=shelves().length;
  return `<div class="sum"><div><span>Niveau</span><b>${L}${L<MAXL?` · ${Math.floor(S.xp)} / ${lvlXp(L+1)} XP`:''}</b></div><div><span>Clients servis aujourd’hui</span><b>${t.cl}</b></div><div><span>Objets vendus</span><b>${t.n}</b></div><div><span>Séances de peinture</span><b>${t.paint}</b></div><div><span>Commandes clients livrées</span><b>${t.ord||0}</b></div><div><span>Ventes du jour</span><b>${eur(t.ca)}</b></div><div><span>Clients repartis sans rien</span><b>${t.lost}</b></div>
- <div><span>Facture de ce soir : loyer</span><b>${eur(rentP())}</b></div><div><span>Facture de ce soir : électricité</span><b>${eur(elecB(nS))}</b></div><div><span>Facture de ce soir : salaires</span><b>${eur(wages)}</b></div></div><div class="row"><b>Filaments rares trouvés : ${Object.keys(S.found).length}/5</b><span class="coll">${SPECIALS.map(s=>S.found[s.id]?`<i style="background:${s.bg}"></i>`:'<i>?</i>').join('')}</span></div><p class="note">Chaque euro encaissé rapporte 1 point d’expérience.</p>`}
+ <div><span>Facture de ce soir : loyer</span><b>${eur(rentP())}</b></div><div><span>Facture de ce soir : électricité</span><b>${eur(elecB(nS))}</b></div><div><span>Facture de ce soir : salaires</span><b>${eur(wages)}</b></div></div><div class="row"><b>Filaments rares trouvés : ${Object.keys(S.found).length}/${SPECIALS.length}</b><span class="coll">${SPECIALS.map(s=>S.found[s.id]?`<i style="background:${s.bg}"></i>`:'<i>?</i>').join('')}</span></div><p class="note">Chaque euro encaissé rapporte 0,25 point d’expérience.</p>`}
 const TROPH=[
  {id:'c10',name:'Premiers clients',desc:'Servir 10 clients',goal:10,v:()=>S.stats.cl,rew:2000},
  {id:'c100',name:'Boutique populaire',desc:'Servir 100 clients',goal:100,v:()=>S.stats.cl,rew:10000},
@@ -1346,15 +1421,21 @@ const TROPH=[
  {id:'lvl10',name:'Légende de l’impression 3D',desc:'Atteindre le niveau 10',goal:10,v:()=>lvl(),rew:30000},
  {id:'lvl20',name:'Maître imprimeur',desc:'Atteindre le niveau 20',goal:20,v:()=>lvl(),rew:100000},
  {id:'lvl30',name:'Empire du filament',desc:'Atteindre le niveau 30',goal:30,v:()=>lvl(),rew:300000},
- {id:'quantum',name:'Physique quantique',desc:'Installer une imprimante Quantique',goal:1,v:()=>S.printers.some(p=>p&&p.m==='quantum')?1:0,rew:100000}];
+ {id:'quantum',name:'Physique quantique',desc:'Installer une imprimante Quantique',goal:1,v:()=>S.printers.some(p=>p&&p.m==='quantum')?1:0,rew:100000},
+ {id:'atelier',name:'Grand atelier',desc:'Agrandir l’atelier au maximum',goal:3,v:()=>S.aexp||0,rew:30000},
+ {id:'rare7',name:'Collection complète',desc:'Trouver les 7 filaments rares',goal:7,v:()=>Object.keys(S.found).length,rew:300000},
+ {id:'lvl50',name:'Grand maître',desc:'Atteindre le niveau 50',goal:50,v:()=>lvl(),rew:300000},
+ {id:'cosmicp',name:'Au-delà des étoiles',desc:'Installer une imprimante Cosmique',goal:1,v:()=>S.printers.some(p=>p&&p.m==='cosmic')?1:0,rew:500000},
+ {id:'lvl100',name:'Mythique',desc:'Atteindre le niveau 100',goal:100,v:()=>lvl(),rew:1000000},
+ {id:'lvl1000',name:'Infini',desc:'Atteindre le niveau 1000',goal:1000,v:()=>lvl(),rew:100000000}];
 function checkTroph(){for(const t of TROPH){if(S.troph[t.id]||t.v()<t.goal)continue;S.troph[t.id]=1;S.money+=t.rew;toast(`🏆 Trophée « ${t.name} » : +${eur(t.rew)}`,'gold');confetti();sfx.lvl();save()}}
-function pcTroph(){const n=TROPH.filter(t=>S.troph[t.id]).length;return `<p class="note">${n} / ${TROPH.length} trophées obtenus. Chaque trophée rapporte une prime.</p>`+TROPH.map(t=>{const d=!!S.troph[t.id],v=Math.min(t.v(),t.goal);return row(`${d?'🏆':'🔒'} ${t.name}`,d?'<em>Obtenu</em>':`<em>+${eur(t.rew)}</em>`,`${t.desc}${d?'':` · ${t.money?eur(v):v} / ${t.money?eur(t.goal):t.goal}`}`,!d)}).join('')}
+function pcTroph(){const n=TROPH.filter(t=>S.troph[t.id]).length,L=lvl(),nx=Math.floor(L/10)*10+10;return `<div class="row"><b>Rang : ${rankOf(L)}</b><span>Niveau ${L}. Tous les 10 niveaux, tu gagnes une prime : +${eur(lvPrize(nx))} au niveau ${nx}.</span></div><p class="note">${n} / ${TROPH.length} trophées obtenus. Chaque trophée rapporte une prime.</p>`+TROPH.map(t=>{const d=!!S.troph[t.id],v=Math.min(t.v(),t.goal);return row(`${d?'🏆':'🔒'} ${t.name}`,d?'<em>Obtenu</em>':`<em>+${eur(t.rew)}</em>`,`${t.desc}${d?'':` · ${t.money?eur(v):v} / ${t.money?eur(t.goal):t.goal}`}`,!d)}).join('')}
 const PCT=[['cmd','📦 Commandes',pcOrders],['meubles','🛋️ Meubles',pcFurn],['staff','👥 Employés',pcStaff],['bills','🧾 Factures',pcBills],['prix','🏷️ Prix',pcPrices],['lic','📜 Licences',pcLic],['up','⬆️ Améliorations',pcUps],['deco','✨ Déco',pcDeco],['bilan','📊 Bilan',pcBilan],['troph','🏆 Trophées',pcTroph]];
 let pcTab='cmd';
 function openPC(t){const same=panelKind==='pc'&&!t,sc=same?$('#pB').scrollTop:0;if(t)pcTab=t;const T=PCT.find(x=>x[0]===pcTab);
  showPanel('pc','Ordinateur',T[2](),PCT.map(x=>`<button class="tab${x[0]===pcTab?' on':''}" data-a="tab" data-t="${x[0]}">${x[1]}${x[0]==='bills'&&S.bills.length?` (${S.bills.length})`:''}</button>`).join(''));$('#pB').scrollTop=sc;
  const on=$('#pTabs .tab.on'),tb=$('#pTabs');if(on&&tb)tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
-function order(k){const o=ORD.find(x=>x.k===k);if(!o||S.money<oPrice(o))return;S.money-=oPrice(o);
+function order(k){const o=ORD.find(x=>x.k===k);if(!o||S.money<oPrice(o)||lvl()<(o.lvl||1))return;S.money-=oPrice(o);
  if(o.kind==='spray'){S.spray+=o.n;toast(`+${o.n} désodorisants dans ta poche (${S.spray})`);sfx.pick();openPC();save();return}
  if(o.kind==='fil')S.deliv.push({kind:'fil',g:o.g,eta:(3+Math.random()*2)*(S.up.express?.35:1)});else for(let q=0;q<o.n;q++)S.deliv.push({kind:'myst',eta:(3+Math.random()*2)*(S.up.express?.35:1)});
  toast('Commande passée : le camion arrive bientôt');sfx.pick();openPC();save()}
@@ -1467,7 +1548,7 @@ function ctx(tg){const H=S.held,r={p:null,s:null,t:null};
  return r}
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2(),v3=new THREE.Vector3();
 const hl=add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:'#ffbe0b'})));hl.visible=false;
-function hitList(){const a=[rackHit,pcHit,signHit,regHit,boardHit,storeHit];FO.forEach(o=>{o.comps.forEach(c=>a.push(c.hit));if(o.hit)a.push(o.hit)});PR.forEach(p=>{if(p)a.push(p.hit)});if(S.held&&S.held.kind==='printer')a.push(...slotHits);BOXO.forEach(b=>a.push(b.hit));counterItems.forEach(i=>{if(!i.scanned)a.push(i.hit)});custs.forEach(c=>{if(c.hit)a.push(c.hit)});return a}
+function hitList(){const a=[rackHit,pcHit,signHit,regHit,boardHit,storeHit];if(S.aexp>=2)a.push(storeHit2);FO.forEach(o=>{o.comps.forEach(c=>a.push(c.hit));if(o.hit)a.push(o.hit)});PR.forEach(p=>{if(p)a.push(p.hit)});if(S.held&&S.held.kind==='printer')a.push(...slotHits);BOXO.forEach(b=>a.push(b.hit));counterItems.forEach(i=>{if(!i.scanned)a.push(i.hit)});custs.forEach(c=>{if(c.hit)a.push(c.hit)});return a}
 function castAt(nx,ny,far,extra){v2.set(nx,ny);ray.setFromCamera(v2,cam);ray.far=far;return ray.intersectObjects([...hitList(),...occList(),...(extra||[])],false)}
 function centerObj(){const h=castAt(0,0,REACH);return h.length&&h[0].object.userData.int?h[0].object:null}
 let cur=null,curObj=null,actP=null,actS=null,actT=null,lastKey='',auto=null;
@@ -1663,7 +1744,7 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.max(0,(now-last)
  updButtons()}
 function fit(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?88:68;cam.updateProjectionMatrix();
  const hh=.6*Math.tan(cam.fov*Math.PI/360),hw=hh*cam.aspect;heldG.position.set(Math.min(.3,hw*.55),-hh*.7,-.6);if(heldG.children.length)renderHeld()}
-function buildAll(){facadeT.redraw();matT.redraw();document.title=S.name;drawBoard();mShown=mLast=S.money;$('#money').textContent=eur(S.money);buildFurn();buildPrinters();buildBoxes();renderHeld();renderRack();buildStaff();applyDeco();applyExpand();drawSignTex();regShow('Bonjour !','');updGoal();updSky(true);hud()}
+function buildAll(){facadeT.redraw();matT.redraw();document.title=S.name;drawBoard();mShown=mLast=S.money;$('#money').textContent=eur(S.money);buildFurn();buildPrinters();buildBoxes();renderHeld();renderRack();buildStaff();applyDeco();applyExpand();applyAexp();drawSignTex();regShow('Bonjour !','');updGoal();updSky(true);hud()}
 function startModal(resume){startNew=!resume;modal(`<div class="logo"><i></i></div><h2>${resume?esc(S.name):'Ta boutique d’impression 3D'}</h2><p class="chip">Simulateur de boutique</p>
  <p>${resume?'Content de te revoir ! Ta partie est sauvegardée sur cet appareil.':'Tu démarres avec une boutique vide : une étagère, une imprimante et un comptoir. À toi de la faire grandir !'}</p>
  ${resume?'':`<label class="fld"><span>Nom de ta boutique</span><input id="shopName" maxlength="22" value="${esc(S.name)}" autocomplete="off" enterkeyhint="done"></label>`}
