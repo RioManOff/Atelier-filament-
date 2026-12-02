@@ -888,6 +888,10 @@ function installPrinter(i){const H=S.held;if(!H||H.kind!=='printer'||S.printers[
 function replacePrinter(i){const H=S.held,pr=S.printers[i];if(!H||H.kind!=='printer'||!pr||pr.job||tierOf(H.pm)<=tierOf(pr.m))return;const refund=Math.round(prnOf(pr).cost/2);
  S.money+=refund;S.printers[i]={job:null,last:pr.last,m:H.pm||'std'};S.held=null;buildPrinters();popIn(PR[i]&&PR[i].g,.35);renderHeld();sfx.place();goal('place');
  toast(`${prnOf(S.printers[i]).name} installée ! L’ancienne est revendue ${eur(refund)}`,'gold');floatText(PSLOT[i],BTOP+1,PZ,'+'+eur(refund));save()}
+let sellArm={i:-1,t:0};
+function sellPrinter(i){const pr=S.printers[i];if(!pr||pr.job)return;if(S.printers.filter(Boolean).length<=1)return toast('Garde au moins une imprimante !');
+ if(sellArm.i!==i||performance.now()-sellArm.t>3000){sellArm={i,t:performance.now()};return toast(`Touche encore « Vendre » pour vendre ta ${prnOf(pr).name.toLowerCase()} (${eur(prnOf(pr).cost/2)})`)}
+ const v=Math.round(prnOf(pr).cost/2);S.money+=v;S.printers[i]=null;sellArm={i:-1,t:0};buildPrinters();sfx.cash();floatText(PSLOT[i],BTOP+1,PZ,'+'+eur(v));toast(`Imprimante vendue : +${eur(v)}`,'gold');save()}
 let closeArm=0,spawnT=2;
 function toggleSign(){
  if(!S.open){if(S.dayOn&&S.clock>=DAY_END)return toast('Il est trop tard, reviens demain matin');S.open=true;S.dayOn=true;spawnT=2;toast('La boutique est ouverte !','gold');goal('open')}
@@ -1128,7 +1132,7 @@ function pcOrders(){const n=S.deliv.length,soon=n?Math.min(...S.deliv.map(d=>d.e
  +`<p class="note">Stock : PLA ${fmtG(S.fil)}${SPECIALS.filter(s=>S.spec[s.id]).map(s=>` · ${s.name} ${fmtG(S.spec[s.id])}`).join('')}</p>`}
 function pcFurn(){const L=lvl(),ni=S.printers.filter(Boolean).length,ns=[0,1,2,3,4].filter(slotOpen).length;
  let h='<p class="note">Comme dans un vrai magasin : tes meubles arrivent en carton devant la porte. Porte-les à l’intérieur, vise le sol et pose-les où tu veux.</p>';
- h+=`<p class="note"><b>Imprimantes</b> : ${ni} installée${ni>1?'s':''} sur ${ns} emplacements${S.expanded?'':' (5 après l’agrandissement)'}. Une imprimante plus rapide peut remplacer une plus lente : vise-la avec le carton, l’ancienne est revendue à moitié prix.</p>`;
+ h+=`<p class="note"><b>Imprimantes</b> : ${ni} installée${ni>1?'s':''} sur ${ns} emplacements${S.expanded?'':' (5 après l’agrandissement)'}. Si tous les emplacements sont pris, une imprimante plus rapide remplace automatiquement la plus lente (revendue à moitié prix). Tu peux aussi vendre une imprimante : vise-la et touche « Vendre ».</p>`;
  for(const k of PRK){const T=PRN[k];h+=row(`${T.name} ${'⚡'.repeat(PRK.indexOf(k)+1)}`,L<T.lvl?`<em>Niveau ${T.lvl}</em>`:canBuyPrn(k)?buyB('buyp',k,T.cost):'<em>Plus de place</em>',`${T.desc} Électricité : ${eur(T.elec)} par jour.`,L<T.lvl)}
  for(const t of Object.keys(FT)){const d=FT[t],n=countFurn(t);h+=row(d.name,n>=d.max?'<em>Maximum</em>':L<d.lvl?`<em>Niveau ${d.lvl}</em>`:buyB('buyf',t,d.cost),`${d.desc} Tu en as ${n}.`,L<d.lvl)}
  return h}
@@ -1203,7 +1207,11 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='tab')return openPC(b.dataset.t);
  if(a==='order')return order(b.dataset.k);
  if(a==='buyf'){const d=FT[id];if(!d||S.money<d.cost||lvl()<d.lvl||countFurn(id)>=d.max)return;S.money-=d.cost;S.deliv.push({kind:'furn',ft:id,eta:3+Math.random()*2});goal('furn');toast(d.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
- if(a==='buyp'){const T=PRN[id];if(!T||lvl()<T.lvl||!canBuyPrn(id)||S.money<T.cost)return;S.money-=T.cost;S.deliv.push({kind:'printer',pm:id,eta:3+Math.random()*2});goal('furn');toast(T.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
+ if(a==='buyp'){const T=PRN[id];if(!T||lvl()<T.lvl||!canBuyPrn(id)||S.money<T.cost)return;S.money-=T.cost;
+  const inst=S.printers.filter(Boolean),free=[0,1,2,3,4].filter(n=>!S.printers[n]&&slotOpen(n)).length-(countPrn()-inst.length);
+  if(free<=0){let k=-1;S.printers.forEach((pr,n)=>{if(pr&&tierOf(pr.m)<tierOf(id)&&(k<0||tierOf(pr.m)<tierOf(S.printers[k].m)))k=n});
+   if(k>=0){const old=S.printers[k],v=Math.round(prnOf(old).cost/2);S.money+=v;S.printers[k]={job:old.job,last:old.last,m:id};buildPrinters();popIn(PR[k]&&PR[k].g,.35);sfx.cash();toast(`${T.name} installée à la place de l’${prnOf(old).name.toLowerCase().replace('imprimante ','imprimante ')} (revendue ${eur(v)})`,'gold');save();return openPC()}}
+  S.deliv.push({kind:'printer',pm:id,eta:3+Math.random()*2});goal('furn');toast(T.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
  if(a==='hire'){const d=STAFF.find(x=>x.id===id);if(!d||lvl()<d.lvl)return;S.staff[id]=true;buildStaff();toast(`${d.name} est embauché${d.id==='tom'?'':'e'} ! Salaire : ${eur(wageOf(d))} par jour`,'gold');sfx.cash();save();return openPC()}
  if(a==='inespro'){if(S.inesPro||!S.staff.ines||lvl()<5||S.money<30000)return;S.money-=30000;S.inesPro=true;S.inesAuto=true;toast('Inès est stratège : elle lance toujours l’impression qui rapporte le plus !','gold');confetti();sfx.lvl();save();return openPC()}
  if(a==='inesauto'){S.inesAuto=!S.inesAuto;save();return openPC()}
@@ -1264,7 +1272,7 @@ function ctx(tg){const H=S.held,r={p:null,s:null,t:null};
  if(tg)switch(tg.t){
   case 'printer':{const pr=S.printers[tg.i],j=pr&&pr.job;if(!pr)break;
    if(H&&H.kind==='printer'){r.p=j?{l:'Vide l’imprimante d’abord',dis:1}:tierOf(H.pm)<=tierOf(pr.m)?{l:'Pas plus rapide',dis:1}:{l:`Remplacer · +${eur(prnOf(pr).cost/2)}`,f:()=>replacePrinter(tg.i)};break}
-   if(!j)r.p={l:'Imprimer',f:()=>openPrint(tg.i)};
+   if(!j){r.p={l:'Imprimer',f:()=>openPrint(tg.i)};if(!H&&S.printers.filter(Boolean).length>1)r.s={l:`Vendre · +${eur(prnOf(pr).cost/2)}`,f:()=>sellPrinter(tg.i)}}
    else if(j.fail)r.p={l:'Nettoyer le plateau',f:()=>cleanPlate(tg.i)};
    else if(j.p<1)r.p={l:`Impression ${Math.floor(j.p*100)} %`,dis:1};
    else if(!H||(H.kind==='tray'&&H.id===j.id&&H.mat===j.mat))r.p={l:H?'Ajouter au bac':'Prendre le plateau',f:()=>takePlate(tg.i)};
