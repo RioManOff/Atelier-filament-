@@ -60,6 +60,7 @@ svg{display:block}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe3ef);box-shadow:0 4px 10px rgba(0,0,0,.3)}
 #hint{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));max-width:52vw;color:#fff;font-weight:800;font-size:13px;pointer-events:none;background:var(--glass2);border-radius:12px;padding:8px 12px;transition:opacity .6s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 /* ---------- boutons d’action ---------- */
+#sprint{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);z-index:3;width:68px;height:68px;border-radius:50%;background:var(--glass);border:2px solid rgba(255,255,255,.25);color:#fff;font:600 24px/1 Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.3)}#sprint span{font-size:11px;letter-spacing:.02em}#sprint.on{background:radial-gradient(circle at 35% 28%,var(--acc2),var(--acc) 60%,#e9521f);border-color:rgba(255,255,255,.5);box-shadow:0 0 0 4px rgba(255,107,61,.3),0 6px 18px rgba(210,74,31,.45)}body.busy #sprint{display:none}
 #btns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:3}
 #b1{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 28%,var(--acc2),var(--acc) 55%,#e9521f);color:#fff;font:600 15px/1.1 Fredoka,sans-serif;box-shadow:0 6px 0 var(--accd),0 10px 24px rgba(210,74,31,.45),inset 0 0 0 4px rgba(255,255,255,.25);padding:10px;text-wrap:balance;text-shadow:0 1px 0 rgba(0,0,0,.18)}
 #b1[disabled]{background:radial-gradient(circle at 35% 28%,#8a8fa3,#5d6277);box-shadow:0 6px 0 #3e4254,0 10px 20px rgba(0,0,0,.25),inset 0 0 0 4px rgba(255,255,255,.15);font-size:13px}
@@ -220,6 +221,7 @@ button.row:active{border-color:var(--acc);transform:scale(.99)}
 <div id="cross"><i></i><span id="prompt"></span></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="hint"></div><div id="garrow"><i></i></div>
+<button id="sprint" aria-pressed="false" aria-label="Courir">🏃<span>Courir</span></button>
 <div id="btns"><button id="b3"></button><button id="b2"></button><button id="b1"></button></div>
 <div id="panel" role="dialog" aria-labelledby="pT"><header><h3 id="pT"></h3><button id="pX" aria-label="Fermer">×</button></header><div id="pTabs"></div><div id="pB"></div></div>
 <div id="modal"><div class="card" id="modalC"></div></div>
@@ -1042,7 +1044,7 @@ function musTick(){if(!AC||!MG||AC.state!=='running')return;MG.gain.setTargetAtT
 function toast(t,cls){{const bt=$('#btns');if(bt)document.documentElement.style.setProperty('--bw',(bt.offsetWidth+10)+'px')}const el=document.createElement('div');el.className='toast'+(cls?' '+cls:'');el.textContent=t;const box=$('#toasts');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),3000)}
 function tip(id,t){if(S.tips[id])return;S.tips[id]=1;toast(t,'gold')}
 let panelKind='',resetArm=false,paused=true,lastTap=0,last=performance.now();
-const keys={},joyV={x:0,y:0},ptrs=new Map();let joyId=null,joyO=null;
+const keys={},joyV={x:0,y:0},padV={x:0,y:0},ptrs=new Map();let sprintOn=false,padRun=false;let joyId=null,joyO=null;
 function resetInput(){for(const k in keys)keys[k]=false;joyV.x=joyV.y=0;joyId=null;$('#joy').style.display='none';ptrs.clear()}
 const modalOpen=()=>$('#modal').classList.contains('open');
 const blocked=()=>!!panelKind||modalOpen();
@@ -1499,7 +1501,7 @@ function placeDelivery(d){const cnt=sp=>S.boxes.filter(b=>Math.hypot(b.x-sp[0],b
  const r={kind:d.kind,x:spot[0],y,z:spot[1],ry:(Math.random()-.5)*.6,_from:y+1.4};if(d.kind==='fil')r.g=d.g;if(d.kind==='furn')r.ft=d.ft;if(d.kind==='printer')r.pm=d.pm||'std';S.boxes.push(r)}
 
 /* ================= menu ================= */
-function openMenu(){showPanel('menu','Menu',`<div class="row"><b>Se déplacer</b><span>${isTouch?'Pouce gauche : marcher. Glisse à droite : regarder. Touche le sol pour y aller, touche un objet pour aller l’utiliser.':'ZQSD ou flèches : marcher, Maj : courir. Clic-glisser : regarder. Clic sur le sol : y aller. E : agir, F : action secondaire, R : tourner un meuble.'}</span></div>
+function openMenu(){showPanel('menu','Menu',`<div class="row"><b>Se déplacer</b><span>${isTouch?'Pouce gauche : marcher. Bouton 🏃 : courir. Glisse à droite : regarder. Manette Bluetooth possible : stick gauche marcher, A agir, LB courir. Touche le sol pour y aller, touche un objet pour aller l’utiliser.':'ZQSD ou flèches : marcher, Maj ou bouton 🏃 : courir. Manette : stick gauche marcher, stick droit regarder, A agir, X et Y autres actions, B fermer, LB courir, RB tourner, Start menu. Clic-glisser : regarder. Clic sur le sol : y aller. E : agir, F : action secondaire, R : tourner un meuble.'}</span></div>
  <div class="row"><b>Le principe</b><span>Imprime des objets, range-les en rayon, règle tes prix, encaisse tes clients. Chaque client a un budget qui monte avec ton niveau. Achète des meubles et embauche des employés sur l’ordinateur. Chaque soir, des factures arrivent : paie-les à temps.</span></div>
  <button class="row" data-a="rename"><b>Nom de la boutique</b><em class="nm">${esc(S.name)}</em></button>
  <button class="row" data-a="music"><b>Musique</b><em>${S.music?'Activée':'Coupée'}</em></button>
@@ -1610,7 +1612,24 @@ let cur=null,curObj=null,actP=null,actS=null,actT=null,lastKey='',auto=null;
 function doP(){if(actP&&!actP.dis&&actP.f){auto=null;actP.f()}}
 function doS(){if(actS&&actS.f){auto=null;actS.f()}}
 function doT(){if(actT&&actT.f){auto=null;actT.f()}}
-$('#b1').addEventListener('click',()=>{audio();doP()});$('#b2').addEventListener('click',()=>{audio();doS()});$('#b3').addEventListener('click',()=>{audio();doT()});
+$('#b1').addEventListener('click',()=>{audio();doP()});
+$('#sprint').addEventListener('click',()=>{sprintOn=!sprintOn;$('#sprint').classList.toggle('on',sprintOn);$('#sprint').setAttribute('aria-pressed',sprintOn);sfx.key()});
+// ===== manette =====
+let padPrev=[],padSeen=false;
+function pollPad(dt){const gs=navigator.getGamepads?navigator.getGamepads():[];let g=null;for(const x of gs)if(x&&x.connected){g=x;break}
+ if(!g){padV.x=padV.y=0;padRun=false;return}
+ if(!padSeen){padSeen=true;toast('Manette connectée 🎮 : stick gauche marcher, stick droit regarder, A agir, X et Y autres actions, B fermer, LB courir, RB tourner un meuble, Start menu','gold')}
+ const dz=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82,ax=i=>dz(g.axes[i]||0),bt=i=>!!(g.buttons[i]&&g.buttons[i].pressed),press=i=>bt(i)&&!padPrev[i];
+ const bl=blocked();padV.x=bl?0:ax(0);padV.y=bl?0:ax(1);padRun=bt(4)||bt(10)||bt(6);
+ if(!bl&&!paused){const lx=ax(2),ly=ax(3);P.yaw-=lx*2.6*dt;P.pitch=clamp(P.pitch-ly*1.8*dt,-1.25,1.25);if(Math.abs(padV.x)+Math.abs(padV.y)>.05)hideHint()}
+ if(press(0)){audio();if(modalOpen()){const b=$('#modalC [data-m]');if(b){lastTap=0;b.click()}}else if(!bl)doP()}
+ if(press(1)){if(panelKind)closePanel();else if(!bl)doT()}
+ if(press(2)&&!bl)(S.held&&S.held.kind==='furn'?doT:doS)();
+ if(press(3)&&!bl&&!(S.held&&S.held.kind==='furn'))doT();
+ if(press(5)&&!bl)rotGhost();
+ if(press(9)){if(panelKind)closePanel();else if(!modalOpen())openMenu()}
+ for(let i=0;i<g.buttons.length;i++)padPrev[i]=bt(i)}
+addEventListener('gamepadconnected',()=>{padSeen=false});$('#b2').addEventListener('click',()=>{audio();doS()});$('#b3').addEventListener('click',()=>{audio();doT()});
 const ring=add(mk(G('ring',()=>new THREE.RingGeometry(.22,.3,24)),new THREE.MeshBasicMaterial({color:'#ffbe0b',transparent:true,opacity:.9,toneMapped:false,side:THREE.DoubleSide,depthWrite:false}),0,.02,0,false));ring.rotation.x=-Math.PI/2;ring.visible=false;
 function runCtx(tg){const r=ctx(tg);if(r.p&&!r.p.dis&&r.p.f)r.p.f();else if(r.p)toast(r.p.l)}
 function tapAt(x,y){if(blocked())return;lastTap=performance.now();scene.updateMatrixWorld();
@@ -1696,9 +1715,9 @@ function openOrders(){showPanel('orders','Commandes clients',S.orders.length?`<p
 let clock=0,trophT=0,saveT=0,uiT=0,bob=0,bobT=0,carT=4,pedT=3,warnT=0,doorK=0;
 function movePlayer(dt){let f=0,s=0;
  if(keys.z||keys.w||keys.arrowup)f++;if(keys.s||keys.arrowdown)f--;if(keys.d||keys.arrowright)s++;if(keys.q||keys.a||keys.arrowleft)s--;
- f-=joyV.y;s+=joyV.x;const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}
+ f-=joyV.y+padV.y;s+=joyV.x+padV.x;const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}
  let dx=0,dz=0;const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
- if(m>.05){auto=null;ring.visible=false;const spd=(keys.shift?4.6:3.1)*dt;dx=(-sy*f+cy*s)*spd;dz=(-cy*f-sy*s)*spd;hideHint()}
+ if(m>.05){auto=null;ring.visible=false;const spd=(keys.shift||sprintOn||padRun?5:3.1)*dt;dx=(-sy*f+cy*s)*spd;dz=(-cy*f-sy*s)*spd;hideHint()}
  else if(auto){const ax=auto.x-P.x,az=auto.z-P.z,d=Math.hypot(ax,az),near=auto.tg&&Math.hypot(auto.fx-P.x,auto.fz-P.z)<REACH-.5;
   if(d<.15||near)return arrive();const k=Math.min(1,3.3*dt/d);dx=ax*k;dz=az*k;P.yaw=angLerp(P.yaw,Math.atan2(-ax,-az),Math.min(1,dt*5))}
  if(dx||dz){const ox=P.x,oz=P.z;P.x+=dx;P.z+=dz;collide();const mv=Math.hypot(P.x-ox,P.z-oz);bobT+=mv*3.4;bob=Math.sin(bobT*2)*.035;
@@ -1787,7 +1806,7 @@ function hud(){const L=lvl();$('#hud').classList.toggle('night',S.clock>=1140);$
 let perfT=0,perfS=0,perfN=0;
 function frame(now){requestAnimationFrame(frame);const raw=Math.max(0,(now-last)/1000),dt=Math.min(.05,raw);last=now;clock+=dt;
  if(!paused&&!panelKind&&!S.gfxAuto&&GFX.hi){perfT+=raw;if(perfT>3){perfS+=Math.min(raw,.25);if(++perfN>=120){S.gfxAuto=1;if(perfS/perfN>1/27){S.gfx='rapide';applyGfx();toast('Graphismes allégés pour garder le jeu fluide (réglable dans le menu)')}save()}}}
- if(!paused&&!panelKind)movePlayer(dt);
+ pollPad(dt);if(!paused&&!panelKind)movePlayer(dt);
  if(!paused)sim(dt);
  cam.position.set(P.x,1.6+bob,P.z);cam.rotation.set(P.pitch,P.yaw,0);
  scene.updateMatrixWorld();
