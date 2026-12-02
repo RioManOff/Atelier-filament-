@@ -1496,7 +1496,7 @@ function pcBills(){if(!S.bills.length)return '<p class="note">Aucune facture à 
  const tot=S.bills.reduce((a,b)=>a+b.amount,0);
  return `<button class="big" data-a="payall"${S.money<tot?' disabled':''}>Tout payer · ${eur(tot)}</button><p class="note" style="margin-top:10px">Paie avant l’échéance, sinon +10 % par jour de retard.${S.money<tot?' Il te manque '+eur(tot-S.money)+' pour tout payer.':''}</p>`
  +S.bills.map(b=>{const late=S.day>b.due,today=S.day===b.due;return row(`${b.label} · jour ${b.day}`,`<button class="buy" data-a="pay1" data-id="${b.id}"${S.money<b.amount?' disabled':''}>${eur(b.amount)}</button>`,`<i class="${late||today?'lateT':''}" style="font-style:normal">${late?`En retard de ${S.day-b.due} jour${S.day-b.due>1?'s':''} (+10 % par jour)`:today?'À payer aujourd’hui':`Échéance : jour ${b.due}`}</i>`)}).join('')}
-function pcPrices(){return `<p class="note"><b>Budget des clients : environ ${eur(BUD(lvl()))} chacun</b> (entre ${eur(Math.round(BUD(lvl())*.6))} et ${eur(Math.round(BUD(lvl())*1.5))}, 3 fois plus pour un VIP 👑). Il monte avec ton niveau : un objet trop cher pour leur budget ne se vend pas.</p><p class="note">Au-dessus du prix du marché, les clients hésitent ; à +50 %, plus personne n’achète. Les objets en filament spécial sont vendus automatiquement ×1,4 à ×8. Le marché bouge chaque jour.</p>`
+function pcPrices(){return `<p class="note"><b>Budget des clients : environ ${eur(BUD(lvl()))} chacun</b> (entre ${eur(Math.round(BUD(lvl())*.6))} et ${eur(Math.round(BUD(lvl())*1.5))}, 3 fois plus pour un VIP 👑). Il monte avec ton niveau : un objet trop cher pour leur budget ne se vend pas.</p><p class="note">Au-dessus du prix du marché, les clients hésitent ; à +50 %, plus personne n’achète. Les objets en filament spécial sont vendus automatiquement ×1,4 à ×8. Le marché bouge chaque jour.</p><button class="big" data-a="prall">Tout remettre au prix du marché</button>`
  +MODELS.filter(m=>S.lic[m.id]).map(m=>{const mv=market(m.id),pr=S.prices[m.id],r=pr/mv,pc=Math.round((r-1)*100),[tc,tl]=r<=.9?['t0','Bonne affaire']:r<=1.1?['t1','Prix juste']:r<=1.35?['t2','Cher']:['t3','Trop cher'];
   const tr=S.mf[m.id]-S.pmf[m.id],ar=tr>.005?' <b class="up">▲</b>':tr<-.005?' <b class="dn">▼</b>':'';
   return `<div class="prow"><div class="h"><b>${m.name}</b><span>Marché ${eur(mv)}${ar}</span></div>
@@ -1579,6 +1579,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='fire'){delete S.staff[id];buildStaff();toast('Employé renvoyé');save();return openPC()}
  if(a==='pay1'){payBill(+id);return openPC()}
  if(a==='payall'){payAll();return openPC()}
+ if(a==='prall'){for(const m of MODELS)if(S.lic[m.id])S.prices[m.id]=r10(market(m.id));refreshTags();toast('Tous les prix sont au prix du marché','gold');save();return openPC()}
  if(a==='pr'){S.prices[id]=clamp(S.prices[id]+Number(b.dataset.d),10,99990);refreshTags();return openPC()}
  if(a==='align'){S.prices[id]=market(id);refreshTags();return openPC()}
  if(a==='lic'){const m=MI[id];if(S.money<m.lic||lvl()<m.lvl)return;S.money-=m.lic;S.lic[id]=true;toast(`Licence ${m.name} achetée`,'gold');sfx.cash();save();return openPC()}
