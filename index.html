@@ -278,7 +278,7 @@ const MODELS=[
  {id:'windmill',name:'Moulin à vent',n:1,g:900,time:270,val:169900,lvl:60,lic:3600000},
  {id:'unicorn',name:'Licorne',n:1,g:1000,time:290,val:199900,lvl:75,lic:4500000},
  {id:'city',name:'Mini-ville',n:1,g:1200,time:320,val:249900,lvl:100,lic:6000000}];
-MODELS.forEach(m=>{m.val=Math.round(m.val/20)*10;m.lic=Math.round(m.lic/20)*10});const MI=Object.fromEntries(MODELS.map(m=>[m.id,m]));
+MODELS.forEach(m=>{m.val=Math.round(m.val/20)*10;if(m.val>=2500){m.val=Math.round(m.val/20)*10;m.cher=1}});const MI=Object.fromEntries(MODELS.map(m=>[m.id,m]));
 const COLORS=[['#ff5d3a','orange'],['#f4f1ea','blanc'],['#2a2b30','noir'],['#3a86ff','bleu'],['#ffbe0b','jaune'],['#8ac926','vert'],['#9b5de5','violet'],['#e63946','rouge']];
 const SPECIALS=[
  {id:'silk',name:'Soie cuivrée',rar:'Commune',p:.45,mult:1.4,col:'#d38a52',bg:'linear-gradient(135deg,#f0b07a,#a5582a)'},
@@ -325,7 +325,6 @@ const PRN={std:{name:'Imprimante classique',speed:1,cost:15000,lvl:1,elec:400,fr
  quantum:{name:'Imprimante Quantique',speed:11,cost:1000000,lvl:25,elec:2800,frame:'#2b1144',acc:'#ff4fd8',safe:true,look:'ultra',desc:'11 fois plus vite !'},
  hyper:{name:'Imprimante Hyper',speed:16,cost:2500000,lvl:40,elec:3600,frame:'#0b2239',acc:'#2ff3e0',safe:true,look:'ultra',desc:'16 fois plus vite.'},
  cosmic:{name:'Imprimante Cosmique',speed:24,cost:6000000,lvl:75,elec:4800,frame:'#120a1f',acc:'#ffd23f',safe:true,look:'ultra',desc:'24 fois plus vite ! La machine ultime.'}};
-for(const k in PRN)if(k!=='std')PRN[k].cost=Math.round(PRN[k].cost/20)*10;
 const PRK=Object.keys(PRN),prnOf=p=>PRN[(p&&p.m)||'std']||PRN.std,tierOf=k=>PRK.indexOf(k||'std'),patM=()=>(S.up.ac?1.5:1)*(S.up.ac2?1.5:1),speedM=()=>(S.up.fast?1.6:1)*(S.up.fast2?1.4:1)*(S.up.fast3?1.5:1);
 const ptime=(i,m)=>Math.max(1,Math.round(m.time/(prnOf(S.printers[i]).speed*speedM())));
 const elecP=()=>S.printers.reduce((a,p)=>a+(p?prnOf(p).elec:0),0);
@@ -352,7 +351,7 @@ if(!Array.isArray(S.printers)||!S.printers.length)S.printers=fresh().printers;
 if(S.printers.length<8){if(S.printers.slice(4).some(Boolean)){S.up=S.up||{};S.up.bench2=true}while(S.printers.length<8)S.printers.push(null)}
 if(!Array.isArray(S.furn))S.furn=fresh().furn;
 if(!Array.isArray(S.orders))S.orders=[];if(!S.found||typeof S.found!=='object')S.found={};if(!S.stats)S.stats={cl:0,sold:0,ca:0,ord:0,spray:0};if(!S.troph)S.troph={};if(typeof S.name!=='string'||!S.name.trim())S.name='Atelier Filament';
-if(S.exp==null)S.exp=S.expanded?3:0;if(!S.eco2){if(had&&S.prices)for(const k in S.prices)S.prices[k]=Math.max(10,Math.round(S.prices[k]/20)*10);S.eco2=1}if(S.aexp==null)S.aexp=0;while(S.printers.length<14)S.printers.push(null);for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
+if(S.exp==null)S.exp=S.expanded?3:0;if(!S.eco2){if(had&&S.prices)for(const k in S.prices)S.prices[k]=Math.max(10,Math.round(S.prices[k]/20)*10);S.eco2=1}if(!S.eco3){if(had&&S.prices)for(const m of MODELS)if(m.cher&&S.prices[m.id]!=null)S.prices[m.id]=Math.max(10,Math.round(S.prices[m.id]/20)*10);S.eco3=1}if(S.aexp==null)S.aexp=0;while(S.printers.length<14)S.printers.push(null);for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
 const P={x:S.pos.x,z:S.pos.z,yaw:S.pos.yaw,pitch:S.pos.pitch};
 function save(){S.pos={x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3)};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const xpM=()=>(S.up.xp1?1.3:1)*(S.up.xp2?1.5:1),xpOf=c=>c/400*xpM(),MAXL=1000000,lvl=()=>Math.min(MAXL,1+Math.floor(Math.sqrt(S.xp/40)));
@@ -1361,7 +1360,7 @@ const UPS=[
  {id:'myst2',name:'Fournisseur spécial',desc:()=>'Chaque bobine mystère donne 500 g au lieu de 250 g.',cost:()=>200000,lvl:()=>19,done:()=>!!S.up.myst2,buy:()=>{S.up.myst2=true}},
  {id:'ads4',name:'Influenceur célèbre',desc:()=>'+40 % de clients.',cost:()=>300000,lvl:()=>20,done:()=>!!S.up.ads4,buy:()=>{S.up.ads4=true}},
  {id:'bail',name:'Bail négocié',desc:()=>'Le loyer baisse de 30 %.',cost:()=>250000,lvl:()=>22,done:()=>!!S.up.bail,buy:()=>{S.up.bail=true}}];
-UPS.sort((a,b)=>a.lvl()-b.lvl());UPS.forEach(u=>{const c=u.cost;u.cost=()=>Math.round(c()/20)*10});
+UPS.sort((a,b)=>a.lvl()-b.lvl());
 const oPrice=o=>o.kind==='fil'?Math.round(o.price*(S.up.xl?.75:1)*(S.up.xl2?.75:1)/10)*10:o.price;
 const rentP=(n=S.exp)=>Math.round((3000+500*n)*(S.up.bail?.7:1)/10)*10,elecB=nS=>Math.round((elecP()+100*nS)*(S.up.solar?.5:1)/10)*10;
 const countFurn=t=>S.furn.filter(f=>f.type===t).length+S.boxes.filter(b=>b.kind==='furn'&&b.ft===t).length+S.deliv.filter(d=>d.kind==='furn'&&d.ft===t).length+(S.held&&S.held.kind==='furn'&&S.held.ft===t?1:0);
