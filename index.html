@@ -1053,7 +1053,7 @@ function smellTick(dt){smellT-=dt;if(smellT>0)return;smellT=.5;const sm=custs.fi
   if(c.st==='queue')c.pat+=40;else if(c.cart.length)finish(c);else{S.today.lost++;leave(c)}}}
 function spawnCust(){const side=Math.random()<.5?-1:1,g=randPerson(),z=rr(7,7.9);g.position.set(side*11,0,z);scene.add(g);
  const c={g,side,path:[[D_OUT[0]+rr(-.25,.25),D_OUT[1]],D_IN],st:'enter',want:1+(Math.random()<.45?1:0)+(Math.random()<.18?1:0)+(S.up.loyal&&Math.random()<.5?1:0),cart:[],tries:0,seen:new Set(),ref:null,face:0,wait:0,pat:0,walk:Math.random()*6,bell:false,inLine:false,hand:null,seatKey:Math.random()<.25?freeSeat():null,gross:false};
- if(S.up.vip&&Math.random()<.1){c.vip=true;c.want=3;addCrown(c);tip('vip','Un collectionneur VIP 👑 ! Il prend les objets les plus chers et laisse un gros pourboire.')}else if(lvl()>=2&&Math.random()<.1)addStink(c);custs.push(c)}
+ if(S.up.vip&&Math.random()<.1){c.vip=true;c.want=3;addCrown(c);tip('vip','Un collectionneur VIP 👑 ! Il prend les objets les plus chers et laisse un gros pourboire.')}custs.push(c)}
 function addCrown(c){const g=new THREE.Group();g.position.set(0,1.47,-.01);const m=mat('#f2c335',{metalness:.7,roughness:.25,side:THREE.DoubleSide});g.add(mk(CY(.1,.09,.07,10,true),m,0,0,0,false));for(let i=0;i<5;i++){const a=i/5*Math.PI*2;g.add(mk(G('crP',()=>new THREE.ConeGeometry(.022,.06,6)),m,Math.cos(a)*.095,.06,Math.sin(a)*.095,false))}c.g.add(g)}
 function spawnPed(){const side=Math.random()<.5?-1:1,g=randPerson(),z=rr(6.6,8.6);g.position.set(side*14,0,z);scene.add(g);custs.push({g,ped:true,path:[[-side*14,z+rr(-.3,.3)]],st:'leave',walk:0,hand:null,seatKey:null})}
 function bubble(c,t,cls){const el=document.createElement('div');el.className='bub hide'+(cls?' '+cls:'');el.textContent=t;$('#labels').appendChild(el);bubs.push({el,c,t:0})}
@@ -1216,8 +1216,7 @@ function payAll(){const t=S.bills.reduce((a,b)=>a+b.amount,0);if(!t||S.money<t)r
 const ORD=[{k:'f1',kind:'fil',g:1000,price:2000,name:'Bobine PLA 1 kg',desc:'Filament standard, toutes les couleurs.'},
  {k:'f3',kind:'fil',g:3000,price:5400,name:'Carton PLA 3 kg',desc:'10 % moins cher au kilo.'},
  {k:'m1',kind:'myst',n:1,price:1200,name:'Bobine mystère',desc:'250 g de filament spécial au hasard, de la soie (×1,4) à l’or (×4,5).'},
- {k:'m3',kind:'myst',n:3,price:3300,name:'Lot de 3 bobines mystère',desc:'Trois cartons, trois chances de tomber sur l’or.'},
- {k:'sp',kind:'spray',n:10,price:800,name:'Désodorisant ×10',desc:'Pour les clients qui sentent mauvais. Arrive directement dans ta poche.'}];
+ {k:'m3',kind:'myst',n:3,price:3300,name:'Lot de 3 bobines mystère',desc:'Trois cartons, trois chances de tomber sur l’or.'}];
 const UPS=[
  {id:'expand',name:'Agrandir la boutique',desc:()=>'Fait tomber la cloison : deux fois plus de place pour tes meubles. Loyer : 45 € par jour au lieu de 30 €.',cost:()=>35000,lvl:()=>3,done:()=>S.expanded,buy:()=>{S.expanded=true;applyExpand()}},
  {id:'sensor',name:'Capteur anti-spaghetti',desc:()=>'Plus aucune impression ratée.',cost:()=>12000,lvl:()=>2,done:()=>!!S.up.sensor,buy:()=>{S.up.sensor=true}},
@@ -1280,7 +1279,6 @@ const TROPH=[
  {id:'ca10',name:'Fortune',desc:'10 000 € de ventes au total',goal:1000000,v:()=>S.stats.ca,rew:30000,money:1},
  {id:'p50',name:'Imprimeur fou',desc:'Lancer 50 impressions',goal:50,v:()=>S.prints,rew:5000},
  {id:'ord5',name:'Sur mesure',desc:'Livrer 5 commandes clients',goal:5,v:()=>S.stats.ord,rew:8000},
- {id:'spray5',name:'Nez sensible',desc:'Vaporiser 5 clients',goal:5,v:()=>S.stats.spray,rew:4000},
  {id:'gold',name:'Ruée vers l’or',desc:'Trouver le filament or',goal:1,v:()=>S.found.gold?1:0,rew:10000},
  {id:'rare5',name:'Collectionneur',desc:'Trouver les 5 filaments rares',goal:5,v:()=>Object.keys(S.found).length,rew:25000},
  {id:'team',name:'Équipe au complet',desc:'Embaucher les 3 employés',goal:3,v:()=>STAFF.filter(d=>S.staff[d.id]).length,rew:10000},
