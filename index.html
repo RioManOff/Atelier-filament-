@@ -341,9 +341,9 @@ const DECO=[
  {id:'lights',name:'Guirlande lumineuse',desc:'Dans la vitrine. +4 % de clients.',cost:9000,lvl:2,bonus:.04},
  {id:'neon',name:'Néon « Ouvert »',desc:'Visible depuis la rue. +7,5 % de clients.',cost:18000,lvl:2,bonus:.075}];
 const STATIC_IN=[...[[-1.35,3.3,-11.2,-10.52],[-4.8,-1.35,-11.2,-10.52],[-1.75,-1.07,-9.45,-4.8],[4.28,4.8,-8.1,-6.5],[4.1,4.8,-10.9,-8.5]].map(TR),TR([2.3,4.4,-5.2,-4.5]),TR([3.1,3.6,-5.95,-5.45]),[2.2,2.9,-.2,2.4],[2.2,4.8,2.4,3]];
-const EXTN=15,EXTW=1.2,GXL=-4.8-EXTN*EXTW,GXLo=GXL,GXR=12.9,xS=()=>-4.8-(S.sext||0)*EXTW,xR=()=>4.8,xA=()=>-4.8-(S.aext||0)*EXTW+AX;
-const WALLS_IN=[[GXL,5,-4.45,-4.15],[4.75,5,-4.45,1.2],[4.75,5,2.4,4.8],[GXL,1,4.75,4.8],[2.6,5,4.75,4.8],TR([4.75,5,-11.4,-4.45]),TR([GXLo,4.8,-11.4,-11.15])];
-const extRects=()=>[[GXL,xS(),-4.2,4.8],TR([GXLo,xA(),-11.4,-4.45]),[GXL,-5,-4.4,-4.2],[GXL,-5,4.8,5],...((S.aext||0)?[TR([xA(),-4.8,-11.2,-10.52])]:[]),[GXL,5,GZ0,-4.45],[12.2,GXR,GZ0,5.5]];
+const EXTN=15,EXTW=1.2,GXL=-4.8-EXTN*EXTW,GXLo=GXL,GXR=12.9,xS=()=>-4.8-Math.floor((S.sext||0)/2)*EXTW,xR=()=>4.8,nBk=()=>Math.ceil((S.sext||0)/2),zB=()=>-4.4-nBk()*EXTW,xA=()=>-4.8-(S.aext||0)*EXTW+AX;
+const WALLS_IN=[[GXL,-4.8,-4.45,-4.15],[4.75,5,-4.45,1.2],[4.75,5,2.4,4.8],[GXL,1,4.75,4.8],[2.6,5,4.75,4.8],TR([4.75,5,-11.4,-4.45]),TR([GXLo,4.8,-11.4,-11.15])];
+const extRects=()=>[[GXL,xS(),-4.2,4.8],TR([GXLo,xA(),-11.4,-4.45]),[GXL,-5,-4.4,-4.2],[GXL,-5,4.8,5],...((S.aext||0)?[TR([xA(),-4.8,-11.2,-10.52])]:[]),[GXL,-4.8,GZ0,-4.45],[-5,5,GZ0,zB()-.05],[-5,5,zB()-.05,zB()+.25],...(nBk()?[[-5,-4.8,zB(),-4.2],[4.75,5,zB(),-4.4]]:[]),[12.2,GXR,GZ0,5.5]];
 const ATL_BLOCK=TR([-4.8,-1.75,-11.4,-4.45]),ATL_WALL=TR([-1.95,-1.75,-11.4,-4.4]),atlRects=()=>[...(S.aexp>=2?[TR([-4.4,-2,-5.1,-4.4])]:[]),...(S.aexp>=3?[TR([-4.8,-4.12,-9.45,-5.5])]:[])];
 const EXPN=3,EXPW=.95,partX=()=>PART_X-S.exp*EXPW,PART_RECT_=()=>[partX()-.1,partX()+.1,-4.2,4.8];
 const NOBUILD=[[.6,3,3.3,4.8],[.9,2.3,-4.2,1.25],[2.9,4.8,-1.75,2.4]];
@@ -362,7 +362,7 @@ if(!Array.isArray(S.furn))S.furn=fresh().furn;
 if(!Array.isArray(S.orders))S.orders=[];if(!S.found||typeof S.found!=='object')S.found={};if(!S.stats)S.stats={cl:0,sold:0,ca:0,ord:0,spray:0};if(!S.troph)S.troph={};if(typeof S.name!=='string'||!S.name.trim())S.name='Atelier Filament';
 if(S.exp==null)S.exp=S.expanded?3:0;if(!S.eco4){if(had){for(const m of MODELS)S.prices[m.id]=m.val;S.orders=[]}S.eco4=1}if(S.aexp==null)S.aexp=0;while(S.printers.length<29)S.printers.push(null);if(S.sext==null)S.sext=0;if(S.aext==null)S.aext=0;for(const m of MODELS){if(S.prices[m.id]==null)S.prices[m.id]=m.val;if(S.mf[m.id]==null)S.mf[m.id]=1;if(S.pmf[m.id]==null)S.pmf[m.id]=1}
 if(had&&!S.lay4){const was2=!!S.lay2;for(const b of S.boxes||[]){if(b.z<-4.4){if(was2)b.x-=2;[b.x,b.z]=T(b.x,b.z);b.ry=(b.ry||0)-Math.PI/2}else if(b.z<4.8&&(b.x>4.6||b.x<-4.6)){b.x=1.8+Math.random()*.6;b.z=3+Math.random()*.6;b.y=0}}
- if(S.pos){if(S.pos.z<-4.4){if(was2)S.pos.x-=2;[S.pos.x,S.pos.z]=T(S.pos.x,S.pos.z);S.pos.yaw-=Math.PI/2}else if(S.pos.z<4.8&&(S.pos.x>4.6||S.pos.x<-4.5)){S.pos.x=1.8;S.pos.z=3}}S.fixFurn=1;S.lay2=1}S.lay3=S.lay4=1;
+ if(S.pos){if(S.pos.z<-4.4){if(was2)S.pos.x-=2;[S.pos.x,S.pos.z]=T(S.pos.x,S.pos.z);S.pos.yaw-=Math.PI/2}else if(S.pos.z<4.8&&(S.pos.x>4.6||S.pos.x<-4.5)){S.pos.x=1.8;S.pos.z=3}}S.fixFurn=1;S.lay2=1}S.lay3=S.lay4=1;if(had&&!S.lay5)S.fixFurn=1;S.lay5=1;
 if(!S.lay2){if(had){for(const b of S.boxes||[]){if(b.z<-4.4)b.x+=AX;else if(b.z<4.8&&b.x<-4.6){b.x=-4.2+Math.random()*.6;b.z=3+Math.random()*.6;b.y=0}}
  if(S.pos){if(S.pos.z<-4.4)S.pos.x+=AX;else if(S.pos.z<4.8&&S.pos.x<-4.5){S.pos.x=1.8;S.pos.z=3}}S.fixFurn=1}S.lay2=1}
 const P={x:S.pos.x,z:S.pos.z,yaw:S.pos.yaw,pitch:S.pos.pitch};
@@ -490,11 +490,11 @@ for(const [x,z] of [[-3.3,-1.5],[-3.3,1.7],[-.35,-1.5],[-.35,1.7],[2.55,-1.5],[2
 const OCC=[],COLS=[];
 function wallBox(x0,x1,y0,y1,z0,z1,m,occ=true,col=true){const o=add(mk(B(+(x1-x0).toFixed(3),+(y1-y0).toFixed(3),+(z1-z0).toFixed(3)),m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,false));if(occ)OCC.push(o);if(col)COLS.push([x0,x1,z0,z1]);return o}
 const wallM=new THREE.MeshStandardMaterial({map:plasterT,roughness:.92}),wainM=new THREE.MeshStandardMaterial({map:slatT,roughness:.62}),trimM=mat(C.wood,{roughness:.5}),accM=new THREE.MeshStandardMaterial({map:plasterT,color:'#3f7e82',roughness:.9}),brickM=new THREE.MeshStandardMaterial({map:brickT,roughness:.95}),railM=mat('#f7f3ec',{roughness:.5}),baseM=mat('#3a3530',{roughness:.6});
-wallBox(-5,5,0,1.05,-4.4,-4.2,wainM);wallBox(-5,5,1.05,RH,-4.4,-4.2,accM,true,false);
+const backG=add(new THREE.Group());DYN.add(backG);const backOcc=[];{const w1=mk(B(10,1.05,.2),wainM,0,.525,-4.3),w2=mk(B(10,RH-1.05,.2),accM,0,(RH+1.05)/2,-4.3);backG.add(w1,w2,mk(B(9.6,.06,.05),railM,0,1.05,-4.175,false),mk(B(9.6,.1,.03),baseM,0,.05,-4.185,false));backOcc.push(w1,w2);aoStrip(0,-4.17,9.6,0,backG)}
 wallBox(4.8,5,0,1.05,-4.4,1.2,wainM);wallBox(4.8,5,1.05,RH,-4.4,1.2,brickM,true,false);wallBox(4.8,5,0,1.05,2.4,5,wainM);wallBox(4.8,5,1.05,RH,2.4,5,brickM,true,false);wallBox(4.8,5,2.25,RH,1.2,2.4,brickM,true,false);
-add(mk(B(9.6,.06,.05),railM,0,1.05,-4.175,false),mk(B(.05,.06,5.4),railM,4.775,1.05,-1.5,false),mk(B(.05,.06,2.4),railM,4.775,1.05,3.6,false));
-add(mk(B(9.6,.1,.03),baseM,0,.05,-4.185,false),mk(B(.03,.1,5.4),baseM,4.785,.05,-1.5,false),mk(B(.03,.1,2.4),baseM,4.785,.05,3.6,false));
-aoStrip(0,-4.17,9.6,0);aoStrip(4.77,-1.5,5.4,-Math.PI/2);aoStrip(4.77,3.6,2.4,-Math.PI/2);
+add(mk(B(.05,.06,5.4),railM,4.775,1.05,-1.5,false),mk(B(.05,.06,2.4),railM,4.775,1.05,3.6,false));
+add(mk(B(.03,.1,5.4),baseM,4.785,.05,-1.5,false),mk(B(.03,.1,2.4),baseM,4.785,.05,3.6,false));
+aoStrip(4.77,-1.5,5.4,-Math.PI/2);aoStrip(4.77,3.6,2.4,-Math.PI/2);
 const rwOcc=[];aoStrip(-1.9,4.8,5.8,Math.PI);aoStrip(3.7,4.8,2.2,Math.PI);
 // façade et vitrine
 const facM=mat('#f2ede3',{roughness:.9});
@@ -512,11 +512,11 @@ for(const d of [doorL,doorR])d.add(mk(B(.04,2.4,.05),C.dark,.38,0,0,false),mk(B(
 const facadeT=ctex(1024,128,(t,w,h)=>{t.fillStyle='#ff5d3a';t.fillRect(0,0,w,h);fitTxt(t,S.name,512,70,940,78,600,'Fredoka, sans-serif','#fff')});
 add(mk(PL(4.6,.6),basic(facadeT),-2,RH+.55,5.115,false));
 {const a=mk(B(4.9,.05,1),mat('#ff5d3a',{roughness:.8}),-2,2.64,5.38);a.rotation.x=.35;add(a);for(let i=0;i<5;i++){const st=mk(B(.48,.052,1.01),mat('#fffdf9',{roughness:.8}),-4.1+i*.97,2.641,5.38,false);st.rotation.x=.35;add(st)}}
-add(mk(PL(2.4,.3),basic(facadeT),-.35,2.55,-4.18,false));
+backG.add(mk(PL(2.4,.3),basic(facadeT),-.35,2.55,-4.18,false));
 const vinylT=ctex(1024,96,(x,w,h)=>{x.clearRect(0,0,w,h);fitTxt(x,'IMPRESSION 3D · FIGURINES · CADEAUX · SUR MESURE',w/2,50,1000,44,700,'Fredoka, sans-serif','#ffffff')});
 add(mk(PL(4.4,.41),new THREE.MeshBasicMaterial({map:vinylT,transparent:true,depthWrite:false,toneMapped:false}),-2,2.24,4.915,false));
 for(const x of [-4.55,.62]){add(mk(B(.62,.5,.42),'#2f3136',x,.25,5.3),mk(B(.56,.05,.36),'#5a3e2b',x,.5,5.3,false));for(const [dx,dy,r] of [[-.14,.66,.17],[.12,.7,.19],[0,.82,.16]])add(mk(SPH(r,10,8),mat('#4f9a4a',{roughness:.9}),x+dx,dy,5.3));COLS.push([x-.31,x+.31,5.09,5.51])}
-const clockG=new THREE.Group();clockG.position.set(3.35,2.3,-4.16);add(clockG);DYN.add(clockG);
+const clockG=new THREE.Group();clockG.position.set(3.35,2.3,-4.16);backG.add(clockG);
 {const f=mk(CY(.3,.3,.04,32),mat('#fffdf9',{roughness:.4}),0,0,0,false);f.rotation.x=Math.PI/2;const r=mk(G('rim',()=>new THREE.TorusGeometry(.3,.025,8,40)),C.dark,0,0,.02,false);clockG.add(f,r);
  for(let i=0;i<12;i++){const t=mk(B(.02,.05,.01),C.dark,Math.sin(i/12*Math.PI*2)*.24,Math.cos(i/12*Math.PI*2)*.24,.025,false);t.rotation.z=-i/12*Math.PI*2;clockG.add(t)}}
 const hourH=new THREE.Group(),minH=new THREE.Group();hourH.position.z=.03;minH.position.z=.035;hourH.add(mk(B(.03,.15,.01),C.dark,0,.065,0,false));minH.add(mk(B(.02,.23,.01),C.orange,0,.1,0,false));clockG.add(hourH,minH);
@@ -680,7 +680,12 @@ function buildExt(){while(extG.children.length){const c=extG.children[0];extG.re
    A(mk(B(EXTW,RH-1.05,.2),st.wall,bx,(RH+1.05)/2,-4.3,false),mk(B(.07,1.8,.24),extDarkM,bx,1.6,4.9,false));
    for(const z of [-1.5,1.7])A(mk(CY(.007,.007,.6,6),'#111111',bx,RH-.3,z,false),mk(CY(.06,.21,.2,20,true),st.shade,bx,2.42,z,false),mk(SPH(.055,12,8),bulbM,bx,2.37,z,false))}};
  extFloorT.repeat.set(EXTW/9.6,1);
- side(-1,xs,S.sext||0);
+ side(-1,xs,Math.floor((S.sext||0)/2));
+ {const nb=nBk(),zb=zB(),d=-4.4-zb;backG.position.z=zb+4.4;if(nb>0){const cz=(-4.4+zb)/2;
+  const f=mk(PL(9.6,d),extFloorM,0,0,cz,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f);
+  {const c=mk(PL(10,d+.2),mat('#2f3238',{roughness:.95}),0,RH,cz,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;A(c)}
+  for(const sx of [-1,1]){const wx=sx*4.9;A(mk(B(.2,1.05,d),wainM,wx,.525,cz,false),mk(B(.2,RH-1.05,d),sx<0?accM:brickM,wx,(RH+1.05)/2,cz,false),mk(B(.05,.06,d),railM,sx*4.775,1.05,cz,false),mk(B(.03,.1,d),baseM,sx*4.785,.05,cz,false));aoStrip(sx*4.77,cz,d,sx<0?Math.PI/2:-Math.PI/2,extG);occ(.2,RH,d,wx,RH/2,cz)}
+  for(let k=1;k<=nb;k++){const z=-4.4-(k-.5)*EXTW;A(mk(B(9.6,.16,.12),beamM,0,RH-.08,z+.6,false));for(const x of [-2.4,2.4])A(mk(CY(.007,.007,.6,6),'#111111',x,RH-.3,z,false),mk(CY(.06,.21,.2,20,true),shadeM,x,2.42,z,false),mk(SPH(.055,12,8),bulbM,x,2.37,z,false))}}}
  const atE=new THREE.Group();atE.rotation.y=-Math.PI/2;atE.position.set(TX,0,TZ);extG.add(atE);{const A=(...o)=>{atE.add(...o);return o[0]},occ=(w,h,d,x,y,z)=>{const o=hitbox(w,h,d,x,y,z,null);atE.add(o);extOcc.push(o)};
  if(wa>0){const cx=(xa+AL)/2;
   extConcT.repeat.set(3*wa/6.55,3.1);const f=mk(PL(wa,6.8),extConcM,cx,0,-7.8,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f);
@@ -697,7 +702,7 @@ function buildExt(){while(extG.children.length){const c=extG.children[0];extG.re
  ws2Sign.position.x=xa+.015;
  }
 function applyExt(){buildExt();rebuildColliders();NAV=buildNav();buildSlots()}
-const occList=()=>[...OCC,...((S.sext||0)?[]:rwOcc),...extOcc,...(S.exp>=EXPN?[]:partOcc),...(S.aexp>=1?[]:partAOcc),...(S.aexp>=3?[lbHit]:[])];
+const occList=()=>[...OCC,...backOcc,...((S.sext||0)?[]:rwOcc),...extOcc,...(S.exp>=EXPN?[]:partOcc),...(S.aexp>=1?[]:partAOcc),...(S.aexp>=3?[lbHit]:[])];
 // rue et bâtiments
 const paveT=ctex(256,256,(x,w,h)=>{x.fillStyle='#c9c3b8';x.fillRect(0,0,w,h);x.strokeStyle='#b0a99c';x.lineWidth=3;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke()}for(let j=0;j<4;j++)for(let i=0;i<=4;i++){const o=(j%2)*32;x.beginPath();x.moveTo(i*64+o,j*64);x.lineTo(i*64+o,j*64+64);x.stroke()}});
 paveT.wrapS=paveT.wrapT=THREE.RepeatWrapping;paveT.repeat.set(30,2.3);
@@ -834,7 +839,7 @@ const decoObj={};
 const posterTex=[(x,w,h)=>{x.fillStyle='#2f6f73';x.fillRect(0,0,w,h);['PLA','PETG','TPU'].forEach((s,i)=>{x.fillStyle=['#ff5d3a','#ffbe0b','#8ac926'][i];x.beginPath();x.arc(w/2,60+i*62,26,0,Math.PI*2);x.fill();txt(x,s,w/2,60+i*62,'800 18px Nunito, sans-serif','#1b1b1f')});txt(x,'Filaments',w/2,h-24,'700 26px Fredoka, sans-serif','#fff')},
  (x,w,h)=>{x.fillStyle='#ffbe0b';x.fillRect(0,0,w,h);x.fillStyle='#ff5d3a';x.beginPath();x.moveTo(30,150);x.lineTo(226,150);x.lineTo(196,190);x.lineTo(60,190);x.closePath();x.fill();x.fillRect(90,95,70,55);x.fillRect(100,70,22,25);txt(x,'Benchy',w/2,40,'700 32px Fredoka, sans-serif','#1b1b1f');txt(x,'imprimé ici',w/2,h-20,'800 18px Nunito, sans-serif','#1b1b1f')},
  (x,w,h)=>{x.fillStyle='#1b1b1f';x.fillRect(0,0,w,h);for(let i=0;i<6;i++){x.strokeStyle=COLORS[i][0];x.lineWidth=10;x.beginPath();x.moveTo(20,40+i*28);x.lineTo(w-20,40+i*28);x.stroke()}txt(x,'Couche par couche',w/2,h-22,'700 22px Fredoka, sans-serif','#fff')}];
-{const g=new THREE.Group();[[.2,1.55,-4.185,0,0],[4.765,2.25,-2.7,-Math.PI/2,1],[4.765,2.25,-1.2,-Math.PI/2,2]].forEach(([x,y,z,r,t])=>{const m=mk(PL(.7,.8),basic(ctex(256,296,posterTex[t])),x,y,z,false);m.rotation.y=r;const f=mk(B(.76,.86,.03),C.dark,x,y,z,false);f.rotation.y=r;f.translateZ(-.02);g.add(m,f)});decoObj.posters=g;add(g)}
+{const g=new THREE.Group();[[4.765,2.25,-3.95,-Math.PI/2,0],[4.765,2.25,-2.7,-Math.PI/2,1],[4.765,2.25,-1.2,-Math.PI/2,2]].forEach(([x,y,z,r,t])=>{const m=mk(PL(.7,.8),basic(ctex(256,296,posterTex[t])),x,y,z,false);m.rotation.y=r;const f=mk(B(.76,.86,.03),C.dark,x,y,z,false);f.rotation.y=r;f.translateZ(-.02);g.add(m,f)});decoObj.posters=g;add(g)}
 const bulbs=[];{const g=new THREE.Group();g.add(mk(B(4.6,.01,.01),C.dark,-2,2.42,4.72,false));for(let i=0;i<15;i++){const m=new THREE.MeshBasicMaterial({color:COLORS[i%8][0],toneMapped:false});bulbs.push(m);g.add(mk(SPH(.035,8,6),m,-4.2+i*.31,2.38-Math.abs(Math.sin(i*.9))*.06,4.72,false))}decoObj.lights=g;add(g)}
 const neonT=ctex(512,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.shadowColor='#ff4fa3';x.shadowBlur=26;txt(x,'OUVERT',w/2,h/2+4,'700 88px Fredoka, sans-serif','#ffe0f0');x.shadowBlur=0});
 const neonM=new THREE.MeshBasicMaterial({map:neonT,transparent:true,depthWrite:false,toneMapped:false});
@@ -1028,7 +1033,7 @@ function nav(from,to){const g=NAV,fx=from.x!==undefined?from.x:from[0],fz=from.z
 
 /* ================= collisions ================= */
 let COL=[];
-function rebuildColliders(){COL=[...COLS,...(S.exp>=EXPN?[]:[PART_RECT_()]),...(S.aexp>=1?[]:[ATL_WALL]),...atlRects(),...extRects(),[-24.8,xS()-.2,-6,5.05],[12.3,26,-4.2,5.05],...S.furn.map(furnRect)]}
+function rebuildColliders(){COL=[...COLS,...(S.exp>=EXPN?[]:[PART_RECT_()]),...(S.aexp>=1?[]:[ATL_WALL]),...atlRects(),...extRects(),[-24.8,xS()-.2,-6,5.05],[-5,5,zB()-.2,zB()+.2],...(nBk()?[[-5.2,-4.8,zB(),-4.2],[4.8,5.2,zB(),-4.4]]:[]),[12.3,26,-4.2,5.05],...S.furn.map(furnRect)]}
 function collide(){const r=.32;
  for(const [x0,x1,z0,z1] of COL){const cx=clamp(P.x,x0,x1),cz=clamp(P.z,z0,z1),dx=P.x-cx,dz=P.z-cz,d2=dx*dx+dz*dz;if(d2>=r*r)continue;
   if(d2>1e-9){const d=Math.sqrt(d2);P.x=cx+dx/d*r;P.z=cz+dz/d*r}
@@ -1130,7 +1135,7 @@ function takeBack(u,k){const f=FU(u),c=f&&f.c[k];if(!c||S.held)return;c.n--;S.he
 function pickBox(r){if(S.held)return toast('Tes mains sont pleines');const i=S.boxes.indexOf(r);if(i<0)return;S.boxes.splice(i,1);const{x,y,z,ry,...rest}=r;S.held=rest;buildBoxes();renderHeld();sfx.pick();
  if(rest.kind==='myst')goal('box');if(rest.kind==='furn')tip('place','Vise le sol dans la boutique : le fantôme vert montre où ton meuble sera posé.');if(rest.kind==='printer'){if(SLOTI.some(i=>!S.printers[i]&&slotOpen(i)))tip('slot','Va à l’établi du fond : les emplacements libres sont en vert.');else tip('replace','Plus d’emplacement libre : vise une imprimante plus lente pour la remplacer.')}save()}
 function dropHeld(){const H=S.held;if(!H)return;let x=P.x-Math.sin(P.yaw)*.85,z=P.z-Math.cos(P.yaw)*.85;
- if(P.x>5&&P.z<5.3){let[ox,oz]=TI(x,z);ox=clamp(ox,S.aexp>=1?((S.aext||0)?xA()+.5:-4.3):-1.3,4.3);oz=clamp(oz,-10.3,-4.9);[x,z]=T(ox,oz)}else if(P.z<4.8){x=clamp(x,S.exp>=EXPN?xS()+.4:partX()+.4,4.4);z=clamp(z,-3.3,4.4)}else{x=clamp(x,-11.5,11.5);z=clamp(z,5.3,9.2)}
+ if(P.x>5&&P.z<5.3){let[ox,oz]=TI(x,z);ox=clamp(ox,S.aexp>=1?((S.aext||0)?xA()+.5:-4.3):-1.3,4.3);oz=clamp(oz,-10.3,-4.9);[x,z]=T(ox,oz)}else if(P.z<4.8){x=clamp(x,S.exp>=EXPN?xS()+.4:partX()+.4,4.4);z=clamp(z,x>=-4.4?zB()+.6:-3.3,4.4)}else{x=clamp(x,-11.5,11.5);z=clamp(z,5.3,9.2)}
  let y=0;for(const b of S.boxes)if(Math.hypot(b.x-x,b.z-z)<.4)y=Math.max(y,(b.y||0)+boxH(b));
  S.boxes.push({...H,x,y,z,ry:P.yaw,_from:y+1});S.held=null;buildBoxes();renderHeld();sfx.place();save()}
 function storeFil(){const H=S.held;if(!H||H.kind!=='fil')return;S.fil+=H.g;S.held=null;renderHeld();renderRack();toast(`+${fmtG(H.g)} de PLA en stock`);sfx.place();save()}
@@ -1422,7 +1427,7 @@ const UPS=[
  {id:'sensor',name:'Capteur anti-spaghetti',desc:()=>'Plus aucune impression ratée.',cost:()=>12000,lvl:()=>2,done:()=>!!S.up.sensor,buy:()=>{S.up.sensor=true}},
  {id:'fast',name:'Buses haute vitesse',desc:()=>'Toutes les impressions vont 60 % plus vite.',cost:()=>25000,lvl:()=>3,done:()=>!!S.up.fast,buy:()=>{S.up.fast=true}},
  {id:'aexp',name:'Agrandir l’atelier',desc:()=>S.aexp>=3?'L’atelier est à sa taille maximum : 14 emplacements d’imprimante et 2 réserves.':['Agrandissement 1 sur 3 : la cloison tombe et l’établi du fond est prolongé. +2 emplacements d’imprimante.','Agrandissement 2 sur 3 : une deuxième réserve pour ranger 6 cartons de plus.','Agrandissement 3 sur 3 : un nouvel établi contre le mur. +4 emplacements d’imprimante (14 au total).'][S.aexp],cost:()=>[30000,50000,90000][Math.min(S.aexp,2)],lvl:()=>[6,9,13][Math.min(S.aexp,2)],done:()=>S.aexp>=3,buy:()=>{S.aexp++;applyAexp();buildPrinters();banner(`Atelier agrandi ${S.aexp}/3`,['L’établi du fond est prolongé','Nouvelle réserve pour tes cartons','Nouvel établi : 4 places de plus'][S.aexp-1]);confetti()}},
- {id:'sext',name:'Extension de la boutique',req:()=>S.exp<EXPN?'Finis d’abord « Agrandir la boutique »':null,desc:()=>(S.sext||0)>=EXTN?'Toutes les extensions de la boutique sont faites.':`Extension ${(S.sext||0)+1} sur ${EXTN} : la boutique s’agrandit vers la gauche (+1,2 m). +2 étagères possibles et 1 client de plus en même temps. Loyer +10 € par jour.`,cost:()=>Math.round(150000*Math.pow(1.3,S.sext||0)/100)*100,lvl:()=>14+2*(S.sext||0),done:()=>(S.sext||0)>=EXTN,buy:()=>{S.sext=(S.sext||0)+1;applyExt();banner(`Boutique : extension ${S.sext}/${EXTN}`,'La boutique s’agrandit !');confetti()}},
+ {id:'sext',name:'Extension de la boutique',req:()=>S.exp<EXPN?'Finis d’abord « Agrandir la boutique »':null,desc:()=>(S.sext||0)>=EXTN?'Toutes les extensions de la boutique sont faites.':`Extension ${(S.sext||0)+1} sur ${EXTN} : la boutique s’agrandit, une fois vers le fond, une fois vers la gauche (+1,2 m). +2 étagères possibles et 1 client de plus en même temps. Loyer +10 € par jour.`,cost:()=>Math.round(150000*Math.pow(1.3,S.sext||0)/100)*100,lvl:()=>14+2*(S.sext||0),done:()=>(S.sext||0)>=EXTN,buy:()=>{S.sext=(S.sext||0)+1;applyExt();banner(`Boutique : extension ${S.sext}/${EXTN}`,'La boutique s’agrandit !');confetti()}},
  {id:'aext',name:'Extension de l’atelier',req:()=>S.aexp<3?'Finis d’abord « Agrandir l’atelier »':null,desc:()=>(S.aext||0)>=EXTN?'Toutes les extensions de l’atelier sont faites.':`Extension ${(S.aext||0)+1} sur ${EXTN} : l’atelier s’agrandit vers la gauche avec un nouvel établi. +1 emplacement d’imprimante (${15+(S.aext||0)} au total). Loyer +10 € par jour.`,cost:()=>Math.round(120000*Math.pow(1.3,S.aext||0)/100)*100,lvl:()=>15+2*(S.aext||0),done:()=>(S.aext||0)>=EXTN,buy:()=>{S.aext=(S.aext||0)+1;applyExt();buildPrinters();banner(`Atelier : extension ${S.aext}/${EXTN}`,'Un emplacement d’imprimante de plus');confetti()}},
  {id:'bench2',name:'Deuxième établi',desc:()=>'4 emplacements d’imprimante en plus dans l’atelier (8 au total).',cost:()=>30000,lvl:()=>3,done:()=>!!S.up.bench2,buy:()=>{S.up.bench2=true;buildSlots()}},
  {id:'xl',name:'Gros fournisseur de PLA',desc:()=>'Le filament PLA coûte 25 % moins cher.',cost:()=>10000,lvl:()=>2,done:()=>!!S.up.xl,buy:()=>{S.up.xl=true}},
@@ -1585,7 +1590,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
 
 /* ================= placement des meubles ================= */
 const ghostG=add(new THREE.Group());ghostG.visible=false;let ghostType='',ghostOk=false,ghostPos=null,ghostKey='';
-function validFurn(type,x,z,r,ign){const T=FT[type],Rr=worldRect(T.rect,x,z,r),minX=S.exp>=EXPN?xS()+.02:partX()+.11,inB=q=>q[0]>=minX&&q[1]<=4.78&&q[2]>=-4.18&&q[3]<=4.78;
+function validFurn(type,x,z,r,ign){const T=FT[type],Rr=worldRect(T.rect,x,z,r),minX=S.exp>=EXPN?xS()+.02:partX()+.11,inB=q=>q[1]<=4.78&&q[3]<=4.78&&((q[0]>=minX&&q[2]>=-4.18)||(q[0]>=-4.78&&q[2]>=zB()+.22));
  if(!inB(Rr))return false;
  const others=S.furn.filter(f=>f.u!==ign),solids=[...STATIC_IN,...others.map(f=>worldRect(FT[f.type].rect,f.x,f.z,f.r))];
  if(solids.some(o=>ovl(Rr,o))||NOBUILD.some(o=>ovl(Rr,o)))return false;
