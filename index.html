@@ -293,7 +293,7 @@ const PST=i=>[PS[i].x+Math.sin(PS[i].r)*.91,PS[i].z+Math.cos(PS[i].r)*.91];
 const STORE=[[4.45,.08,-10.5],[4.45,.08,-9.7],[4.45,.08,-8.9],[4.45,1.04,-10.5],[4.45,1.04,-9.7],[4.45,1.04,-8.9]];
 const D_IN=[1.8,3.9],D_OUT=[1.8,5.9],QX=1.45,CTOP=1.06,CIX=2.45,PART_X=-1.95;
 const QUEUE=[[QX,.6],[QX,-.3],[QX,-1.2],[QX,-2.1],[QX,-3]];
-const DROP=[[3,5.5],[3.6,5.5],[4.2,5.5],[4.8,5.5],[3,6.2],[3.6,6.2],[4.2,6.2],[4.8,6.2]];
+const DROP=[];for(const z of [5.5,6.15,6.8])for(const x of [2.7,3.3,3.9,4.5,5.1,5.7,6.3])DROP.push([x,z]);DROP.sort((a,b)=>Math.hypot(a[0]-1.8,a[1]-5.9)-Math.hypot(b[0]-1.8,b[1]-5.9));
 const FT={
  shelf2:{name:'Étagère simple',levels:2,rect:[-.27,.27,-.84,.84],cost:6000,lvl:1,max:12,shelf:true,desc:'4 rayons de 6 objets.'},
  shelf3:{name:'Grande étagère',levels:3,rect:[-.27,.27,-.84,.84],cost:12000,lvl:2,max:12,shelf:true,desc:'6 rayons de 6 objets.'},
@@ -1192,27 +1192,36 @@ const ordFor=(id,mat)=>S.orders.find(o=>o.m===id&&o.mat===mat);
 function orderNeed(o){let n=o.n;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&j.id===o.m&&j.mat===o.mat)n-=MI[j.id].n}for(const e of [staffObjs.tom,staffObjs.ines]){const t=e&&e.hold;if(t&&t.id===o.m&&t.mat===o.mat)n-=t.n}const H=S.held;if(H&&H.kind==='tray'&&H.id===o.m&&H.mat===o.mat)n-=H.n;return n}
 function staffDeliver(e,o){const H=e.hold;if(!o||!H||H.id!==o.m||H.mat!==o.mat||H.n<o.n)return false;H.n-=o.n;if(H.n<=0)e.hold=null;setStaffHold(e);S.orders=S.orders.filter(x=>x!==o);
  S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=xpOf(o.reward);S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();bubble(e,'Commande livrée ! 📋','good');toast(`${e.d.name} a livré une commande client : +${eur(o.reward)}`,'gold');checkLevel();save();return true}
-let workRes={},boxRes=new Set();
+let workRes={},boxRes=new Set();const RACKP=[3.95,-7.3];
+const topBox=b=>!S.boxes.some(o=>o!==b&&Math.hypot(o.x-b.x,o.z-b.z)<.4&&(o.y||0)>(b.y||0)+.01);
+function findBox(e){const p=e.g.position;let best=null,bv=1e9;for(const b of S.boxes){if((b.kind!=='fil'&&b.kind!=='myst')||boxRes.has(b)||!topBox(b))continue;const v=Math.hypot(b.x-p.x,b.z-p.z)+(onRack(b)?30:0);if(v<bv){bv=v;best=b}}return best}
+function haul(e,b){boxRes.add(b);e.target=b;const p=e.g.position;
+ if(b.z>4.8)e.path=p.z>4.8?[[b.x,b.z-.45]]:[...nav(p,D_IN),D_OUT,[b.x,b.z-.45]];
+ else{const pa=onRack(b)?nav(p,[3.95,b.z]):nav(p,[b.x,b.z]);if(!onRack(b))while(pa.length>1&&Math.hypot(pa[pa.length-1][0]-b.x,pa[pa.length-1][1]-b.z)<.5)pa.pop();e.path=pa}
+ e.st='toBox'}
+function releaseE(e){if(e.st==='toPrinter'||e.st==='take')staffRes[e.target]=0;if(e.st==='go'||e.st==='work')workRes[e.target]=0;if(e.st==='toBox'&&e.target)boxRes.delete(e.target);e.st='idle';e.t=0}
 function goTake(e,i){staffRes[i]=1;e.target=i;e.path=nav(e.g.position,PST(i));e.st='toPrinter'}
 function startWork(e){const i=S.printers.findIndex((p,n)=>p&&!p.job&&!workRes[n]&&inesPlan(p));if(i<0)return false;workRes[i]=1;e.target=i;e.act='start';e.path=nav(e.g.position,PST(i));e.st='go';return true}
 function updWorker(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
  switch(e.st){
   case 'idle':{e.t=.6;
-   if(e.box){e.path=nav(e.g.position,[3.95,-7.3]);e.st='toRack';return}
+   if(e.box){const p=e.g.position;e.path=p.z>4.8?[D_OUT,D_IN,...nav(D_IN,RACKP)]:nav(p,RACKP);e.st='toRack';return}
    if(e.hold){const o=ordFor(e.hold.id,e.hold.mat);
+    let wait=false;
     if(o){if(e.hold.n>=o.n){e.path=nav(e.g.position,[4.25,.3]);e.st='toBoard';return}
      const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&p.job.id===o.m&&p.job.mat===o.mat&&!staffRes[n]);if(i>=0)return goTake(e,i);
      if(startWork(e))return;
-     if(S.printers.some(p=>p&&p.job&&!p.job.fail&&p.job.id===o.m&&p.job.mat===o.mat)){goHome(e);return}}
-    const tg=findCompFor(e.hold);if(tg){const f=FU(tg.u);e.target=tg;e.path=nav(e.g.position,standPt(f,tg.k));e.st='toComp';return}}
+     wait=S.printers.some(p=>p&&p.job&&!p.job.fail&&p.job.id===o.m&&p.job.mat===o.mat)}
+    if(!wait){const tg=findCompFor(e.hold);if(tg){const f=FU(tg.u);e.target=tg;e.path=nav(e.g.position,standPt(f,tg.k));e.st='toComp';return}}}
+   const fb=findBox(e);if(fb&&(S.fil<3000||(e.k=(e.k||0)+1)%3===0))return haul(e,fb);
    {const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.fail&&!workRes[n]);if(i>=0){workRes[i]=1;e.target=i;e.act='clean';e.path=nav(e.g.position,PST(i));e.st='go';return}}
    {const i=S.printers.findIndex((p,n)=>p&&p.job&&p.job.p>=1&&!p.job.fail&&!staffRes[n]&&(!e.hold||(p.job.id===e.hold.id&&p.job.mat===e.hold.mat)));if(i>=0)return goTake(e,i)}
-   if(startWork(e))return;if(e.hold){goHome(e);return}
-   {const fb=S.boxes.filter(b=>(b.kind==='fil'||b.kind==='myst')&&b.z>4.8&&!boxRes.has(b)).sort((a,b)=>(b.y||0)-(a.y||0))[0];if(fb){boxRes.add(fb);e.target=fb;e.path=[...nav(e.g.position,D_IN),D_OUT,[fb.x,fb.z-.45]];e.st='toBox';return}}
+   if(startWork(e))return;
+   if(fb)return haul(e,fb);
    goHome(e);break}
   case 'toPrinter':e.g.rotation.y=PS[e.target].r+Math.PI;e.st='take';e.t=.6;break;
   case 'take':{const i=e.target,p=S.printers[i],j=p&&p.job;staffRes[i]=0;if(j&&j.p>=1&&!j.fail&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=MI[j.id].n;if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e);const pl=!workRes[i]&&inesPlan(p);if(pl){launch(i,pl.id,pl.mat);bubble(e,pl.ord?'Commande client en priorité 📋':'Plateau récupéré, c’est relancé !','good')}}e.st='idle';e.t=.2;break}
-  case 'toBox':{const r=e.target,i=S.boxes.indexOf(r);boxRes.delete(r);e.g.rotation.y=0;if(i<0){e.st='idle';e.t=.2;break}S.boxes.splice(i,1);buildBoxes();if(r.kind==='myst')e.box={kind:'myst'};else{S.fil+=r.g;e.box={kind:'fil',g:r.g}}save();setStaffHold(e);sfx.pick();e.path=[D_OUT,D_IN,...nav(D_IN,[3.95,-7.3])];e.st='toRack';break}
+  case 'toBox':{const r=e.target,i=S.boxes.indexOf(r),p=e.g.position;boxRes.delete(r);if(i<0){e.st='idle';e.t=.2;break}e.g.rotation.y=Math.atan2(r.x-p.x,r.z-p.z);S.boxes.splice(i,1);buildBoxes();if(r.kind==='myst')e.box={kind:'myst'};else{S.fil+=r.g;e.box={kind:'fil',g:r.g}}save();setStaffHold(e);sfx.pick();e.path=p.z>4.8?[D_OUT,D_IN,...nav(D_IN,RACKP)]:nav(p,RACKP);e.st='toRack';break}
   case 'toRack':{e.g.rotation.y=Math.PI/2;if(e.box){if(e.box.kind==='myst'){const sp=rollMyst();bubble(e,`Bobine mystère : ${sp.name} ✨`,'good');toast(`${e.d.name} a ouvert une bobine mystère : ${sp.name} (+${mystG()} g, ×${fr(sp.mult)})`,'gold')}else{renderRack();bubble(e,`+${fmtG(e.box.g)} de PLA rangé`,'good')}e.box=null;setStaffHold(e);sfx.place();save()}e.st='idle';e.t=.4;break}
   case 'toBoard':e.g.rotation.y=Math.PI/2;e.st='deliver';e.t=.5;break;
   case 'deliver':{const o=e.hold&&ordFor(e.hold.id,e.hold.mat);if(o)staffDeliver(e,o);e.st='idle';e.t=.3;break}
@@ -1225,7 +1234,7 @@ function inesPlan(p){if(!p)return null;for(const o of S.orders)if(S.lic[o.m]&&S.
  if(S.inesPro&&S.inesAuto){let best=null,bv=-1;for(const m of MODELS){if(!S.lic[m.id])continue;for(const k of mats(m.g)){const v=m.n*marketVal(m.id,k)+.001/m.time;if(v>bv){bv=v;best={id:m.id,mat:k}}}}return best}
  if(!p.last)return null;const ks=mats(MI[p.last.id].g);return ks.length?{id:p.last.id,mat:ks[0]}:null}
 const isPaused=id=>!!(S.pause&&S.pause[id]);
-function restE(e,dt){if(!moveE(e,dt))goHome(e)}
+function restE(e,dt){if(e.st&&e.st!=='idle'){releaseE(e);e.path=[]}if(!moveE(e,dt))goHome(e)}
 function updStaff(dt){const c=queue[0];
  if(staffObjs.lea&&isPaused('lea'))restE(staffObjs.lea,dt);else if(staffObjs.lea&&c){if(c.st==='counter'&&!c.path.length){leaT+=dt;if(leaT>.8/spd('lea')){leaT=0;const it=counterItems.find(i=>!i.scanned);if(it)scan(it)}}else if(c.st==='pay'){leaT+=dt;if(leaT>1.5/spd('lea')){leaT=0;completePay(c,c.total)}}}
  if(staffObjs.tom)(isPaused('tom')?restE:updWorker)(staffObjs.tom,dt*spd('tom'));if(staffObjs.ines)(isPaused('ines')?restE:updWorker)(staffObjs.ines,dt*spd('ines'))}
@@ -1349,8 +1358,8 @@ function order(k){const o=ORD.find(x=>x.k===k);if(!o||S.money<oPrice(o))return;S
  if(o.kind==='spray'){S.spray+=o.n;toast(`+${o.n} désodorisants dans ta poche (${S.spray})`);sfx.pick();openPC();save();return}
  if(o.kind==='fil')S.deliv.push({kind:'fil',g:o.g,eta:(3+Math.random()*2)*(S.up.express?.35:1)});else for(let q=0;q<o.n;q++)S.deliv.push({kind:'myst',eta:(3+Math.random()*2)*(S.up.express?.35:1)});
  toast('Commande passée : le camion arrive bientôt');sfx.pick();openPC();save()}
-function placeDelivery(d){let spot=null;for(const s of DROP)if(!S.boxes.some(b=>Math.hypot(b.x-s[0],b.z-s[1])<.45)){spot=s;break}
- let y=0;if(!spot){spot=DROP[S.boxes.length%DROP.length];for(const b of S.boxes)if(Math.hypot(b.x-spot[0],b.z-spot[1])<.45)y=Math.max(y,(b.y||0)+boxH(b))}
+function placeDelivery(d){const cnt=sp=>S.boxes.filter(b=>Math.hypot(b.x-sp[0],b.z-sp[1])<.45).length;let spot=DROP.find(sp=>cnt(sp)<4);if(!spot)spot=DROP.reduce((a,b)=>cnt(b)<cnt(a)?b:a,DROP[0]);
+ let y=0;for(const b of S.boxes)if(Math.hypot(b.x-spot[0],b.z-spot[1])<.45)y=Math.max(y,(b.y||0)+boxH(b));
  const r={kind:d.kind,x:spot[0],y,z:spot[1],ry:(Math.random()-.5)*.6,_from:y+1.4};if(d.kind==='fil')r.g=d.g;if(d.kind==='furn')r.ft=d.ft;if(d.kind==='printer')r.pm=d.pm||'std';S.boxes.push(r)}
 
 /* ================= menu ================= */
