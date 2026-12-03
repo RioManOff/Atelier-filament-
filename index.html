@@ -322,6 +322,11 @@ const FT={
  distrib:{name:'Distributeur de boissons',rect:[-.42,.42,-.38,.38],cost:25000,lvl:5,max:2,bonus:.03,desc:'Une petite soif ? +3 % de clients.'},
  arcade:{name:'Borne d’arcade',rect:[-.4,.4,-.42,.42],cost:35000,lvl:6,max:2,bonus:.04,desc:'Les enfants adorent ! +4 % de clients.'},
  vitrine:{name:'Vitrine lumineuse',rect:[-.35,.35,-.75,.75],cost:50000,lvl:8,max:3,bonus:.035,desc:'Met en valeur tes plus belles pièces. +3,5 % de clients.'},
+ aqua:{name:'Aquarium',rect:[-.32,.32,-.62,.62],cost:20000,lvl:3,max:2,bonus:.025,desc:'Des poissons qui relaxent les clients. +2,5 % de clients.'},
+ bonbon:{name:'Machine à bonbons',rect:[-.25,.25,-.25,.25],cost:6000,lvl:2,max:3,bonus:.015,desc:'Les enfants tirent leurs parents dedans ! +1,5 % de clients.'},
+ lamp:{name:'Lampadaire design',rect:[-.22,.22,-.22,.22],cost:5000,lvl:1,max:4,bonus:.01,desc:'Une lumière chaleureuse. +1 % de clients.'},
+ trophy:{name:'Vitrine à trophées',rect:[-.3,.3,-.6,.6],cost:80000,lvl:10,max:1,bonus:.07,desc:'Montre que tu es la meilleure boutique du coin. +7 % de clients.'},
+ photo:{name:'Photomaton',rect:[-.55,.55,-.5,.5],cost:60000,lvl:7,max:1,bonus:.05,desc:'Les clients font des selfies et en parlent partout. +5 % de clients.'},
  statue:{name:'Benchy géant',rect:[-.5,.5,-.5,.5],cost:30000,lvl:4,max:1,bonus:.06,desc:'La mascotte de l’impression 3D. +6 % de clients.'}};
 const STAND=[.3,1.15,-.84,.84];
 const STAFF=[
@@ -888,6 +893,11 @@ function makeFurn(type,gm){const g=new THREE.Group(),cs=!gm,a=(geo,c,x,y,z)=>{co
    const lf=a(SPH(.16,10,6),n%2?'#3f8f45':'#2f7a3a',Math.cos(an)*r,h,Math.sin(an)*r);lf.scale.set(1.25,.12,.8);lf.rotation.set(Math.sin(an)*.6,-an,-Math.cos(an)*.6)}if(!gm)g.add(blob(.9,.9))}
  else if(type==='caisse'){a(B(.76,1,1.7),C.teal,0,.5,0);a(B(.84,.06,1.78),'#efe9df',0,1.03,0);a(B(.36,.12,.38),C.dark,.12,CTOP+.06,-.5);a(B(.05,.24,.32),C.dark,.2,CTOP+.36,-.5);a(B(.04,.16,.04),C.dark,.18,CTOP+.2,-.5);if(!gm)g.add(blob(1.2,2))}
  else if(type==='sofa'){a(B(.8,.42,1.8),'#3a5a8c',0,.21,0);a(B(.22,.8,1.8),'#34527f',.29,.4,0);for(const z of [-.85,.85])a(B(.8,.6,.12),'#2f4a73',0,.3,z);for(const z of [-.45,.45])a(B(.55,.1,.8),'#4a6fa8',-.08,.47,z);if(!gm)g.add(blob(1,2))}
+ else if(type==='aqua'){a(B(.6,.75,1.2),C.woodD,0,.375,0);const gl=a(B(.56,.55,1.16),'#5fb7d4',0,1.03,0);if(!gm){gl.material=new THREE.MeshStandardMaterial({color:'#5fb7d4',transparent:true,opacity:.55,roughness:.1})}a(B(.6,.05,1.2),C.dark,0,1.33,0);a(B(.5,.06,1.1),'#e9d8a6',0,.79,0);for(let i=0;i<4;i++)a(B(.03,.07,.12),['#ff9f1c','#ffbe0b','#ff5d3a','#3a86ff'][i],(i%2?.1:-.1),.95+i*.07,-.35+i*.22);a(CY(.03,.03,.3,6),'#2d6a4f',.15,.95,.3);if(!gm)g.add(blob(.8,1.4))}
+ else if(type==='bonbon'){a(CY(.14,.18,.5,12),'#d62828',0,.25,0);a(SPH(.2,16,12),'#cfe9f3',0,.7,0);for(let i=0;i<10;i++)a(SPH(.04,6,6),['#ffbe0b','#3a86ff','#8ac926','#ff5d3a','#9b5de5'][i%5],Math.cos(i*2.4)*.1,.62+(i%3)*.05,Math.sin(i*2.4)*.1);a(CY(.06,.06,.06,10),'#d62828',0,.92,0);if(!gm)g.add(blob(.5,.5))}
+ else if(type==='lamp'){a(CY(.18,.2,.04,16),C.dark,0,.02,0);a(CY(.02,.02,1.6,8),C.dark,0,.82,0);const sh=a(CY(.12,.22,.28,16,true),'#ffe8b0',0,1.7,0);if(!gm){sh.material=new THREE.MeshStandardMaterial({color:'#ffe8b0',emissive:'#ffcc66',emissiveIntensity:.8,side:THREE.DoubleSide})}if(!gm)g.add(blob(.4,.4))}
+ else if(type==='trophy'){a(B(.55,1.9,1.15),C.woodD,0,.95,0);a(B(.5,1.7,1.08),'#f4efe6',.02,.95,0);for(let s=0;s<3;s++){a(B(.48,.03,1.06),C.wood,.02,.5+s*.5,0);for(let i=0;i<3;i++){a(CY(.04,.06,.06,10),'#c9a227',.04,.55+s*.5,-.35+i*.35);a(CY(.07,.03,.12,12),'#ffd166',.04,.66+s*.5,-.35+i*.35)}}if(!gm)g.add(blob(.7,1.3))}
+ else if(type==='photo'){a(B(1,2,.95),'#ff5d3a',0,1,0);a(B(.02,1.6,.6),'#2a2c31',-.51,1,.1);a(B(.03,.25,.9),'#ffbe0b',-.5,1.9,0);a(B(.02,.3,.3),'#111',-.5,1.4,-.3);if(!gm)g.add(blob(1.2,1.1))}
  else if(type==='distrib'){a(B(.8,1.85,.7),'#d62828',0,.925,0);a(B(.02,1.2,.5),'#cfe9f3',-.41,1.15,0);for(let i=0;i<4;i++)for(let j=0;j<3;j++)a(B(.06,.16,.08),['#ffbe0b','#3a86ff','#8ac926','#ff5d3a'][i],-.36,.75+i*.26,-.16+j*.16);a(B(.04,.2,.3),C.dark,-.41,.3,0);if(!gm)g.add(blob(1,1))}
  else if(type==='arcade'){a(B(.7,1.7,.75),'#2a1d4a',0,.85,0);a(B(.5,.05,.65),C.dark,-.33,1.0,0);a(B(.02,.45,.55),'#27e0ff',-.36,1.35,0);a(B(.1,.06,.06),'#ff4fa3',-.42,1.06,-.12);for(const z of [.05,.15,.25])a(CY(.025,.025,.03,10),['#ffbe0b','#8ac926','#ff5d3a'][Math.round(z*10)%3],-.42,1.05,z);a(B(.72,.22,.77),'#ff4fa3',0,1.8,0);if(!gm)g.add(blob(1,1))}
  else if(type==='vitrine'){a(B(.66,.7,1.46),C.wood,0,.35,0);a(B(.64,.9,1.44),'#cfe9f3',0,1.15,0).material=gm||new THREE.MeshStandardMaterial({color:'#cfe9f3',transparent:true,opacity:.25,roughness:.05});a(B(.7,.05,1.5),C.dark,0,1.62,0);
@@ -922,7 +932,8 @@ function drawTag(u,k){const o=FO.get(u),f=FU(u);if(!o||!o.tagT||!f)return;const 
 const refreshTags=()=>shelves().forEach(f=>f.c.forEach((_,k)=>drawTag(f.u,k)));
 const canPut=(f,k,H)=>{const c=f&&f.c[k];return !!f&&!!H&&H.kind==='tray'&&k<f.c.length&&(!c||(c.id===H.id&&c.mat===H.mat&&c.n<capOf(c.id)))};
 function putOne(f,k,H){let c=f.c[k];if(!c)c=f.c[k]={id:H.id,mat:H.mat,n:0};c.n++;H.n--}
-const attract=()=>1+(S.up.ads?.2:0)+(S.up.ads2?.2:0)+(S.up.ads3?.3:0)+(S.up.ads4?.4:0)+DECO.reduce((a,d)=>a+(S.deco[d.id]?d.bonus:0),0)+S.furn.reduce((a,f)=>a+(FT[f.type].bonus||0),0);
+const plN=id=>MI[id].n+(S.up.plate?1:0)+(S.up.plate2?1:0);
+const attract=()=>1+(S.up.music?.1:0)+(S.up.parking?.15:0)+(S.up.vitro?.25:0)+(S.up.ads?.2:0)+(S.up.ads2?.2:0)+(S.up.ads3?.3:0)+(S.up.ads4?.4:0)+DECO.reduce((a,d)=>a+(S.deco[d.id]?d.bonus:0),0)+S.furn.reduce((a,f)=>a+(FT[f.type].bonus||0),0);
 /* petites animations : objets qui volent vers le rayon, rebonds, apparitions */
 const flyers=[],pops=[];
 function popIn(o,d=.3){if(!o||pops.some(p=>p.o===o))return;const s=o.scale.clone();o.scale.multiplyScalar(.01);pops.push({o,s,t:0,d,k:'in'})}
@@ -995,7 +1006,7 @@ const mystT=ctex(128,128,(x,w,h)=>{x.fillStyle='#6a4c93';x.fillRect(0,0,w,h);x.s
 const furnLabT=ctex(256,128,(x,w,h)=>{x.fillStyle='#2f6f73';x.fillRect(0,0,w,h);txt(x,'MEUBLE',w/2,h/2+4,'700 54px Fredoka, sans-serif','#fff')});
 const prnLabT=ctex(256,128,(x,w,h)=>{x.fillStyle='#1b1b1f';x.fillRect(0,0,w,h);txt(x,'IMPRIMANTE 3D',w/2,h/2+4,'700 34px Fredoka, sans-serif','#ffbe0b')});
 const filLabM=new THREE.MeshStandardMaterial({map:filLabT,roughness:.6}),mystM=new THREE.MeshStandardMaterial({map:mystT,roughness:.6}),furnLabM=new THREE.MeshStandardMaterial({map:furnLabT,roughness:.6}),prnLabM=new THREE.MeshStandardMaterial({map:prnLabT,roughness:.6});
-const FBOX={shelf2:[1.1,.22,.6],shelf3:[1.2,.26,.62],paint:[1.1,.25,.7],promo:[.8,.3,.8],plant:[.5,.5,.5],statue:[.9,.8,.9],caisse:[1.1,.4,.7],sofa:[1.2,.35,.6],distrib:[.7,.9,.6],arcade:[.7,.9,.7],vitrine:[1,.45,.6]};
+const FBOX={shelf2:[1.1,.22,.6],shelf3:[1.2,.26,.62],paint:[1.1,.25,.7],promo:[.8,.3,.8],plant:[.5,.5,.5],statue:[.9,.8,.9],caisse:[1.1,.4,.7],sofa:[1.2,.35,.6],distrib:[.7,.9,.6],arcade:[.7,.9,.7],vitrine:[1,.45,.6],aqua:[1,.5,.6],bonbon:[.4,.5,.4],lamp:[.4,1,.4],trophy:[.9,.4,.6],photo:[1,.9,.9]};
 const boxDims=r=>r.kind==='tray'?[.5,.18,.36]:r.kind==='myst'?[.36,.36,.36]:r.kind==='printer'?[.7,.7,.66]:r.kind==='furn'?(FBOX[r.ft]||[.9,.4,.7]):r.g>=100000?[.66,.66,.6]:r.g>=20000?[.6,.5,.52]:r.g>1000?[.6,.42,.5]:[.45,.32,.45];
 const boxH=r=>boxDims(r)[1];
 function boxMesh(r,withHit){const g=new THREE.Group(),[w,h,d]=boxDims(r);
@@ -1146,7 +1157,7 @@ function launch(i,id,k){const m=MI[id],pr=S.printers[i],canFail=!S.up.sensor&&!p
 function startPrint(i,id){const m=MI[id],k=S.sel,pr=S.printers[i];if(!m||!pr||pr.job||!S.lic[id])return;
  if(!hasFil(k,m.g)){sfx.err();return toast(isSp(k)?'Pas assez de '+spOf(k).name.toLowerCase():'Plus assez de PLA : commande une bobine sur l’ordinateur')}
  launch(i,id,k);closePanel();goal('print');sfx.pick();save()}
-function takePlate(i){const pr=S.printers[i],j=pr&&pr.job;if(!j||j.p<1||j.fail)return;const n=MI[j.id].n,H=S.held;
+function takePlate(i){const pr=S.printers[i],j=pr&&pr.job;if(!j||j.p<1||j.fail)return;const n=plN(j.id),H=S.held;
  if(!bagIn({kind:'tray',id:j.id,mat:j.mat,n}))return toast(isT(H)?'Tu portes déjà '+BAGMAX+' sortes d’articles':'Tes mains sont pleines');pr.job=null;renderHeld();sfx.pick();save()}
 function cleanPlate(i){const pr=S.printers[i];if(!pr||!pr.job||!pr.job.fail)return;pr.job=null;toast('Plateau nettoyé. Relance une impression !');sfx.place();save()}
 function placeOne(u,k,quiet){const f=FU(u);if(!canPut(f,k,S.held))return false;const id=S.held.id,m=S.held.mat,v0=quiet?0:compVis(u,k);putOne(f,k,S.held);if(S.held.n<=0)S.held=null;
@@ -1369,7 +1380,7 @@ function moveE(e,dt){if(e.path.length){stepTo(e,dt,2);animWalk(e,dt,true)}else a
 function goHome(e){if(Math.hypot(e.g.position.x-e.d.home[0],e.g.position.z-e.d.home[1])>.3)e.path=nav(e.g.position,e.d.home);else e.g.rotation.y=angLerp(e.g.rotation.y,e.d.homeR,.2)}
 function findCompFor(H){for(const f of shelves())for(let k=0;k<f.c.length;k++)if(f.c[k]&&canPut(f,k,H))return{u:f.u,k};for(const f of shelves())for(let k=0;k<f.c.length;k++)if(!f.c[k])return{u:f.u,k};return null}
 const ordFor=(id,mat)=>S.orders.find(o=>o.m===id&&o.mat===mat);
-function orderNeed(o){let n=o.n;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&j.id===o.m&&j.mat===o.mat)n-=MI[j.id].n}for(const e of workers()){const t=e&&e.hold;if(t&&t.id===o.m&&t.mat===o.mat)n-=t.n}const H=S.held;if(H&&H.kind==='tray'&&H.id===o.m&&H.mat===o.mat)n-=H.n;return n}
+function orderNeed(o){let n=o.n;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&j.id===o.m&&j.mat===o.mat)n-=plN(j.id)}for(const e of workers()){const t=e&&e.hold;if(t&&t.id===o.m&&t.mat===o.mat)n-=t.n}const H=S.held;if(H&&H.kind==='tray'&&H.id===o.m&&H.mat===o.mat)n-=H.n;return n}
 function staffDeliver(e,o){const H=e.hold;if(!o||!H||H.id!==o.m||H.mat!==o.mat||H.n<o.n)return false;H.n-=o.n;if(H.n<=0)e.hold=null;setStaffHold(e);S.orders=S.orders.filter(x=>x!==o);
  S.money+=o.reward;S.stats.ord++;S.stats.ca+=o.reward;S.xp+=xpOf(o.reward);S.today.ca+=o.reward;S.today.ord=(S.today.ord||0)+1;drawBoard();floatText(4.6,2.25,.3,'+'+eur(o.reward),'gold');sfx.cash();bubble(e,'Commande livrée ! 📋','good');toast(`${e.d.name} a livré une commande client : +${eur(o.reward)}`,'gold');checkLevel();save();return true}
 let workRes={},boxRes=new Set();const RACKP=T(3.95,-7.3);
@@ -1382,7 +1393,7 @@ function haul(e,b){boxRes.add(b);e.target=b;const p=e.g.position;
 function releaseE(e){if(e.st==='toPrinter'||e.st==='take')staffRes[e.target]=0;if(e.st==='go'||e.st==='work')workRes[e.target]=0;if(e.st==='toBox'&&e.target)boxRes.delete(e.target);e.st='idle';e.t=0}
 function goTake(e,i){staffRes[i]=1;e.target=i;e.path=nav(e.g.position,PST(i));e.st='toPrinter'}
 function shelfRoom(id,mat){let r=0;for(const f of shelves())for(const c of f.c){if(!c)r+=capOf(id);else if(c.id===id&&c.mat===mat)r+=Math.max(0,capOf(id)-c.n)}return r}
-function pendingN(){let n=0;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&!ordFor(j.id,j.mat))n+=MI[j.id].n}for(const e of workers())if(e&&e.hold&&!ordFor(e.hold.id,e.hold.mat))n+=e.hold.n;return n}
+function pendingN(){let n=0;for(const p of S.printers){const j=p&&p.job;if(j&&!j.fail&&!ordFor(j.id,j.mat))n+=plN(j.id)}for(const e of workers())if(e&&e.hold&&!ordFor(e.hold.id,e.hold.mat))n+=e.hold.n;return n}
 const canStock=pl=>!!pl&&(pl.ord||pendingN()+MI[pl.id].n<=shelfRoom(pl.id,pl.mat));
 const stockPlan=p=>{const pl=inesPlan(p);return canStock(pl)?pl:null};
 function startWork(e){const i=S.printers.findIndex((p,n)=>p&&!p.job&&!workRes[n]&&stockPlan(p));if(i<0)return false;workRes[i]=1;e.target=i;e.act='start';e.path=nav(e.g.position,PST(i));e.st='go';return true}
@@ -1405,7 +1416,7 @@ function updWorker(e,dt){if(moveE(e,dt))return;e.t-=dt;if(e.t>0)return;
    if(fb)return haul(e,fb);
    goHome(e);break}
   case 'toPrinter':e.g.rotation.y=PS[e.target].r+Math.PI;e.st='take';e.t=.6;break;
-  case 'take':{const i=e.target,p=S.printers[i],j=p&&p.job;staffRes[i]=0;if(j&&j.p>=1&&!j.fail&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=MI[j.id].n;if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e);const pl=!workRes[i]&&stockPlan(p);if(pl){launch(i,pl.id,pl.mat);bubble(e,pl.ord?'Commande client en priorité 📋':'Plateau récupéré, c’est relancé !','good')}}e.st='idle';e.t=.2;break}
+  case 'take':{const i=e.target,p=S.printers[i],j=p&&p.job;staffRes[i]=0;if(j&&j.p>=1&&!j.fail&&(!e.hold||(e.hold.id===j.id&&e.hold.mat===j.mat))){const n=plN(j.id);if(e.hold)e.hold.n+=n;else e.hold={kind:'tray',id:j.id,mat:j.mat,n};p.job=null;setStaffHold(e);const pl=!workRes[i]&&stockPlan(p);if(pl){launch(i,pl.id,pl.mat);bubble(e,pl.ord?'Commande client en priorité 📋':'Plateau récupéré, c’est relancé !','good')}}e.st='idle';e.t=.2;break}
   case 'toBox':{const r=e.target,i=S.boxes.indexOf(r),p=e.g.position;boxRes.delete(r);if(i<0){e.st='idle';e.t=.2;break}e.g.rotation.y=Math.atan2(r.x-p.x,r.z-p.z);S.boxes.splice(i,1);buildBoxes();if(r.kind==='myst')e.box={kind:'myst'};else{S.fil+=r.g;e.box={kind:'fil',g:r.g}}save();setStaffHold(e);sfx.pick();e.path=p.z>4.8?[D_OUT,D_IN,...nav(D_IN,RACKP)]:nav(p,RACKP);e.st='toRack';break}
   case 'toRack':{e.g.rotation.y=Math.PI/2;if(e.box){if(e.box.kind==='myst'){const sp=rollMyst();bubble(e,`Bobine mystère : ${sp.name} ✨`,'good');toast(`${e.d.name} a ouvert une bobine mystère : ${sp.name} (+${mystG()} g, ×${fr(sp.mult)})`,'gold')}else{renderRack();bubble(e,`+${fmtG(e.box.g)} de PLA rangé`,'good')}e.box=null;setStaffHold(e);sfx.place();save()}e.st='idle';e.t=.4;break}
   case 'toBoard':e.g.rotation.y=Math.PI/2;e.st='deliver';e.t=.5;break;
@@ -1480,6 +1491,11 @@ const UPS=[
  {id:'lucky',name:'Trèfle porte-bonheur',desc:()=>'Les bobines mystère tombent plus souvent sur les filaments rares.',cost:()=>150000,lvl:()=>18,done:()=>!!S.up.lucky,buy:()=>{S.up.lucky=true}},
  {id:'myst2',name:'Fournisseur spécial',desc:()=>'Chaque bobine mystère donne 500 g au lieu de 250 g.',cost:()=>200000,lvl:()=>19,done:()=>!!S.up.myst2,buy:()=>{S.up.myst2=true}},
  {id:'ads4',name:'Influenceur célèbre',desc:()=>'+40 % de clients.',cost:()=>300000,lvl:()=>20,done:()=>!!S.up.ads4,buy:()=>{S.up.ads4=true}},
+ {id:'music',name:'Musique d’ambiance',desc:()=>'Une playlist chill dans la boutique : +10 % de clients.',cost:()=>8000,lvl:()=>2,done:()=>!!S.up.music,buy:()=>{S.up.music=true}},
+ {id:'plate',name:'Plateaux XL',desc:()=>'Chaque impression donne 1 objet de plus.',cost:()=>45000,lvl:()=>5,done:()=>!!S.up.plate,buy:()=>{S.up.plate=true}},
+ {id:'parking',name:'Parking clients',desc:()=>'Les clients viennent en voiture : +15 % de clients.',cost:()=>120000,lvl:()=>9,done:()=>!!S.up.parking,buy:()=>{S.up.parking=true}},
+ {id:'plate2',name:'Plateaux XXL',desc:()=>'Chaque impression donne encore 1 objet de plus.',cost:()=>180000,lvl:()=>14,done:()=>!!S.up.plate2,buy:()=>{S.up.plate2=true}},
+ {id:'vitro',name:'Grande vitrine sur rue',desc:()=>'Les passants voient tout : +25 % de clients.',cost:()=>400000,lvl:()=>24,done:()=>!!S.up.vitro,buy:()=>{S.up.vitro=true}},
  {id:'bail',name:'Bail négocié',desc:()=>'Le loyer baisse de 30 %.',cost:()=>250000,lvl:()=>22,done:()=>!!S.up.bail,buy:()=>{S.up.bail=true}}];
 UPS.sort((a,b)=>a.lvl()-b.lvl());
 const oPrice=o=>o.kind==='fil'?Math.round(o.price*(S.up.xl?.75:1)*(S.up.xl2?.75:1)/10)*10:o.price;
