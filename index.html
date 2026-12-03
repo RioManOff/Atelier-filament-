@@ -1097,7 +1097,8 @@ function modal(html,cls){const c=$('#modalC');c.className='card'+(cls?' '+cls:''
 let startNew=false;
 $('#modalC').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||performance.now()-lastTap<350)return;audio();const m=b.dataset.m,inp=$('#shopName');if(inp&&(m==='start'||m==='rename'))setName(inp.value);
  $('#modal').classList.remove('open');paused=false;last=performance.now();busy();
- if(m==='start'){hintOn();banner('Jour '+S.day,startNew?'Bienvenue chez '+S.name+' !':'Bon retour !')}
+ if(m==='start'){hintOn();banner('Jour '+S.day,startNew?'Bienvenue chez '+S.name+' !':'Bon retour !');if(S.autoDay&&!S.open&&!(S.dayOn&&S.clock>=DAY_END))toggleSign()}
+ if(m==='next'&&S.autoDay&&!S.open)toggleSign();
  if(m==='next')banner('Jour '+S.day,rnd(['Bonne journée !','C’est parti !','Au boulot !']));
  if(m==='rename'&&panelKind==='menu')openMenu()});
 $('#modalC').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('#modalC [data-m]');if(b){e.preventDefault();lastTap=0;b.click()}}});
@@ -1594,7 +1595,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='cashReset'){given=[];return updCash()}
  if(a==='cashOk')return cashOk();
  if(a==='music'){S.music=!S.music;audio();save();return openMenu()}
- if(a==='autoday'){S.autoDay=!S.autoDay;save();return openMenu()}
+ if(a==='autoday'){S.autoDay=!S.autoDay;if(S.autoDay&&!S.open&&!(S.dayOn&&S.clock>=DAY_END))toggleSign();save();return openMenu()}
  if(a==='gfx'){S.gfx=S.gfx==='rapide'?'beau':'rapide';S.gfxAuto=1;applyGfx();save();return openMenu()}
  if(a==='rename')return modal(`<h2>Nom de ta boutique</h2><label class="fld"><span>Nouveau nom</span><input id="shopName" maxlength="22" value="${esc(S.name)}" autocomplete="off" enterkeyhint="done"></label><button class="big" data-m="rename">Valider</button>`);
  if(a==='sound'){S.sound=!S.sound;save();return openMenu()}
