@@ -228,6 +228,7 @@ button.row:active{border-color:var(--acc);transform:scale(.99)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+window.addEventListener('error',e=>{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#c1121f;color:#fff;font:14px sans-serif;padding:10px;border-radius:10px';document.body.appendChild(d)}d.textContent='Erreur : '+e.message+' (ligne '+e.lineno+') — fais une capture et envoie-la';});
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s);
@@ -393,6 +394,7 @@ const ovl=(a,b)=>a[0]<b[1]&&a[1]>b[0]&&a[2]<b[3]&&a[3]>b[2];
 {const CP=THREE.Color.prototype,sh=CP.setHex,ss=CP.setStyle;CP.setHex=function(h){sh.call(this,h);return this.convertSRGBToLinear()};CP.setStyle=function(s){ss.call(this,s);if(/^#/.test(s))this.convertSRGBToLinear();return this}}
 const cv=$('#c');
 let R;try{R=new THREE.WebGLRenderer({antialias:true,canvas:cv,powerPreference:'high-performance'})}catch(e){return fail('Ton appareil n’arrive pas à afficher la 3D (WebGL indisponible).')}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{save()}catch(_){}setTimeout(()=>location.reload(),300)});
 const DPR=window.devicePixelRatio||1,GFX={hi:true};
 R.setPixelRatio(Math.min(DPR,1.6));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;
