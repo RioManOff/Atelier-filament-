@@ -988,8 +988,8 @@ const mystT=ctex(128,128,(x,w,h)=>{x.fillStyle='#6a4c93';x.fillRect(0,0,w,h);x.s
 const furnLabT=ctex(256,128,(x,w,h)=>{x.fillStyle='#2f6f73';x.fillRect(0,0,w,h);txt(x,'MEUBLE',w/2,h/2+4,'700 54px Fredoka, sans-serif','#fff')});
 const prnLabT=ctex(256,128,(x,w,h)=>{x.fillStyle='#1b1b1f';x.fillRect(0,0,w,h);txt(x,'IMPRIMANTE 3D',w/2,h/2+4,'700 34px Fredoka, sans-serif','#ffbe0b')});
 const filLabM=new THREE.MeshStandardMaterial({map:filLabT,roughness:.6}),mystM=new THREE.MeshStandardMaterial({map:mystT,roughness:.6}),furnLabM=new THREE.MeshStandardMaterial({map:furnLabT,roughness:.6}),prnLabM=new THREE.MeshStandardMaterial({map:prnLabT,roughness:.6});
-const FBOX={shelf2:[1.1,.22,.6],shelf3:[1.2,.26,.62],paint:[1.1,.25,.7],promo:[.8,.3,.8],plant:[.5,.5,.5],statue:[.9,.8,.9]};
-const boxDims=r=>r.kind==='tray'?[.5,.18,.36]:r.kind==='myst'?[.36,.36,.36]:r.kind==='printer'?[.7,.7,.66]:r.kind==='furn'?FBOX[r.ft]:r.g>=100000?[.66,.66,.6]:r.g>=20000?[.6,.5,.52]:r.g>1000?[.6,.42,.5]:[.45,.32,.45];
+const FBOX={shelf2:[1.1,.22,.6],shelf3:[1.2,.26,.62],paint:[1.1,.25,.7],promo:[.8,.3,.8],plant:[.5,.5,.5],statue:[.9,.8,.9],caisse:[1.1,.4,.7],sofa:[1.2,.35,.6],distrib:[.7,.9,.6],arcade:[.7,.9,.7],vitrine:[1,.45,.6]};
+const boxDims=r=>r.kind==='tray'?[.5,.18,.36]:r.kind==='myst'?[.36,.36,.36]:r.kind==='printer'?[.7,.7,.66]:r.kind==='furn'?(FBOX[r.ft]||[.9,.4,.7]):r.g>=100000?[.66,.66,.6]:r.g>=20000?[.6,.5,.52]:r.g>1000?[.6,.42,.5]:[.45,.32,.45];
 const boxH=r=>boxDims(r)[1];
 function boxMesh(r,withHit){const g=new THREE.Group(),[w,h,d]=boxDims(r);
  if(r.kind==='tray'){g.add(mk(B(.5,.04,.36),C.teal,0,.02,0));for(const [x,z,ww,dd] of [[0,.17,.5,.02],[0,-.17,.5,.02],[.24,0,.02,.36],[-.24,0,.02,.36]])g.add(mk(B(ww,.1,dd),C.teal,x,.07,z));
