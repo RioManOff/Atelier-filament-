@@ -60,6 +60,7 @@ svg{display:block}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe3ef);box-shadow:0 4px 10px rgba(0,0,0,.3)}
 #hint{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));max-width:52vw;color:#fff;font-weight:800;font-size:13px;pointer-events:none;background:var(--glass2);border-radius:12px;padding:8px 12px;transition:opacity .6s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 /* ---------- boutons d’action ---------- */
+#swap{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 230px);z-index:3;width:68px;height:68px;border-radius:50%;background:var(--glass);border:2px solid rgba(255,255,255,.25);color:#fff;font:600 24px/1 Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#swap span{font-size:11px}#swap.hide{display:none}
 #sprint{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);z-index:3;width:68px;height:68px;border-radius:50%;background:var(--glass);border:2px solid rgba(255,255,255,.25);color:#fff;font:600 24px/1 Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.3)}#sprint span{font-size:11px;letter-spacing:.02em}#sprint.on{background:radial-gradient(circle at 35% 28%,var(--acc2),var(--acc) 60%,#e9521f);border-color:rgba(255,255,255,.5);box-shadow:0 0 0 4px rgba(255,107,61,.3),0 6px 18px rgba(210,74,31,.45)}body.busy #sprint{display:none}
 #btns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:3}
 #b1{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 28%,var(--acc2),var(--acc) 55%,#e9521f);color:#fff;font:600 15px/1.1 Fredoka,sans-serif;box-shadow:0 6px 0 var(--accd),0 10px 24px rgba(210,74,31,.45),inset 0 0 0 4px rgba(255,255,255,.25);padding:10px;text-wrap:balance;text-shadow:0 1px 0 rgba(0,0,0,.18)}
@@ -221,6 +222,7 @@ button.row:active{border-color:var(--acc);transform:scale(.99)}
 <div id="cross"><i></i><span id="prompt"></span></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="hint"></div><div id="garrow"><i></i></div>
+<button id="swap" class="hide" aria-label="Changer d’article">🔄<span>1/1</span></button>
 <button id="sprint" aria-pressed="false" aria-label="Courir">🏃<span>Courir</span></button>
 <div id="btns"><button id="b3"></button><button id="b2"></button><button id="b1"></button></div>
 <div id="panel" role="dialog" aria-labelledby="pT"><header><h3 id="pT"></h3><button id="pX" aria-label="Fermer">×</button></header><div id="pTabs"></div><div id="pB"></div></div>
@@ -1013,7 +1015,10 @@ function buildBoxes(nNew){settleBoxes();BOXO.forEach(o=>scene.remove(o.g));FALL=
 const handM=mat('#f1c7a3',{roughness:.6}),sleeveM=mat('#ff5d3a',{roughness:.7});
 const heldG=new THREE.Group();heldG.rotation.y=-.4;cam.add(heldG);
 const heldName=H=>H.kind==='tray'?`${MI[H.id].name} ${matName(H.mat)} ×${H.n}`:H.kind==='fil'?`carton de PLA ${fmtG(H.g)}`:H.kind==='myst'?'bobine mystère':H.kind==='printer'?'carton : '+prnOf({m:H.pm}).name.toLowerCase():'carton : '+FT[H.ft].name.toLowerCase();
-function renderHeld(){while(heldG.children.length)heldG.remove(heldG.children[0]);const H=S.held;
+const BAGMAX=5,isT=x=>x&&x.kind==='tray';
+function bagIn(nw){const H=S.held;if(!H){S.held=nw;return true}if(isT(H)&&H.id===nw.id&&H.mat===nw.mat){H.n+=nw.n;return true}if(!isT(H))return false;S.bag=S.bag||[];const same=S.bag.find(b=>b.id===nw.id&&b.mat===nw.mat);if(same){same.n+=nw.n;return true}if(S.bag.length+1>=BAGMAX)return false;S.bag.unshift(H);S.held=nw;return true}
+function renderHeld(){if(!S.held&&S.bag&&S.bag.length)S.held=S.bag.shift();const sw=$('#swap'),nb=(S.bag||[]).length;if(sw){sw.classList.toggle('hide',!nb||!isT(S.held));sw.querySelector('span').textContent=(nb+1)+' sortes'}
+ while(heldG.children.length)heldG.remove(heldG.children[0]);const H=S.held;
  if(H){const m=boxMesh(H,false),[w,h,d]=boxDims(H),sc=(H.kind==='tray'?.8:H.kind==='fil'||H.kind==='myst'?.62:.46/Math.max(w,d))*(cam.aspect<1?.78:1);m.scale.setScalar(sc);m.traverse(o=>{if(o.isMesh)o.castShadow=false});heldG.add(m);
   const hw=w*sc/2+.014,hy=Math.min(h*sc*.45,.1);for(const s of [-1,1]){const hd=mk(SPH(.045,12,10),handM,s*hw,hy,.03,false);hd.scale.set(.8,1.15,1.3);heldG.add(hd);const sl=mk(CY(.05,.062,.36,12),sleeveM,s*(hw+.03),hy-.17,.15,false);sl.rotation.set(-.75,0,s*.35);heldG.add(sl)}}
  const el=$('#heldUI');if(H){el.textContent='Dans tes mains : '+heldName(H);el.style.display='block'}else el.style.display='none'}
@@ -1139,13 +1144,12 @@ function startPrint(i,id){const m=MI[id],k=S.sel,pr=S.printers[i];if(!m||!pr||pr
  if(!hasFil(k,m.g)){sfx.err();return toast(isSp(k)?'Pas assez de '+spOf(k).name.toLowerCase():'Plus assez de PLA : commande une bobine sur l’ordinateur')}
  launch(i,id,k);closePanel();goal('print');sfx.pick();save()}
 function takePlate(i){const pr=S.printers[i],j=pr&&pr.job;if(!j||j.p<1||j.fail)return;const n=MI[j.id].n,H=S.held;
- if(H&&!(H.kind==='tray'&&H.id===j.id&&H.mat===j.mat))return toast('Tes mains sont pleines');
- if(H)H.n+=n;else S.held={kind:'tray',id:j.id,mat:j.mat,n};pr.job=null;renderHeld();sfx.pick();save()}
+ if(!bagIn({kind:'tray',id:j.id,mat:j.mat,n}))return toast(isT(H)?'Tu portes déjà '+BAGMAX+' sortes d’articles':'Tes mains sont pleines');pr.job=null;renderHeld();sfx.pick();save()}
 function cleanPlate(i){const pr=S.printers[i];if(!pr||!pr.job||!pr.job.fail)return;pr.job=null;toast('Plateau nettoyé. Relance une impression !');sfx.place();save()}
 function placeOne(u,k,quiet){const f=FU(u);if(!canPut(f,k,S.held))return false;const id=S.held.id,m=S.held.mat,v0=quiet?0:compVis(u,k);putOne(f,k,S.held);if(S.held.n<=0)S.held=null;
  if(!quiet){launchFly(u,k,id,m,v0,1);drawTag(u,k);renderHeld();sfx.place();goal('stock')}return true}
 function placeAll(u,k){const H=S.held;if(!H||H.kind!=='tray')return;const id=H.id,m=H.mat,v0=compVis(u,k);let n=0;while(placeOne(u,k,true))n++;if(n){launchFly(u,k,id,m,v0,n);drawTag(u,k);renderHeld();sfx.place();goal('stock')}}
-function takeBack(u,k){const f=FU(u),c=f&&f.c[k];if(!c||S.held)return;c.n--;S.held={kind:'tray',id:c.id,mat:c.mat,n:1};if(c.n<=0)f.c[k]=null;renderComp(u,k);drawTag(u,k);renderHeld();sfx.pick()}
+function takeBack(u,k){const f=FU(u),c=f&&f.c[k];if(!c||!bagIn({kind:'tray',id:c.id,mat:c.mat,n:1}))return;c.n--;if(c.n<=0)f.c[k]=null;renderComp(u,k);drawTag(u,k);renderHeld();sfx.pick()}
 function pickBox(r){if(S.held)return toast('Tes mains sont pleines');const i=S.boxes.indexOf(r);if(i<0)return;S.boxes.splice(i,1);const{x,y,z,ry,...rest}=r;S.held=rest;buildBoxes();renderHeld();sfx.pick();
  if(rest.kind==='myst')goal('box');if(rest.kind==='furn')tip('place','Vise le sol dans la boutique : le fantôme vert montre où ton meuble sera posé.');if(rest.kind==='printer'){if(SLOTI.some(i=>!S.printers[i]&&slotOpen(i)))tip('slot','Va à l’établi du fond : les emplacements libres sont en vert.');else tip('replace','Plus d’emplacement libre : vise une imprimante plus lente pour la remplacer.')}save()}
 function dropHeld(){const H=S.held;if(!H)return;let x=P.x-Math.sin(P.yaw)*.85,z=P.z-Math.cos(P.yaw)*.85;
@@ -1655,11 +1659,11 @@ function ctx(tg){const H=S.held,r={p:null,s:null,t:null};
    if(!j){r.p={l:'Imprimer',f:()=>openPrint(tg.i)};if(!H&&S.printers.filter(Boolean).length>1)r.s={l:`Vendre · +${eur(prnOf(pr).cost/2)}`,f:()=>sellPrinter(tg.i)}}
    else if(j.fail)r.p={l:'Nettoyer le plateau',f:()=>cleanPlate(tg.i)};
    else if(j.p<1)r.p={l:`Impression ${Math.floor(j.p*100)} %`,dis:1};
-   else if(!H||(H.kind==='tray'&&H.id===j.id&&H.mat===j.mat))r.p={l:H?'Ajouter au bac':'Prendre le plateau',f:()=>takePlate(tg.i)};
+   else if(!H||isT(H))r.p={l:H?'Prendre aussi le plateau':'Prendre le plateau',f:()=>takePlate(tg.i)};
    else r.p={l:'Mains pleines',dis:1};break}
   case 'slot':if(H&&H.kind==='printer')r.p={l:'Installer ici',f:()=>installPrinter(tg.i)};break;
   case 'comp':{const f=FU(tg.u);if(!f)break;const c=f.c[tg.k];
-   if(H&&H.kind==='tray'){if(canPut(f,tg.k,H)){r.p={l:'Poser 1',f:()=>placeOne(tg.u,tg.k)};r.s={l:'Tout poser',f:()=>placeAll(tg.u,tg.k)}}else r.p={l:c&&c.id===H.id&&c.mat===H.mat?'Rayon plein':'Autre objet ici',dis:1}}
+   if(H&&H.kind==='tray'){if(canPut(f,tg.k,H)){r.p={l:'Poser 1',f:()=>placeOne(tg.u,tg.k)};r.s={l:'Tout poser',f:()=>placeAll(tg.u,tg.k)}}else r.p={l:c&&c.id===H.id&&c.mat===H.mat?'Rayon plein':'Autre objet ici',dis:1};if(c)r.t={l:'Reprendre 1',f:()=>takeBack(tg.u,tg.k)}}
    else if(!H){r.p=c?{l:'Reprendre 1',f:()=>takeBack(tg.u,tg.k)}:{l:'Rayon vide',dis:1};r.s={l:'Déplacer l’étagère',f:()=>pickFurn(tg.u)};if(f.c.every(x=>!x)&&shelves().length>1)r.t={l:`Vendre · +${eur(FT[f.type].cost/2)}`,f:()=>sellFurn(tg.u)}}
    else r.p={l:'Mains pleines',dis:1};break}
   case 'furn':{const f=FU(tg.u);if(!f)break;r.p=H?{l:'Mains pleines',dis:1}:{l:'Déplacer',f:()=>pickFurn(tg.u)};if(!H)r.s={l:`Vendre · +${eur(FT[f.type].cost/2)}`,f:()=>sellFurn(tg.u)};break}
@@ -1684,6 +1688,7 @@ function doP(){if(actP&&!actP.dis&&actP.f){auto=null;actP.f()}}
 function doS(){if(actS&&actS.f){auto=null;actS.f()}}
 function doT(){if(actT&&actT.f){auto=null;actT.f()}}
 $('#b1').addEventListener('click',()=>{audio();doP()});
+$('#swap').addEventListener('click',e=>{e.stopPropagation();if(!S.bag||!S.bag.length||!isT(S.held))return;S.bag.push(S.held);S.held=S.bag.shift();renderHeld();sfx.pick();const m=MI[S.held.id];toast('En main : '+(m?m.name:'article')+' ×'+S.held.n);save()});
 $('#sprint').addEventListener('click',()=>{sprintOn=!sprintOn;$('#sprint').classList.toggle('on',sprintOn);$('#sprint').setAttribute('aria-pressed',sprintOn);sfx.key()});
 // ===== manette =====
 let padPrev=[],padSeen=false;
