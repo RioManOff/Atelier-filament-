@@ -1615,7 +1615,7 @@ function openPhone(){phoneMode=true;const apps=PCT.map(x=>{const ic=x[1].split('
 $('#phoneB').addEventListener('click',()=>{audio();resetArm=false;if(panelKind==='phone'||(panelKind==='pc'&&phoneMode))closePanel();else openPhone()});
 function openMenu(){showPanel('menu','Menu',`<div class="row"><b>Se déplacer</b><span>${isTouch?'Pouce gauche : marcher. Bouton 🏃 : courir. Glisse à droite : regarder. Manette Bluetooth possible : stick gauche marcher, A agir, LB courir. Touche le sol pour y aller, touche un objet pour aller l’utiliser.':'ZQSD ou flèches : marcher, Maj ou bouton 🏃 : courir. Manette : stick gauche marcher, stick droit regarder, A agir, X et Y autres actions, B fermer, LB courir, RB tourner, Start menu. Clic-glisser : regarder. Clic sur le sol : y aller. E : agir, F : action secondaire, R : tourner un meuble.'}</span></div>
  <div class="row"><b>Le principe</b><span>Imprime des objets, range-les en rayon, règle tes prix, encaisse tes clients. Chaque client a un budget qui monte avec ton niveau. Achète des meubles et embauche des employés sur l’ordinateur. Chaque soir, des factures arrivent : paie-les à temps.</span></div>
- ${MP.role?`<div class="row"><b>Coop ${MP.role==='host'?'(tu héberges)':'(boutique partagée)'}</b><span>${MP.role==='host'?'Code à donner : <b style="font-size:20px">'+MP.code+'</b> · '+(MP.conn?'ton ami est connecté ✅':'en attente de ton ami…'):'Vous jouez ensemble dans la même boutique, avec les mêmes droits.'}</span></div><button class="row" data-a="coopleave"><b>Quitter la coop</b><em>${MP.role==='host'?'Arrêter':'Revenir à ma boutique'}</em></button>`:`<button class="row" data-a="coophost"><b>👥 Coop : inviter un ami</b><em>Créer un code</em></button><button class="row" data-a="coopjoin"><b>👥 Coop : rejoindre un ami</b><em>Entrer un code</em></button>`}
+ ${MP.role?`<div class="row"><b>Coop ${MP.role==='host'?'(tu héberges)':'(boutique partagée)'}</b><span>${MP.role==='host'?'Code à donner : <b style="font-size:20px">'+MP.code+'</b> · '+(MP.conn?'ton ami est connecté ✅':'en attente de ton ami…'):'Vous jouez ensemble dans la même boutique, avec les mêmes droits.'}</span></div>${MP.conn?'<button class="row" data-a="virui"><b>💸 Virement entre boutiques</b><em>Envoyer ou demander de l’argent</em></button>':''}<button class="row" data-a="coopleave"><b>Quitter la coop</b><em>${MP.role==='host'?'Arrêter':'Revenir à ma boutique'}</em></button>`:`<button class="row" data-a="coophost"><b>👥 Coop : inviter un ami</b><em>Créer un code</em></button><button class="row" data-a="coopjoin"><b>👥 Coop : rejoindre un ami</b><em>Entrer un code</em></button>`}
  <button class="row" data-a="rename"><b>Nom de la boutique</b><em class="nm">${esc(S.name)}</em></button>
  <button class="row" data-a="music"><b>Musique</b><em>${S.music?'Activée':'Coupée'}</em></button>
  <button class="row" data-a="sound"><b>Bruitages</b><em>${S.sound?'Activés':'Coupés'}</em></button>
@@ -1625,12 +1625,12 @@ function openMenu(){showPanel('menu','Menu',`<div class="row"><b>Se déplacer</b
 $('#menuB').addEventListener('click',()=>{audio();resetArm=false;if(panelKind==='menu')closePanel();else openMenu()});
 function resetGame(){custs.forEach(c=>scene.remove(c.g));custs=[];allItems().forEach(i=>scene.remove(i.m,i.hit));REGM.clear();bubs.forEach(b=>b.el.remove());bubs=[];if(van){scene.remove(van.g);van=null}flyers.forEach(f=>scene.remove(f.me));flyers.length=0;floats.forEach(f=>f.el.remove());floats=[];
  S=fresh();Object.assign(P,S.pos);prevL=1;closePanel();buildAll();save();paused=true;startModal(false)}
-const GLOCAL=new Set(['tab','papp','phome','mat','music','sound','gfx','coophost','coopjoin','coopleave','coopgo','rename']);
+const GLOCAL=new Set(['tab','papp','phome','mat','music','sound','gfx','coophost','coopjoin','coopleave','coopgo','rename','virui','virsend','virpull']);
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||performance.now()-lastTap<350)return;
  if(MP.role==='guest'&&!GLOCAL.has(b.dataset.a)){if(b.dataset.a==='reset'){if(!resetArm){resetArm=true;return openMenu()}resetArm=false;mpSend({t:'reset'});return}if(b.dataset.a==='autoday'){mpSend({t:'autoday'});return}mpSend({t:'pa',ds:{...b.dataset},pp:panelPr,sel:S.sel});return}
  panelDo(b)});
 function panelDo(b){const a=b.dataset.a,id=b.dataset.id;
- if(a==='coophost')return mpHost();if(a==='coopjoin')return mpJoinUI();if(a==='coopgo')return mpJoin(($('#coopCode')||{}).value||'');if(a==='coopleave')return mpLeave();
+ if(a==='virui')return mpVirUI();if(a==='virsend'||a==='virpull')return mpVir(a==='virsend',($('#virA')||{}).value||'');if(a==='coophost')return mpHost();if(a==='coopjoin')return mpJoinUI();if(a==='coopgo')return mpJoin(($('#coopCode')||{}).value||'');if(a==='coopleave')return mpLeave();
  if(a==='tab')return openPC(b.dataset.t);if(a==='papp'){phoneMode=true;return openPC(b.dataset.t)}if(a==='phome')return openPhone();
  if(a==='order')return order(b.dataset.k);
  if(a==='buyf'){const d=FT[id];if(!d||S.money<d.cost||lvl()<d.lvl||countFurn(id)>=d.max)return;S.money-=d.cost;S.deliv.push({kind:'furn',ft:id,eta:(3+Math.random()*2)*(S.up.express?.35:1)});goal('furn');toast(d.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
@@ -1942,7 +1942,7 @@ function mpLib(){const U=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs
  return new Promise((ok,ko)=>{if(window.Peer)return ok();let i=0;const next=()=>{if(i>=U.length)return ko();const s=document.createElement('script');s.src=U[i++];s.onload=()=>window.Peer?ok():next();s.onerror=()=>{s.remove();next()};document.head.appendChild(s)};next()})}
 function mpSend(o){try{if(MP.conn&&MP.conn.open){MP.conn.send(o);return true}}catch(e){}return false}
 const MPP='atelierfil-',MPOPT={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
-const mpPing=m=>{if(m&&m.t==='ping'){mpSend({t:'pong'});return true}return !!m&&m.t==='pong'};
+const mpPing=m=>{if(m&&m.t==='ping'){MP.pm=m.b;mpSend({t:'pong'});return true}return !!m&&m.t==='pong'};
 function mpDropGuest(){if(!MP.conn)return;toast('Ton ami a quitté la coop');if(MP.av){scene.remove(MP.av);MP.av=null}if(MP.avLab){MP.avLab.remove();MP.avLab=null}MP.avT=null;MP.conn=null;MP.lostT=0;if(panelKind==='menu')openMenu()}
 async function mpHost(tries=0){try{await mpLib()}catch(e){return toast('Pas de connexion internet pour la coop')}
  if(MP.peer){try{MP.peer.destroy()}catch(e){}}
@@ -1979,6 +1979,20 @@ async function mpJoin(code,tries=0){code=String(code).replace(/\D/g,'');if(code.
   c.on('data',m=>{MP.idle=0;if(!mpPing(m))mpGuestMsg(m)});
   c.on('close',()=>lost('La coop est terminée'));c.on('error',()=>lost('Coop : lien interrompu'))})}
 function mpLeave(){MP.joined=0;if(MP.role==='guest'){try{MP.conn.close()}catch(e){}location.reload();return}try{MP.conn&&MP.conn.close();MP.peer&&MP.peer.destroy()}catch(e){}if(MP.av){scene.remove(MP.av);MP.av=null}if(MP.avLab){MP.avLab.remove();MP.avLab=null}MP.role=null;MP.conn=null;MP.peer=null;toast('Coop arrêtée');openMenu()}
+/* ----- virements : la boutique de l'hôte (S.money) et la boutique perso de l'invité (sa sauvegarde locale) ----- */
+function ownGet(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function myMoney(){if(MP.role==='guest'){const o=ownGet();return Math.floor(o&&o.money||0)}return Math.floor(S.money)}
+function addMine(a){if(MP.role==='guest'){const o=ownGet();if(!o)return false;o.money=(o.money||0)+a;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return false}return true}S.money+=a;save();hud();return true}
+function mpVirUI(){showPanel('menu','Virement entre boutiques',`<p class="note">Ma boutique : <b>${eur(myMoney())}</b> · Boutique de ton ami : <b>${MP.pm==null?'…':eur(MP.pm)}</b></p><label class="fld"><span>Montant</span><input id="virA" inputmode="numeric" autocomplete="off"></label><button class="row" data-a="virsend"><b>Envoyer →</b><em>vers la boutique de ton ami</em></button><button class="row" data-a="virpull"><b>← Demander</b><em>à la boutique de ton ami</em></button>`)}
+function mpVir(send,raw){const a=Math.floor(+String(raw).replace(/\s/g,'').replace(',','.'));if(!(a>0))return toast('Entre un montant');if(!MP.conn||!MP.conn.open)return toast('Ton ami n’est pas connecté');
+ if(send){if(a>myMoney())return toast('Pas assez d’argent dans ta boutique');if(!addMine(-a))return toast('Virement impossible');if(!mpSend({t:'vir',a})){addMine(a);return toast('Virement impossible : lien coupé')}toast('💸 '+eur(a)+' envoyés à la boutique de ton ami','gold')}
+ else{mpSend({t:'vir_pull',a});toast('Demande envoyée…')}
+ mpVirUI()}
+function mpVirMsg(m){const a=Math.floor(m.a);
+ if(m.t==='vir'){if(a>0&&addMine(a))toast('💸 +'+eur(a)+' reçus de la boutique de ton ami','gold');else mpSend({t:'vir_back',a});return true}
+ if(m.t==='vir_back'){if(a>0&&addMine(a))toast('Virement refusé : argent rendu','gold');return true}
+ if(m.t==='vir_pull'){if(!(a>0))return true;if(a>myMoney()){mpSend({t:'toast',x:'Pas assez d’argent dans la boutique de ton ami'});return true}if(!addMine(-a))return true;if(mpSend({t:'vir',a}))toast('💸 '+eur(a)+' envoyés à la boutique de ton ami','gold');else addMine(a);return true}
+ return false}
 function mpAvatar(){if(MP.av)scene.remove(MP.av);MP.av=randPerson();scene.add(MP.av);const l=document.createElement('div');l.className='bub';l.textContent='Ton ami';l.style.background='#3a86ff';l.style.color='#fff';$('#labels').appendChild(l);MP.avLab=l}
 function mpFull(force){if(!MP.conn||!MP.conn.open)return;const j=JSON.stringify({...S,clock:0,money:0,held:null,bag:[],gh:MP.gh});
  if(!force&&j===MP.lastJ&&(MP.fullT||0)<8)return;MP.lastJ=j;MP.fullT=0;mpSend({t:'full',j})}
@@ -1990,7 +2004,7 @@ function mpFast(){const o={t:'fast',p:[+P.x.toFixed(2),+P.z.toFixed(2),+P.yaw.to
 function mpTick(dt){MP.t+=dt;MP.ft+=dt;MP.fullT=(MP.fullT||0)+dt;MP.idle=(MP.idle||0)+dt;MP.pt=(MP.pt||0)+dt;
  if(MP.role==='host'&&!MP.conn&&MP.lostT!=null)MP.lostT+=dt;
  const live=MP.conn&&MP.conn.open;
- if(live){if(MP.pt>2){MP.pt=0;mpSend({t:'ping'})}
+ if(live){if(MP.pt>2){MP.pt=0;mpSend({t:'ping',b:myMoney()})}
   if(MP.idle>8){MP.idle=0;const c=MP.conn;if(MP.role==='host')mpDropGuest();else if(MP.lostFn)MP.lostFn('Connexion perdue');try{c.close()}catch(e){}return}}
  if(MP.role==='host'&&live){if(MP.ft>.1){MP.ft=0;mpFast()}if(MP.t>.5){MP.t=0;mpFull()}}
  if(MP.role==='guest'&&live&&MP.ft>.1){MP.ft=0;mpSend({t:'pos',p:[+P.x.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(2)]})}
@@ -2004,7 +2018,7 @@ function guestAct(w,a){if(!a||a.dis){if(a)toast(a.l);return}const tg=cur;
 function withGuest(fn,msg){const sw=()=>{const h=S.held,b=S.bag,s=S.sel;S.held=MP.gh.held;S.bag=MP.gh.bag||[];if(msg&&msg.sel)S.sel=msg.sel;MP.gh.held=h;MP.gh.bag=b;MP.hostSel=s;const x=P.x,z=P.z,y=P.yaw;P.x=MP.gpos.x;P.z=MP.gpos.z;P.yaw=MP.gpos.yaw;MP.gpos={x,z,yaw:y}};
  const back=()=>{const h=S.held,b=S.bag;S.held=MP.gh.held;S.bag=MP.gh.bag;MP.gh.held=h;MP.gh.bag=b;S.sel=MP.hostSel;const x=P.x,z=P.z,y=P.yaw;P.x=MP.gpos.x;P.z=MP.gpos.z;P.yaw=MP.gpos.yaw;MP.gpos={x,z,yaw:y}};
  sw();MP.remote=true;const gp0=ghostPos,go0=ghostOk;try{fn()}catch(e){console.error(e)}finally{MP.remote=false;back();ghostPos=gp0;ghostOk=go0;ghostKey='';renderHeld()}mpFull()}
-function mpHostMsg(m){if(!m||!m.t)return;
+function mpHostMsg(m){if(!m||!m.t)return;if(mpVirMsg(m))return;if(m.t==='toast')return toast(m.x,m.c);
  if(m.t==='name'){setName(m.n);mpFull();return}
  if(m.t==='autoday'){S.autoDay=!S.autoDay;if(S.autoDay&&!S.open&&!(S.dayOn&&S.clock>=DAY_END))toggleSign();save();mpFull();return}
  if(m.t==='reset'){resetGame();return}
@@ -2016,7 +2030,7 @@ function mpHostMsg(m){if(!m||!m.t)return;
   if(S.held&&S.held.kind==='furn'&&m.gp){ghostPos=m.gp;ghostOk=validFurn(S.held.ft,m.gp[0],m.gp[1],S.held.r||0,S.held.u)}
   const r=ctx(tg),a=r[m.w];if(a&&!a.dis&&a.f)a.f();else if(a)toast(a.l)},m)}
 let mpLast={};
-function mpGuestMsg(m){if(!m||!m.t)return;
+function mpGuestMsg(m){if(!m||!m.t)return;if(mpVirMsg(m))return;
  if(m.t==='full_busy'){toast('Ton ami joue déjà avec quelqu’un');return}
  if(m.t==='toast')return toast(m.x,m.c);
  if(m.t==='full'){const s=m.j?JSON.parse(m.j):m.s,gh=s.gh||{};delete s.gh;const J=x=>JSON.stringify(x);
