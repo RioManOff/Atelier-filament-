@@ -889,7 +889,7 @@ function drawShop2(dt){s2Acc-=dt;if(s2Acc>0)return;s2Acc=.8;const O=S.other;
  O.printers.forEach((pr,i)=>{if(!pr||!PS[i])return;const q=PS[i],t=mk(B(.7,BTOP,.6),C.metal,q.x,BTOP/2,q.z),b=mk(B(.5,.5,.5),C.white,q.x,BTOP+.25,q.z),a=mk(B(.46,.04,.46),'#ff5d3a',q.x,BTOP+.52,q.z);R.add(t,b,a)});
  scene.add(R)}
 function updShop2(dt){if((S.shop2||S.other)&&!MP.role&&P.z>18.7&&Math.abs(P.x)<1.1)return switchShop();if(S.shop2&&!S.other)S.other=cloneShop();if(!S.other)return;drawShop2(dt);bgShop(dt);s2Sign.material.color.set('#3ee07f');
- s2T-=dt;if(s2T<=0){s2T=rr(6,13)/(1+.1*(Math.min(lvl(),30)-1));if(S2C.length<5)spawn2()}
+ s2T-=dt;if(s2T<=0){const O=S.other,L=lvl(),r0=S;let at=1;S=Object.assign({},r0,O);try{at=attract()}finally{S=r0}s2T=12/(1+.13*(L-1))/at*(.6+Math.random()*.8);if(S2C.length<Math.min(3+L,9+2*(O.exp||0)+(O.sext||0),14))spawn2()}
  for(const c of S2C.slice()){const p=c.g.position;
   if(c.path.length){const t=c.path[0],dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<.12)c.path.shift();else{const k=Math.min(d,1.7*dt)/d;p.x+=dx*k;p.z+=dz*k;c.g.rotation.y=Math.atan2(dx,dz)}animWalk(c,dt,true);continue}
   animWalk(c,dt,false);if(c.wait>0){c.wait-=dt;continue}
@@ -1773,9 +1773,38 @@ const TROPH=[
  {id:'lvl1000',name:'Infini',desc:'Atteindre le niveau 1000',goal:1000,v:()=>lvl(),rew:100000000}];
 function checkTroph(){for(const t of TROPH){if(S.troph[t.id]||t.v()<t.goal)continue;S.troph[t.id]=1;S.money+=t.rew;toast(`🏆 Trophée « ${t.name} » : +${eur(t.rew)}`,'gold');confetti();sfx.lvl();save()}}
 function pcTroph(){const n=TROPH.filter(t=>S.troph[t.id]).length,L=lvl(),nx=Math.floor(L/10)*10+10;return `<div class="row"><b>Rang : ${rankOf(L)}</b><span>Niveau ${L}. Tous les 10 niveaux, tu gagnes une prime : +${eur(lvPrize(nx))} au niveau ${nx}.</span></div><p class="note">${n} / ${TROPH.length} trophées obtenus. Chaque trophée rapporte une prime.</p>`+TROPH.map(t=>{const d=!!S.troph[t.id],v=Math.min(t.v(),t.goal);return row(`${d?'🏆':'🔒'} ${t.name}`,d?'<em>Obtenu</em>':`<em>+${eur(t.rew)}</em>`,`${t.desc}${d?'':` · ${t.money?eur(v):v} / ${t.money?eur(t.goal):t.goal}`}`,!d)}).join('')}
-function pcShop2(){const own=!!(S.shop2||S.other),L=lvl(),lock=!own&&L<SHOP2_LVL;
- return '<p class="note">Un deuxième local, juste en face, de l’autre côté de la rue. Il reprend les améliorations, les meubles, les imprimantes et les employés de ta boutique. Les rayons sont vides au départ.</p>'
+function pcShop2(){return pcShop2A()+pcShop2O()}
+function pcShop2A(){const own=!!(S.shop2||S.other),L=lvl(),lock=!own&&L<SHOP2_LVL;
+ return '<p class="note">Un deuxième local, juste en face, de l’autre côté de la rue. Elle repart de zéro : tout est à racheter ci-dessous, sans y aller.</p>'
  +row(`${lock?'🔒':'🏬'} Deuxième boutique`,own?'<em>Achetée</em>':buyB('buyshop2','shop2',SHOP2_COST,lock),own?'Traverse la rue et passe la porte pour y aller.':lock?`Se débloque au niveau ${SHOP2_LVL} (tu es niveau ${L}).`:'Disponible : achète-la puis traverse la rue.',lock)}
+function pcShop2O(){if(!S.other)return '';const O=S.other,L=lvl(),cnt=id=>O.furn.filter(f=>f.type===id).length,nP=O.printers.filter(Boolean).length;
+ const bt=(k,id,c,lock)=>`<button class="buy" data-a="o2" data-k="${k}" data-id="${id}"${S.money<c||lock?' disabled':''}>${eur(c)}</button>`;
+ let h=`<p class="note"><b>Équiper « ${esc(O.name)} »</b> : ce que tu achètes est livré et installé tout de suite.</p><p class="note"><b>Meubles</b></p>`;
+ for(const id of Object.keys(FT)){const d=FT[id];if(!d.cost)continue;const n=cnt(id),lock=L<d.lvl||n>=d.max;h+=row(`${d.name} (${n}/${d.max})`,bt('f',id,d.cost,lock),L<d.lvl?`Niveau ${d.lvl} requis`:d.desc||'',lock)}
+ h+=`<p class="note"><b>Imprimantes</b> (${nP} installée${nP>1?'s':''})</p>`;
+ for(const id of Object.keys(PRN)){const d=PRN[id],lock=L<d.lvl;h+=row(d.name,bt('p',id,d.cost,lock),L<d.lvl?`Niveau ${d.lvl} requis`:d.desc||'',lock)}
+ h+=`<p class="note"><b>Employés</b> (recrutement = 10 jours de salaire ; seule Inès travaille quand tu n’es pas là)</p>`;
+ for(const d of STAFF){const own=!!O.staff[d.id],lock=own||L<d.lvl;h+=row(`${d.name}, ${d.role}`,own?'<em>Embauché</em>':bt('s',d.id,d.wage*10,lock),L<d.lvl?`Niveau ${d.lvl} requis`:d.desc||'',lock)}
+ h+=`<p class="note"><b>Déco</b></p>`;
+ for(const d of DECO){const own=!!O.deco[d.id],lock=own||L<d.lvl;h+=row(d.name,own?'<em>Installé</em>':bt('d',d.id,d.cost,lock),L<d.lvl?`Niveau ${d.lvl} requis`:d.desc||'',lock)}
+ h+=`<p class="note"><b>Améliorations</b></p>`;
+ for(const u of UPS){const r0=S;let d,c,need,rq,ds;S=Object.assign({},r0,O);try{d=u.done();c=u.cost();need=u.lvl();rq=!d&&u.req&&u.req();ds=u.desc()}finally{S=r0}
+  const vis=/apply|banner|build|render/.test(u.buy.toString()),lk=L<need||!!rq||vis;h+=row(u.name,d?'<em>Fait</em>':vis?'<em>En y entrant</em>':rq?`<em>${rq}</em>`:L<need?`<em>Niveau ${need}</em>`:bt('u',u.id,c,false),ds,lk&&!d)}
+ return h}
+function chargeO(){const O=S.other;if(!O)return;const r0=S;let t=0;S=Object.assign({},r0,O);
+ try{const w=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0);t=rentP()+elecB(shelves().length)+w}finally{S=r0}
+ if(t>0){S.money-=t;toast('Charges de '+O.name+' : −'+eur(t))}}
+function o2buy(k,id){const O=S.other;if(!O||MP.role)return;let cost=0;const r0=S;S=Object.assign({},r0,O);
+ try{const T=S;
+  if(k==='f'){const d=FT[id];if(d&&r0.money>=d.cost&&lvl()>=d.lvl&&T.furn.filter(f=>f.type===id).length<d.max){let ok=false;
+    for(const r of [0,1,2,3]){for(let z=-4;z<=4.4&&!ok;z+=.6)for(let x=-4.4;x<=4.4;x+=.6){if(validFurn(id,x,z,r,null)){T.furn.push({u:O.nextU++,type:id,x:+x.toFixed(2),z:+z.toFixed(2),r,...(d.shelf?{c:Array(d.levels*2).fill(null)}:{})});ok=true;break}}if(ok)break}
+    if(ok)cost=d.cost}}
+  else if(k==='p'){const q=PRN[id],n=SLOTI.find(i=>!T.printers[i]&&slotOpen(i));if(q&&n!=null&&r0.money>=q.cost&&lvl()>=q.lvl){T.printers[n]={job:null,last:null,m:id};cost=q.cost}}
+  else if(k==='s'){const d=STAFF.find(x=>x.id===id);if(d&&!T.staff[id]&&lvl()>=d.lvl&&r0.money>=d.wage*10){T.staff[id]=true;cost=d.wage*10}}
+  else if(k==='d'){const d=DECO.find(x=>x.id===id);if(d&&!T.deco[id]&&lvl()>=d.lvl&&r0.money>=d.cost){T.deco[id]=true;cost=d.cost}}
+  else if(k==='u'){const u=UPS.find(x=>x.id===id);if(u&&!/apply|banner|build|render/.test(u.buy.toString())&&!u.done()&&lvl()>=u.lvl()&&!(u.req&&u.req())&&r0.money>=u.cost()){const c=u.cost();u.buy();for(const q of ['exp','aexp','sext','aext','spray','expanded'])O[q]=T[q];cost=c}}}
+ finally{S=r0}
+ if(cost>0){S.money-=cost;s2Sig='';toast('Acheté pour '+O.name,'gold');sfx.cash();save()}else toast('Impossible : niveau, argent ou place manquants')}
 const PCT=[['shop2','🏬 2e boutique',pcShop2],['cmd','📦 Commandes',pcOrders],['meubles','🛋️ Meubles',pcFurn],['staff','👥 Employés',pcStaff],['bills','🧾 Factures',pcBills],['prix','🏷️ Prix',pcPrices],['lic','📜 Licences',pcLic],['up','⬆️ Améliorations',pcUps],['deco','✨ Déco',pcDeco],['bilan','📊 Bilan',pcBilan],['troph','🏆 Trophées',pcTroph]];
 let pcTab='cmd';
 function openPC(t){const same=panelKind==='pc'&&!t,sc=same?$('#pB').scrollTop:0;if(t)pcTab=t;const T=PCT.find(x=>x[0]===pcTab);
@@ -1830,6 +1859,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
 function panelDo(b){const a=b.dataset.a,id=b.dataset.id;
  if(a==='virui')return mpVirUI();if(a==='virsend'||a==='virpull')return mpVir(a==='virsend',($('#virA')||{}).value||'');if(a==='coophost')return mpHost();if(a==='coopjoin')return mpJoinUI();if(a==='coopgo')return mpJoin(($('#coopCode')||{}).value||'');if(a==='coopleave')return mpLeave();
  if(a==='tab')return openPC(b.dataset.t);if(a==='papp'){phoneMode=true;return openPC(b.dataset.t)}if(a==='phome')return openPhone();
+ if(a==='o2'){o2buy(b.dataset.k,id);return openPC()}
  if(a==='order')return order(b.dataset.k);
  if(a==='buyshop2'){if(S.shop2||S.other||lvl()<SHOP2_LVL||S.money<SHOP2_COST)return;S.money-=SHOP2_COST;S.shop2=true;shop2T.redraw();toast('2e boutique achetée ! Traverse la rue pour y aller','gold');confetti();sfx.cash();save();return openPC()}
  if(a==='buyf'){const d=FT[id];if(!d||S.money<d.cost||lvl()<d.lvl||countFurn(id)>=d.max)return;S.money-=d.cost;S.deliv.push({kind:'furn',ft:id,eta:(3+Math.random()*2)*(S.up.express?.35:1)});goal('furn');toast(d.name+' commandée : livraison devant la porte');sfx.cash();save();return openPC()}
@@ -2054,7 +2084,7 @@ function movePlayer(dt){let f=0,s=0;
   if(d<.15||near)return arrive();const k=Math.min(1,3.3*dt/d);dx=ax*k;dz=az*k;P.yaw=angLerp(P.yaw,Math.atan2(-ax,-az),Math.min(1,dt*5))}
  if(dx||dz){const ox=P.x,oz=P.z;P.x+=dx;P.z+=dz;collide();const mv=Math.hypot(P.x-ox,P.z-oz);bobT+=mv*3.4;bob=Math.sin(bobT*2)*.035;
   if(auto){if(mv<Math.hypot(dx,dz)*.3){auto.stuck+=dt;if(auto.stuck>.45){auto=null;ring.visible=false}}else auto.stuck=0}}else bob*=.85}
-function endDay(){paused=true;auto=null;const t=S.today,D=S.day;addBills(D);const nb=S.bills.filter(b=>b.day===D),tb=nb.reduce((a,b)=>a+b.amount,0);
+function endDay(){paused=true;auto=null;const t=S.today,D=S.day;addBills(D);chargeO();const nb=S.bills.filter(b=>b.day===D),tb=nb.reduce((a,b)=>a+b.amount,0);
  S.day++;S.clock=DAY_START;S.dayOn=false;S.open=false;S.today={n:0,ca:0,cl:0,lost:0,paint:0,ord:0};
  for(const m of MODELS){S.pmf[m.id]=S.mf[m.id];S.mf[m.id]=clamp(S.mf[m.id]*(1+(Math.random()-.5)*.22),.8,1.25)}
  genOrders();
