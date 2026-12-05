@@ -864,7 +864,7 @@ const S2C=[];let s2T=2,s2Sign;
 function spawn2(){const s=Math.random()<.5?-1:1,g=randPerson(),sx=rr(-3,3),z=rr(17.3,18.1);g.position.set(s*11,0,z);scene.add(g);
  S2C.push({g,s,z,sx,walk:Math.random()*6,hand:null,wait:0,st:0,path:[[s*2,18.8],[0,19.2],[0,20.4],[sx,21.8]]})}
 // ===== la boutique d'en face tourne en vrai : ses imprimantes, son stock et Inès sont simulés pendant que tu joues dans l'autre =====
-function bgShop(dt){const O=S.other;if(!O||!S.open||S.clock>=DAY_END)return;const real=S,T=Object.assign({},real,O);S=T;
+function bgShop(dt){const O=S.other;if(!O)return;const real=S,T=Object.assign({},real,O);S=T;
  try{const ines=T.staff&&T.staff.ines&&!(T.pause&&T.pause[ 'ines']);
   T.printers.forEach((p,i)=>{if(!p)return;const j=p.job;
    if(j&&!j.fail&&j.p<1){j.p=Math.min(1,j.p+dt*speedM()*prnOf(p).speed/MI[j.id].time);if(j.failAt&&j.p>=j.failAt)j.fail=true}
@@ -888,8 +888,8 @@ function drawShop2(dt){s2Acc-=dt;if(s2Acc>0)return;s2Acc=.8;const O=S.other;
    for(let i=0;i<Math.min(c.n,sl.length);i++){const me=itemMesh(c.id,c.mat);me.position.set(sl[i][0],0,sl[i][1]);me.rotation.y=Math.PI/2;me.scale.setScalar(BIG[c.id]?.85:1);it.add(me)}})}
  O.printers.forEach((pr,i)=>{if(!pr||!PS[i])return;const q=PS[i],t=mk(B(.7,BTOP,.6),C.metal,q.x,BTOP/2,q.z),b=mk(B(.5,.5,.5),C.white,q.x,BTOP+.25,q.z),a=mk(B(.46,.04,.46),'#ff5d3a',q.x,BTOP+.52,q.z);R.add(t,b,a)});
  scene.add(R)}
-function updShop2(dt){if((S.shop2||S.other)&&!MP.role&&P.z>18.7&&Math.abs(P.x)<1.1)return switchShop();if(!S.other)return;drawShop2(dt);bgShop(dt);s2Sign.material.color.set(S.open?'#3ee07f':'#ff6b6e');
- if(S.open&&S.clock<DAY_END){s2T-=dt;if(s2T<=0){s2T=rr(6,13)/(1+.1*(lvl()-1));if(S2C.length<5)spawn2()}}
+function updShop2(dt){if((S.shop2||S.other)&&!MP.role&&P.z>18.7&&Math.abs(P.x)<1.1)return switchShop();if(S.shop2&&!S.other)S.other=cloneShop();if(!S.other)return;drawShop2(dt);bgShop(dt);s2Sign.material.color.set('#3ee07f');
+ s2T-=dt;if(s2T<=0){s2T=rr(6,13)/(1+.1*(Math.min(lvl(),30)-1));if(S2C.length<5)spawn2()}
  for(const c of S2C.slice()){const p=c.g.position;
   if(c.path.length){const t=c.path[0],dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<.12)c.path.shift();else{const k=Math.min(d,1.7*dt)/d;p.x+=dx*k;p.z+=dz*k;c.g.rotation.y=Math.atan2(dx,dz)}animWalk(c,dt,true);continue}
   animWalk(c,dt,false);if(c.wait>0){c.wait-=dt;continue}
