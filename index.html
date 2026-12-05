@@ -864,7 +864,7 @@ const S2C=[];let s2T=2,s2Sign;
  // établi + 3 imprimantes 3D qui brillent
  W(5.2,.8,.8,C.metal,0,.4,26.9);for(const x of [-1.7,0,1.7]){W(.55,.6,.55,C.white,x,1.1,26.9);W(.5,.05,.5,'#ff5d3a',x,1.43,26.9);W(.08,.5,.08,C.dark,x-.25,1.15,26.65);W(.1,.1,.1,'#ffbe0b',x,.95,26.62)}
  // deux rayonnages remplis d’objets imprimés
- for(const sx of [-3.6,3.6]){W(.5,2,2.2,C.woodD,sx,1,22.2);for(let r=0;r<4;r++){W(.55,.04,2.2,C.wood,sx,.35+r*.5,22.2);for(let k=0;k<4;k++)add(mk(Math.random()<.5?SPH(.12,8,6):B(.2,.2,.2),mat(rnd(SHIRTS),{roughness:.6}),sx,.5+r*.5,21.5+k*.45))}}
+ for(const sx of [-3.6,3.6]){W(.5,2,2.2,C.woodD,sx,1,22.2);for(let r=0;r<4;r++){W(.55,.04,2.2,C.wood,sx,.35+r*.5,22.2);for(let k=0;k<4;k++)add(mk(Math.random()<.5?SPH(.12,8,6):B(.2,.2,.2),mat(['#3a86ff','#ffbe0b','#8ac926','#9b5de5','#f15bb5','#00bbf9','#e76f51','#2a9d8f'][Math.random()*8|0],{roughness:.6}),sx,.5+r*.5,21.5+k*.45))}}
  // plantes, lampes, néon : la même déco que la boutique 1
  for(const x of [-3.4,3.4]){add(mk(CY(.2,.15,.4,12),'#f4f1ea',x,.2,20.4),mk(SPH(.34,10,8),mat('#3f8f45',{roughness:.9}),x,.7,20.4))}
  for(const x of [-2,0,2]){add(mk(CY(.004,.004,.9,4),'#222222',x,3.05,23,false),mk(SPH(.18,10,8),lamp2,x,2.55,23,false))}
