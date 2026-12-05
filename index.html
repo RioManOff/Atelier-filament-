@@ -840,7 +840,7 @@ const roadF=mk(PL(60,6.8),new THREE.MeshStandardMaterial({color:'#4c4e55',map:tD
 const winT=ctex(256,256,texWin);
 winT.wrapS=winT.wrapT=THREE.RepeatWrapping;
 function bld(x,z,w,h,d,col){const t=winT.clone();t.needsUpdate=true;t.repeat.set(w/4,h/3.2);return add(mk(B(w,h,d),new THREE.MeshStandardMaterial({map:t,color:col,roughness:.9}),x,h/2,z,false))}
-bld(-15,22.5,14,12,6,'#e9a87c');bld(-5,23,2,14,7,'#f3d9a4');bld(5,23,2,14,7,'#f3d9a4');bld(0,31,12,14,7,'#f3d9a4');{const t=winT.clone();t.needsUpdate=true;t.repeat.set(2,3.3);add(mk(B(8,10.5,7),new THREE.MeshStandardMaterial({map:t,color:'#f3d9a4',roughness:.9}),0,8.75,23,false))}bld(14,22.5,14,10,6,'#a9c9c1');const nbR=bld(18.6,.35,12.4,9,9.3,'#9fb7c9');
+bld(-15,22.5,14,12,6,'#e9a87c');bld(-5,23,2,14,7,'#f3d9a4');bld(5,23,2,14,7,'#f3d9a4');bld(0,45,12,14,7,'#f3d9a4');{const t=winT.clone();t.needsUpdate=true;t.repeat.set(2,3.3);add(mk(B(8,10.5,7),new THREE.MeshStandardMaterial({map:t,color:'#f3d9a4',roughness:.9}),0,8.75,23,false))}bld(14,22.5,14,10,6,'#a9c9c1');const nbR=bld(18.6,.35,12.4,9,9.3,'#9fb7c9');
 
 for(const x of [-8,9]){add(mk(CY(.1,.14,2.2,8),'#6b4a2f',x,1.1,8.9),mk(SPH(1,12,10),mat('#5aa34f',{roughness:.9}),x,2.75,8.9),mk(SPH(.7,10,8),mat('#6cb85c',{roughness:.9}),x+.4,3.2,8.7));COLS.push([x-.3,x+.3,8.6,9.2])}
 const lampM=new THREE.MeshBasicMaterial({color:'#d8d4c8',toneMapped:false});
@@ -858,18 +858,12 @@ for(const x of [-6.5,7.5])add(mk(CY(.05,.07,3.6,8),C.dark,x,1.8,9.3),mk(B(.6,.05
 // ===== intérieur vivant de la 2e boutique (déco doublée) =====
 const S2C=[];let s2T=2,s2Sign;
 {const Z0=19.5,W=(w,h,d,c,x,y,z)=>add(mk(B(w,h,d),c,x,y,z,false)),lamp2=new THREE.MeshBasicMaterial({color:'#fff1c9',toneMapped:false});
- W(8,.1,7.6,'#d9b68a',0,-.05,Z0+3.8);W(8,.1,7.6,'#f4efe6',0,3.5,Z0+3.8);W(8,3.5,.1,C.wain,0,1.75,Z0+7.6);W(.1,3.5,7.6,'#f4efe6',-4,1.75,Z0+3.8);W(.1,3.5,7.6,'#f4efe6',4,1.75,Z0+3.8);
- // comptoir + écran + terminal
- W(2.6,1,.7,C.wood,0,.5,24.9);W(2.7,.06,.8,C.woodD,0,1.02,24.9);W(.5,.35,.05,'#16303a',.6,1.35,25.1);W(.18,.1,.14,C.dark,-.5,1.1,24.7);
- // établi + 3 imprimantes 3D qui brillent
- W(5.2,.8,.8,C.metal,0,.4,26.9);for(const x of [-1.7,0,1.7]){W(.55,.6,.55,C.white,x,1.1,26.9);W(.5,.05,.5,'#ff5d3a',x,1.43,26.9);W(.08,.5,.08,C.dark,x-.25,1.15,26.65);W(.1,.1,.1,'#ffbe0b',x,.95,26.62)}
- // deux rayonnages remplis d’objets imprimés
- for(const sx of [-3.6,3.6]){W(.5,2,2.2,C.woodD,sx,1,22.2);for(let r=0;r<4;r++){W(.55,.04,2.2,C.wood,sx,.35+r*.5,22.2);for(let k=0;k<4;k++)add(mk(Math.random()<.5?SPH(.12,8,6):B(.2,.2,.2),mat(['#3a86ff','#ffbe0b','#8ac926','#9b5de5','#f15bb5','#00bbf9','#e76f51','#2a9d8f'][Math.random()*8|0],{roughness:.6}),sx,.5+r*.5,21.5+k*.45))}}
+ W(12,.1,17.7,'#d9b68a',1.75,-.05,28.35);W(12,.1,17.7,'#f4efe6',1.75,3.5,28.35);W(12,3.5,.1,C.wain,1.75,1.75,37.2);W(.1,3.5,17.7,'#f4efe6',-4.25,1.75,28.35);W(.1,3.5,17.7,'#f4efe6',7.75,1.75,28.35);
  // plantes, lampes, néon : la même déco que la boutique 1
  for(const x of [-3.4,3.4]){add(mk(CY(.2,.15,.4,12),'#f4f1ea',x,.2,20.4),mk(SPH(.34,10,8),mat('#3f8f45',{roughness:.9}),x,.7,20.4))}
  for(const x of [-2,0,2]){add(mk(CY(.004,.004,.9,4),'#222222',x,3.05,23,false),mk(SPH(.18,10,8),lamp2,x,2.55,23,false))}
- setTimeout(()=>{const n=mk(PL(2.4,.6),new THREE.MeshBasicMaterial({map:neon3T,transparent:true,depthWrite:false,toneMapped:false}),0,2.6,Z0+7.5,false);n.rotation.y=Math.PI;add(n)},0);
- const pl=new THREE.PointLight('#ffe2b0',.9,11);pl.position.set(0,2.8,23);scene.add(pl);
+ setTimeout(()=>{const n=mk(PL(2.4,.6),new THREE.MeshBasicMaterial({map:neon3T,transparent:true,depthWrite:false,toneMapped:false}),0,2.6,37.1,false);n.rotation.y=Math.PI;add(n)},0);
+ const pl=new THREE.PointLight('#ffe2b0',.9,11);pl.position.set(0,2.8,23);scene.add(pl);{const p2=new THREE.PointLight('#ffe2b0',.9,12);p2.position.set(0,2.8,32);scene.add(p2)}
  s2Sign=mk(B(.5,.18,.04),new THREE.MeshBasicMaterial({color:'#3ee07f',toneMapped:false}),1.2,1.7,19.38,false);add(s2Sign)}
 function spawn2(){const s=Math.random()<.5?-1:1,g=randPerson(),sx=rr(-3,3),z=rr(17.3,18.1);g.position.set(s*11,0,z);scene.add(g);
  S2C.push({g,s,z,sx,walk:Math.random()*6,hand:null,wait:0,st:0,path:[[s*2,18.8],[0,19.2],[0,20.4],[sx,21.8]]})}
@@ -889,7 +883,16 @@ function sell2(){const O=S.other;if(!O)return 0;const T=Object.assign({},S,O);le
  for(let w=1+(Math.random()<.5?1:0);w>0;w--){const cs=[];T.furn.forEach(f=>{if(FT[f.type].shelf)f.c.forEach((c,k)=>{if(c&&c.n>0)cs.push([f,k,c])})});if(!cs.length)break;
   const[f,k,c]=rnd(cs);c.n--;tot+=Math.round((T.prices[c.id]||MI[c.id].val)*(matMult(c.mat)||1));if(c.n<=0)f.c[k]=null;O.today=O.today||{};}
  return tot}
-function updShop2(dt){if(!S.other)return;bgShop(dt);s2Sign.material.color.set(S.open?'#3ee07f':'#ff6b6e');
+let s2Dyn=null,s2Sig='',s2Acc=0;
+function drawShop2(dt){s2Acc-=dt;if(s2Acc>0)return;s2Acc=.8;const O=S.other;
+ const sig=JSON.stringify([O.furn.map(f=>[f.type,f.x,f.z,f.r,f.c.map(c=>c&&[c.id,c.mat,c.n])]),O.printers.map(p=>p?1:0)]);if(sig===s2Sig)return;s2Sig=sig;
+ if(s2Dyn)scene.remove(s2Dyn);const R=s2Dyn=new THREE.Group();R.position.set(1.8,0,24.6);R.rotation.y=Math.PI;
+ for(const f of O.furn){const T=FT[f.type],g=makeFurn(f.type,null);g.position.set(f.x,0,f.z);g.rotation.y=f.r*Math.PI/2;R.add(g);
+  if(T.shelf)f.c.forEach((c,k)=>{if(!c||c.n<=0)return;const it=new THREE.Group();it.position.set(0,LEVELS[k>>1],CZ[k%2]);g.add(it);const sl=BIG[c.id]?SLOTS2:SLOTS;
+   for(let i=0;i<Math.min(c.n,sl.length);i++){const me=itemMesh(c.id,c.mat);me.position.set(sl[i][0],0,sl[i][1]);me.rotation.y=Math.PI/2;me.scale.setScalar(BIG[c.id]?.85:1);it.add(me)}})}
+ O.printers.forEach((pr,i)=>{if(!pr||!PS[i])return;const q=PS[i],t=mk(B(.7,BTOP,.6),C.metal,q.x,BTOP/2,q.z),b=mk(B(.5,.5,.5),C.white,q.x,BTOP+.25,q.z),a=mk(B(.46,.04,.46),'#ff5d3a',q.x,BTOP+.52,q.z);R.add(t,b,a)});
+ scene.add(R)}
+function updShop2(dt){if((S.shop2||S.other)&&!MP.role&&P.z>18.7&&Math.abs(P.x)<1.1)return switchShop();if(!S.other)return;drawShop2(dt);bgShop(dt);s2Sign.material.color.set(S.open?'#3ee07f':'#ff6b6e');
  if(S.open&&S.clock<DAY_END){s2T-=dt;if(s2T<=0){s2T=rr(6,13)/(1+.1*(lvl()-1));if(S2C.length<5)spawn2()}}
  for(const c of S2C.slice()){const p=c.g.position;
   if(c.path.length){const t=c.path[0],dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<.12)c.path.shift();else{const k=Math.min(d,1.7*dt)/d;p.x+=dx*k;p.z+=dz*k;c.g.rotation.y=Math.atan2(dx,dz)}animWalk(c,dt,true);continue}
@@ -1819,7 +1822,7 @@ function switchShop(){if(MP.role)return toast('Quitte la coop pour changer de bo
  const mine=shopPart(S),common={};for(const k of SHARED)common[k]=S[k];
  closePanel();clearWorld();
  S=Object.assign(fresh(),next,common,{other:mine,shopN:S.shopN===2?1:2});
- Object.assign(P,{x:1.8,z:3.6,yaw:0,pitch:-.1});auto=null;ring.visible=false;spawnT=2;buildAll();save();
+ Object.assign(P,{x:+(1.8-P.x).toFixed(2),z:+Math.min(5.9,24.6-P.z).toFixed(2),yaw:P.yaw+Math.PI,pitch:-.1});auto=null;ring.visible=false;spawnT=2;buildAll();save();
  banner(S.name,first?'Ta deuxième boutique est prête !':'Jour '+S.day);if(first){confetti();sfx.lvl()}
  if(S.autoDay&&!S.open&&!(S.dayOn&&S.clock>=DAY_END))toggleSign()}
 function resetGame(){clearWorld();
