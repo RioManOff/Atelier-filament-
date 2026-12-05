@@ -829,6 +829,10 @@ function buildExt(){while(extG.children.length){const c=extG.children[0];extG.re
  }
 function applyExt(){buildExt();rebuildColliders();NAV=buildNav();buildSlots()}
 const occList=()=>[...OCC,...backOcc,...((S.sext||0)?[]:rwOcc),...extOcc,...(S.exp>=EXPN?[]:partOcc),...(S.aexp>=1?[]:partAOcc),...(S.aexp>=3?[lbHit]:[])];
+// copie en miroir de la vraie boutique (murs, façade, déco) : c'est ce qu'on voit de la rue pour la boutique d'en face
+{const sh=new THREE.Group();sh.position.set(1.8,0,24.6);sh.rotation.y=Math.PI;
+ for(const o of scene.children.slice(decoStart)){if(o.isLight)continue;const c=o.clone(true);c.traverse(m=>{if(m.isMesh&&m.material===HITM)m.visible=false});sh.add(c)}
+ scene.add(sh)}
 // rue et bâtiments
 const paveT=ctex(256,256,texPave);
 paveT.wrapS=paveT.wrapT=THREE.RepeatWrapping;paveT.repeat.set(30,2.3);
@@ -847,9 +851,6 @@ const lampM=new THREE.MeshBasicMaterial({color:'#d8d4c8',toneMapped:false});
 // ===== deuxième boutique, de l’autre côté de la rue =====
 const shop2T=ctex(1024,128,(t,w,h)=>{const o=typeof S!=='undefined'&&S.other;tPanel(t,w,h,'#9b5de5');fitTxt(t,o?o.name:typeof S!=='undefined'&&S.shop2?'TA 2e BOUTIQUE':`À VENDRE · NIV. ${SHOP2_LVL}`,512,70,940,78,600,'Fredoka, sans-serif','#fff')});tFinish(shop2T,tGrain);
 {const Z=19.46,face=(w,h,m,x,y,z)=>{const o=mk(PL(w,h),m,x,y,z,false);o.rotation.y=Math.PI;add(o)};
- {const wm=mat('#f2ede3',{roughness:.9});for(const [w,h,x,y] of [[8,1,0,3],[3.15,.75,-2.425,.375],[3.15,.75,2.425,.375],[.45,1.75,-3.775,1.625],[.4,1.75,-1.05,1.625],[.4,1.75,1.05,1.625],[.45,1.75,3.775,1.625],[2.3,.75,0,.375]].slice(0,7))face(w,h,wm,x,y,Z)}
- for(const x of [-2.4,2.4]){face(2.3,1.6,new THREE.MeshBasicMaterial({color:'#ffe6b0',toneMapped:false,transparent:true,opacity:.14,depthWrite:false}),x,1.55,Z-.07);add(mk(B(.07,1.6,.05),C.dark,x,1.55,Z-.09,false))}
- face(1.5,2.35,new THREE.MeshBasicMaterial({color:'#bfe3ee',toneMapped:false,transparent:true,opacity:.12,depthWrite:false}),0,1.2,Z-.09);add(mk(B(.06,2.35,.05),C.dark,0,1.2,Z-.11,false));
  add(mk(B(8,.7,.2),mat(C.teal,{roughness:.8}),0,3.5,Z-.1,false));face(5,.62,basic(shop2T),0,3.5,Z-.22);
  const a=mk(B(7.4,.05,.8),mat('#ffbe0b',{roughness:.8}),0,2.82,Z-.45);a.rotation.x=-.35;add(a)}
 const shop2Hit=add(hitbox(1.7,2.4,.3,0,1.2,19.3,{t:'shop2'}));
@@ -858,11 +859,6 @@ for(const x of [-6.5,7.5])add(mk(CY(.05,.07,3.6,8),C.dark,x,1.8,9.3),mk(B(.6,.05
 // ===== intérieur vivant de la 2e boutique (déco doublée) =====
 const S2C=[];let s2T=2,s2Sign;
 {const Z0=19.5,W=(w,h,d,c,x,y,z)=>add(mk(B(w,h,d),c,x,y,z,false)),lamp2=new THREE.MeshBasicMaterial({color:'#fff1c9',toneMapped:false});
- W(12,.1,17.7,'#d9b68a',1.75,-.05,28.35);W(12,.1,17.7,'#f4efe6',1.75,3.5,28.35);W(12,3.5,.1,C.wain,1.75,1.75,37.2);W(.1,3.5,17.7,'#f4efe6',-4.25,1.75,28.35);W(.1,3.5,17.7,'#f4efe6',7.75,1.75,28.35);
- // plantes, lampes, néon : la même déco que la boutique 1
- for(const x of [-3.4,3.4]){add(mk(CY(.2,.15,.4,12),'#f4f1ea',x,.2,20.4),mk(SPH(.34,10,8),mat('#3f8f45',{roughness:.9}),x,.7,20.4))}
- for(const x of [-2,0,2]){add(mk(CY(.004,.004,.9,4),'#222222',x,3.05,23,false),mk(SPH(.18,10,8),lamp2,x,2.55,23,false))}
- setTimeout(()=>{const n=mk(PL(2.4,.6),new THREE.MeshBasicMaterial({map:neon3T,transparent:true,depthWrite:false,toneMapped:false}),0,2.6,37.1,false);n.rotation.y=Math.PI;add(n)},0);
  const pl=new THREE.PointLight('#ffe2b0',.9,11);pl.position.set(0,2.8,23);scene.add(pl);{const p2=new THREE.PointLight('#ffe2b0',.9,12);p2.position.set(0,2.8,32);scene.add(p2)}
  s2Sign=mk(B(.5,.18,.04),new THREE.MeshBasicMaterial({color:'#3ee07f',toneMapped:false}),1.2,1.7,19.38,false);add(s2Sign)}
 function spawn2(){const s=Math.random()<.5?-1:1,g=randPerson(),sx=rr(-3,3),z=rr(17.3,18.1);g.position.set(s*11,0,z);scene.add(g);
