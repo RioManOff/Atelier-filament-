@@ -881,7 +881,7 @@ function sell2(){const O=S.other;if(!O)return 0;const T=Object.assign({},S,O);le
  return tot}
 let s2Dyn=null,s2Sig='',s2Acc=0;
 function drawShop2(dt){s2Acc-=dt;if(s2Acc>0)return;s2Acc=.8;const O=S.other;
- const sig=JSON.stringify([O.furn.map(f=>[f.type,f.x,f.z,f.r,f.c.map(c=>c&&[c.id,c.mat,c.n])]),O.printers.map(p=>p?1:0)]);if(sig===s2Sig)return;s2Sig=sig;
+ const sig=JSON.stringify([O.furn.map(f=>[f.type,f.x,f.z,f.r,(f.c||[]).map(c=>c&&[c.id,c.mat,c.n])]),O.printers.map(p=>p?1:0)]);if(sig===s2Sig)return;s2Sig=sig;
  if(s2Dyn)scene.remove(s2Dyn);const R=s2Dyn=new THREE.Group();R.position.set(1.8,0,24.6);R.rotation.y=Math.PI;
  for(const f of O.furn){const T=FT[f.type],g=makeFurn(f.type,null);g.position.set(f.x,0,f.z);g.rotation.y=f.r*Math.PI/2;R.add(g);
   if(T.shelf)f.c.forEach((c,k)=>{if(!c||c.n<=0)return;const it=new THREE.Group();it.position.set(0,LEVELS[k>>1],CZ[k%2]);g.add(it);const sl=BIG[c.id]?SLOTS2:SLOTS;
