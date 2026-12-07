@@ -824,7 +824,7 @@ function mergeGroup(g){g.updateMatrixWorld(true);const groups=new Map();g.traver
   const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));q.computeBoundingSphere();
   const M=new THREE.Mesh(q,arr[0].material);M.castShadow=arr[0].castShadow;M.receiveShadow=true;M.userData.merged=1;g.add(M)})}
 const EXT_STY=[['#e9cfa8','#c2603d','#c2603d'],['#cfe0c8','#5f8a4a','#2f5a2a'],['#e0cfe6','#7b5aa6','#7b5aa6'],['#cddbea','#3a6ea5','#3a6ea5'],['#f3dcb0','#d39a2b','#8a5a2b'],['#f2d4cf','#c0485e','#c0485e'],['#d7e6e4','#2a9d8f','#2a9d8f']],EXT_M={};
-function extSty(i){return{floor:extFloorM,wall:accM,shade:shadeM};if(EXT_M[i])return EXT_M[i];const[c1,c2,c3]=EXT_STY[i];return EXT_M[i]={floor:new THREE.MeshStandardMaterial({map:extFloorT,color:c1,roughness:.5,envMapIntensity:.35}),wall:new THREE.MeshStandardMaterial({map:plasterT,color:c2,roughness:.9}),shade:mat(c3,{roughness:.45,metalness:.45,side:THREE.DoubleSide})}}
+let accM2=null;function extSty(i){if(S.shopN===2){if(!accM2){accM2=accM.clone();accM2.color=new THREE.Color('#b7a3e6')}return{floor:extFloorM,wall:accM2,shade:shadeM}}return{floor:extFloorM,wall:accM,shade:shadeM};if(EXT_M[i])return EXT_M[i];const[c1,c2,c3]=EXT_STY[i];return EXT_M[i]={floor:new THREE.MeshStandardMaterial({map:extFloorT,color:c1,roughness:.5,envMapIntensity:.35}),wall:new THREE.MeshStandardMaterial({map:plasterT,color:c2,roughness:.9}),shade:mat(c3,{roughness:.45,metalness:.45,side:THREE.DoubleSide})}}
 function buildExt(){while(extG.children.length){const c=extG.children[0];extG.remove(c);if(c.userData.merged)c.geometry.dispose()}
  extFloors=[];extOcc=[];
  const xs=xS(),xr=xR(),xa=xA(),AL=-4.8+AX,wa=AL-xa,A=(...o)=>{extG.add(...o);return o[0]},occ=(w,h,d,x,y,z)=>{const o=hitbox(w,h,d,x,y,z,null);extG.add(o);extOcc.push(o)};
@@ -836,16 +836,16 @@ function buildExt(){while(extG.children.length){const c=extG.children[0];extG.re
   A(mk(B(+w.toFixed(2),1.05,.2),wainM,cx,.525,-4.3,false),mk(B(+w.toFixed(2),.06,.05),railM,cx,1.05,-4.175,false),mk(B(+w.toFixed(2),.1,.03),baseM,cx,.05,-4.185,false));aoStrip(cx,-4.17,w,0,extG);occ(w,RH,.2,cx,RH/2,-4.3);
   A(mk(B(+w.toFixed(2),.7,.2),facM,cx,.35,4.9,false),mk(B(+w.toFixed(2),RH-2.5,.2),facM,cx,(RH+2.5)/2,4.9,false),mk(B(+(w+.1).toFixed(2),1.1,.3),extTealM,cx,RH+.55,4.95,false),mk(B(+w.toFixed(2),.07,.26),extDarkM,cx,.7,4.9,false),mk(B(+w.toFixed(2),.07,.26),extDarkM,cx,2.5,4.9,false));
   const gl=mk(PL(w,1.8),extGlassM,cx,1.6,4.9,false);A(gl);occ(w,RH,.2,cx,RH/2,4.9);aoStrip(cx,4.8,w,Math.PI,extG);
-  extFloorT.repeat.set(w/3,3);{const f=mk(PL(w,9),extFloorM,cx,0,.3,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f)}
+  extFloorT.repeat.set(w/3,3);extFloorM.color.set(S.shopN===2?'#86aee0':'#ffffff');{const f=mk(PL(w,9),extFloorM,cx,0,.3,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f)}
   for(let k=1;k<=n;k++){const bx=e0+dir*(k-.5)*EXTW,st=extSty(k%EXT_STY.length);
    A(mk(B(EXTW,RH-1.05,.2),st.wall,bx,(RH+1.05)/2,-4.3,false),mk(B(.07,1.8,.24),extDarkM,bx,1.6,4.9,false));
    for(const z of [-1.5,1.7])A(mk(CY(.007,.007,.6,6),'#111111',bx,RH-.3,z,false),mk(CY(.06,.21,.2,20,true),st.shade,bx,2.42,z,false),mk(SPH(.055,12,8),bulbM,bx,2.37,z,false))}};
  side(-1,xs,Math.floor((S.sext||0)/2));
  {const nb=nBk(),zb=zB(),d=-4.4-zb;backG.position.z=zb+4.4;if(nb>0){const cz=(-4.4+zb)/2;
-  if(!backFloorM){const t=floorT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;backFloorM=new THREE.MeshStandardMaterial({map:t,roughness:.5,envMapIntensity:.35})}backFloorM.map.repeat.set(3.2,d/3);
+  if(!backFloorM){const t=floorT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;backFloorM=new THREE.MeshStandardMaterial({map:t,roughness:.5,envMapIntensity:.35})}backFloorM.map.repeat.set(3.2,d/3);backFloorM.color.set(S.shopN===2?'#86aee0':'#ffffff');extSty(0);
   const f=mk(PL(9.6,d),backFloorM,0,0,cz,false);f.rotation.x=-Math.PI/2;A(f);extFloors.push(f);
   {const c=mk(PL(10,d+.2),mat('#2f3238',{roughness:.95}),0,RH,cz,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;A(c)}
-  for(const sx of [-1,1]){const wx=sx*4.9;A(mk(B(.2,1.05,d),wainM,wx,.525,cz,false),mk(B(.2,RH-1.05,d),sx<0?accM:brickM,wx,(RH+1.05)/2,cz,false),mk(B(.05,.06,d),railM,sx*4.775,1.05,cz,false),mk(B(.03,.1,d),baseM,sx*4.785,.05,cz,false));aoStrip(sx*4.77,cz,d,sx<0?Math.PI/2:-Math.PI/2,extG);occ(.2,RH,d,wx,RH/2,cz)}
+  for(const sx of [-1,1]){const wx=sx*4.9;A(mk(B(.2,1.05,d),wainM,wx,.525,cz,false),mk(B(.2,RH-1.05,d),sx<0?extSty(0).wall:brickM,wx,(RH+1.05)/2,cz,false),mk(B(.05,.06,d),railM,sx*4.775,1.05,cz,false),mk(B(.03,.1,d),baseM,sx*4.785,.05,cz,false));aoStrip(sx*4.77,cz,d,sx<0?Math.PI/2:-Math.PI/2,extG);occ(.2,RH,d,wx,RH/2,cz)}
   for(let k=1;k<=nb;k++){const z=-4.4-(k-.5)*EXTW;A(mk(B(9.6,.16,.12),beamM,0,RH-.08,z+.6,false));for(const x of [-2.4,2.4])A(mk(CY(.007,.007,.6,6),'#111111',x,RH-.3,z,false),mk(CY(.06,.21,.2,20,true),shadeM,x,2.42,z,false),mk(SPH(.055,12,8),bulbM,x,2.37,z,false))}}}
  const atE=new THREE.Group();atE.rotation.y=-Math.PI/2;atE.position.set(TX,0,TZ);extG.add(atE);{const A=(...o)=>{atE.add(...o);return o[0]},occ=(w,h,d,x,y,z)=>{const o=hitbox(w,h,d,x,y,z,null);atE.add(o);extOcc.push(o)};
  if(wa>0){const cx=(xa+AL)/2;
@@ -2078,11 +2078,12 @@ function pcShop2O(){if(!S.other)return '';const O=S.other,L=lvl(),cnt=id=>O.furn
  for(const d of DECO){const own=!!O.deco[d.id],lock=own||L<d.lvl;h+=row(d.name,own?'<em>Installé</em>':bt('d',d.id,d.cost,lock),L<d.lvl?`Niveau ${d.lvl} requis`:d.desc||'',lock)}
  h+=`<p class="note"><b>Améliorations</b></p>`;
  for(const u of UPS){const r0=S;let d,c,need,rq,ds;S=Object.assign({},r0,O);try{d=u.done();c=u.cost();need=u.lvl();rq=!d&&u.req&&u.req();ds=u.desc()}finally{S=r0}
-  const vis=/apply|banner|build|render/.test(u.buy.toString()),lk=L<need||!!rq||vis;h+=row(u.name,d?'<em>Fait</em>':vis?'<em>En y entrant</em>':rq?`<em>${rq}</em>`:L<need?`<em>Niveau ${need}</em>`:bt('u',u.id,c,false),ds,lk&&!d)}
+  const vis=!O2SAFE[u.id]&&/apply|banner|build|render/.test(u.buy.toString()),lk=L<need||!!rq||vis;h+=row(u.name,d?'<em>Fait</em>':vis?'<em>En y entrant</em>':rq?`<em>${rq}</em>`:L<need?`<em>Niveau ${need}</em>`:bt('u',u.id,c,false),ds,lk&&!d)}
  return h}
 function chargeO(){const O=S.other;if(!O)return;const r0=S;let t=0;S=Object.assign({},r0,O);
  try{const w=STAFF.reduce((a,d)=>a+(S.staff[d.id]?wageOf(d):0),0);t=rentP()+elecB(shelves().length)+w}finally{S=r0}
  if(t>0){S.money-=t;toast('Charges de '+O.name+' : −'+eur(t))}}
+const O2SAFE={expand:T=>{T.exp++;T.expanded=T.exp>=EXPN},aexp:T=>{T.aexp++},sext:T=>{T.sext=(T.sext||0)+1},aext:T=>{T.aext=(T.aext||0)+1},bench2:T=>{T.up.bench2=true}};
 function o2buy(k,id){const O=S.other;if(!O||MP.role)return;let cost=0;const r0=S;S=Object.assign({},r0,O);
  try{const T=S;
   if(k==='f'){const d=FT[id];if(d&&r0.money>=d.cost&&lvl()>=d.lvl&&T.furn.filter(f=>f.type===id).length<d.max){let ok=false;
@@ -2091,7 +2092,7 @@ function o2buy(k,id){const O=S.other;if(!O||MP.role)return;let cost=0;const r0=S
   else if(k==='p'){const q=PRN[id],n=SLOTI.find(i=>!T.printers[i]&&slotOpen(i));if(q&&n!=null&&r0.money>=q.cost&&lvl()>=q.lvl){T.printers[n]={job:null,last:null,m:id};cost=q.cost}}
   else if(k==='s'){const d=STAFF.find(x=>x.id===id);if(d&&!T.staff[id]&&lvl()>=d.lvl&&r0.money>=d.wage*10){T.staff[id]=true;cost=d.wage*10}}
   else if(k==='d'){const d=DECO.find(x=>x.id===id);if(d&&!T.deco[id]&&lvl()>=d.lvl&&r0.money>=d.cost){T.deco[id]=true;cost=d.cost}}
-  else if(k==='u'){const u=UPS.find(x=>x.id===id);if(u&&!/apply|banner|build|render/.test(u.buy.toString())&&!u.done()&&lvl()>=u.lvl()&&!(u.req&&u.req())&&r0.money>=u.cost()){const c=u.cost();u.buy();for(const q of ['exp','aexp','sext','aext','spray','expanded'])O[q]=T[q];cost=c}}}
+  else if(k==='u'){const u=UPS.find(x=>x.id===id);if(u&&(O2SAFE[id]||!/apply|banner|build|render/.test(u.buy.toString()))&&!u.done()&&lvl()>=u.lvl()&&!(u.req&&u.req())&&r0.money>=u.cost()){const c=u.cost();if(O2SAFE[id])O2SAFE[id](T);else u.buy();for(const q of ['exp','aexp','sext','aext','spray','expanded'])O[q]=T[q];cost=c}}}
  finally{S=r0}
  if(cost>0){S.money-=cost;s2Sig='';toast('Acheté pour '+O.name,'gold');sfx.cash();save()}else toast('Impossible : niveau, argent ou place manquants')}
 const PCT=[['shop2','🏬 2e boutique',pcShop2],['cmd','📦 Commandes',pcOrders],['meubles','🛋️ Meubles',pcFurn],['staff','👥 Employés',pcStaff],['bills','🧾 Factures',pcBills],['prix','🏷️ Prix',pcPrices],['lic','📜 Licences',pcLic],['up','⬆️ Améliorations',pcUps],['deco','✨ Déco',pcDeco],['bilan','📊 Bilan',pcBilan],['troph','🏆 Trophées',pcTroph]];
