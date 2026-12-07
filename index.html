@@ -2213,30 +2213,43 @@ function validFurn(type,x,z,r,ign){const T=FT[type],Rr=worldRect(T.rect,x,z,r),i
  return true}
 function tidyShop(){if(S.held&&S.held.kind==='furn')return toast('Pose d’abord le meuble que tu as en main');
  if(custs.some(c=>!c.ped))return toast('Attends qu’il n’y ait plus de clients dans la boutique (ferme-la un instant)');
- const ORD=['shelf3','shelf2','vitrine','promo','trophy','paint','sofa','photo','statue','aqua','arcade','distrib','bonbon','plant','lamp'];
- const mov=S.furn.filter(f=>f.type!=='caisse').sort((a,b)=>(ORD.indexOf(a.type)+99)%(99+ORD.length)-(ORD.indexOf(b.type)+99)%(99+ORD.length));
- if(!mov.length)return toast('Rien à ranger');const orig=mov.map(f=>[f.x,f.z,f.r]);
- S.furn=S.furn.filter(f=>f.type==='caisse');
+ const ORD=['shelf3','shelf2','vitrine','promo','trophy','paint','photo','statue','sofa','aqua','arcade','distrib','bonbon','plant','lamp'];
+ const mov=S.furn.filter(f=>f.type!=='caisse').sort((a,b)=>ORD.indexOf(a.type)-ORD.indexOf(b.type));
+ if(!mov.length)return toast('Rien à ranger');const orig=mov.map(f=>[f.x,f.z,f.r]),keep=S.furn.filter(f=>f.type==='caisse');
+ let best=null;for(const ax of[0,1]){const res=tidyPlan(mov,keep,ax);if(!best||res.score>best.score)best=res}
+ S.furn=keep.slice();mov.forEach((f,i)=>{const p=best.pos[i];if(p){[f.x,f.z,f.r]=p;S.furn.push(f)}});
+ mov.forEach((f,i)=>{if(best.pos[i])return;const o=orig[i];if(validFurn(f.type,o[0],o[1],o[2],-1)){[f.x,f.z,f.r]=o;S.furn.push(f)}else S.boxes.push({kind:'furn',ft:f.type,x:1.8+Math.random()*.6,y:0,z:5.6,ry:0})});
+ if(typeof buildBoxes==='function')buildBoxes();buildFurn();if(typeof rebuildColliders==='function')rebuildColliders();closePanel();sfx.place();toast('🧹 Tes employés ont tout réorganisé : rayons en allées, déco bien répartie !','gold');save()}
+function tidyPlan(mov,keep,ax){const save0=S.furn;S.furn=keep.slice();const pos=[];let score=0;
  const X0=-4.78,X1=4.78,Z0=Math.min(-4.18,zB()+.22),Z1=4.78,E=.004;
- const touch=(a,b)=>{const ox=Math.min(a[1],b[1])-Math.max(a[0],b[0]),oz=Math.min(a[3],b[3])-Math.max(a[2],b[2]);return(Math.abs(ox)<.02&&oz>.3)||(Math.abs(oz)<.02&&ox>.3)?Math.max(ox,oz):0};
- const placed=[],fixedR=()=>[...STATIC_IN,...cntRects(),...S.furn.map(f=>worldRect(FT[f.type].rect,f.x,f.z,f.r))];
- let calls=0;
- for(const f of mov){const T=FT[f.type],sh=!!T.shelf,sol=fixedR(),stands=S.furn.filter(q=>FT[q.type].shelf).map(q=>worldRect(STAND,q.x,q.z,q.r));const C=[];
-  for(let r=0;r<4;r++)for(let x=X0;x<=X1;x+=.25)for(let z=Z0;z<=Z1;z+=.25){
-   let cx=x,cz=z,me=worldRect(T.rect,cx,cz,r);
-   // aimante contre le voisin le plus proche
-   let bx=0,bz=0;for(const o of sol){if(me[2]<o[3]&&me[3]>o[2]){for(const d of[o[0]-E-me[1],o[1]+E-me[0]])if(Math.abs(d)<.26&&(!bx||Math.abs(d)<Math.abs(bx)))bx=d}if(me[0]<o[1]&&me[1]>o[0]){for(const d of[o[2]-E-me[3],o[3]+E-me[2]])if(Math.abs(d)<.26&&(!bz||Math.abs(d)<Math.abs(bz)))bz=d}}
+ const touch=(a,b)=>{const ox=Math.min(a[1],b[1])-Math.max(a[0],b[0]),oz=Math.min(a[3],b[3])-Math.max(a[2],b[2]);return(Math.abs(ox)<.02&&oz>.3)?oz:(Math.abs(oz)<.02&&ox>.3)?ox:0};
+ for(const f of mov){const T=FT[f.type],sh=!!T.shelf,sol=[...STATIC_IN,...cntRects(),...S.furn.map(q=>worldRect(FT[q.type].rect,q.x,q.z,q.r))],
+  stands=S.furn.filter(q=>FT[q.type].shelf).map(q=>worldRect(STAND,q.x,q.z,q.r)),deco=S.furn.filter(q=>!FT[q.type].shelf&&q.type!=='caisse'),C=[];
+  const rots=sh?[ax,ax+2]:[0,1,2,3];
+  for(const r of rots)for(let x=X0;x<=X1;x+=.25)for(let z=Z0;z<=Z1;z+=.25){
+   let cx=x,cz=z,me=worldRect(T.rect,cx,cz,r),bx=0,bz=0;
+   for(const o of sol){if(me[2]<o[3]&&me[3]>o[2]){for(const d of[o[0]-E-me[1],o[1]+E-me[0]])if(Math.abs(d)<.26&&(!bx||Math.abs(d)<Math.abs(bx)))bx=d}if(me[0]<o[1]&&me[1]>o[0]){for(const d of[o[2]-E-me[3],o[3]+E-me[2]])if(Math.abs(d)<.26&&(!bz||Math.abs(d)<Math.abs(bz)))bz=d}}
+   // colle aussi contre les murs
+   for(const d of[X0-me[0],X1-me[1]])if(Math.abs(d)<.26&&!bx)bx=d;for(const d of[Z0-me[2],Z1-me[3]])if(Math.abs(d)<.26&&!bz)bz=d;
    cx+=bx;cz+=bz;me=worldRect(T.rect,cx,cz,r);
    if(!inShop(me)||sol.some(o=>ovl(me,o))||stands.some(o=>ovl(me,o)))continue;
    if(sh){const st=worldRect(STAND,cx,cz,r);if(!inShop(st)||sol.some(o=>ovl(st,o)))continue}
-   let s=0;const wall=Math.min(me[0]-X0,X1-me[1],me[2]-Z0,Z1-me[3]);
-   if(sh){for(const q of S.furn)if(FT[q.type].shelf){const t=touch(me,worldRect(T.rect,q.x,q.z,q.r));if(t>1.5)s+=14;else if(t)s+=9;if(q.r%2===r%2){s+=3;if(Math.abs((r%2?q.z:q.x)-(r%2?cz:cx))<.02||Math.abs((r%2?q.x:q.z)-(r%2?cx:cz))<.02)s+=4}}if(wall<.08)s+=6;s-=Math.abs(cz-Z0)*.6+Math.abs(cx)*.15}
-   else{if(wall<.08)s+=10;const corner=[me[0]-X0,X1-me[1],me[2]-Z0,Z1-me[3]].filter(v=>v<.08).length>=2;if(corner)s+=4;s-=Math.abs(cz-Z0)*.2;for(const q of S.furn)if(!FT[q.type].shelf&&q.type!=='caisse'&&touch(me,worldRect(FT[q.type].rect,q.x,q.z,q.r)))s+=2}
+   const wall=Math.min(me[0]-X0,X1-me[1],me[2]-Z0,Z1-me[3]);let s=0;
+   if(sh){const along=r%2?cx:cz,across=r%2?cz:cx;
+    for(const q of S.furn)if(FT[q.type].shelf){const qr=worldRect(FT[q.type].rect,q.x,q.z,q.r),t=touch(me,qr),qa=r%2?q.x:q.z,qc=r%2?q.z:q.x;
+     if(t>1.5&&q.r!==r)s+=18;            // dos à dos = îlot
+     else if(t&&q.r===r&&Math.abs(qc-across)<.02)s+=15; // bout à bout, même alignement
+     else if(t)s+=4;
+     if(Math.abs(qa-along)<.02)s+=3}       // rangée alignée
+    if(wall<.02)s+=8;s-=Math.abs(cz-Z0)*.5+Math.abs(cx)*.1}
+   else{if(wall<.02)s+=12;const nw=[me[0]-X0,X1-me[1],me[2]-Z0,Z1-me[3]].filter(v=>v<.02).length;if(nw>=2&&(f.type==='plant'||f.type==='lamp'))s+=6;
+    let md=3;for(const q of deco)md=Math.min(md,Math.hypot(q.x-cx,q.z-cz)-(q.type===f.type?1.2:0));s+=Math.max(-3,md)*2.5;
+    for(const q of S.furn)if(FT[q.type].shelf){const t=touch(me,worldRect(FT[q.type].rect,q.x,q.z,q.r));if(t&&(f.type==='plant'||f.type==='lamp'||f.type==='bonbon'))s+=5}}
    C.push([s,cx,cz,r])}
-  C.sort((a,b)=>b[0]-a[0]);let done=false;
-  for(let i=0;i<C.length&&i<35;i++){const[,x,z,r]=C[i];calls++;if(validFurn(f.type,x,z,r,-1)){f.x=x;f.z=z;f.r=r;S.furn.push(f);done=true;break}}
-  if(!done){const o=orig[mov.indexOf(f)];if(validFurn(f.type,o[0],o[1],o[2],-1)){[f.x,f.z,f.r]=o;S.furn.push(f)}else{S.boxes.push({kind:'furn',ft:f.type,x:1.8+Math.random()*.6,y:0,z:5.6,ry:0});if(typeof buildBoxes==='function')buildBoxes()}}}
- buildFurn();if(typeof rebuildColliders==='function')rebuildColliders();closePanel();sfx.place();toast('🧹 Tes employés ont tout réorganisé : rayons alignés, déco contre les murs !','gold');save()}
+  C.sort((a,b)=>b[0]-a[0]);let p=null;
+  for(let i=0;i<C.length&&i<30;i++){const[s,x,z,r]=C[i];if(validFurn(f.type,x,z,r,-1)){p=[x,z,r];score+=s+(sh?60:30);S.furn.push({...f,x,z,r});break}}
+  pos.push(p)}
+ S.furn=save0;return{pos,score}}
 function snapFurn(type,x,z,r,ign){const me=worldRect(FT[type].rect,x,z,r),E=.002,M=.32;let bx=null,bz=null;
  for(const f of S.furn){if(f.u===ign)continue;const o=worldRect(FT[f.type].rect,f.x,f.z,f.r);
   if(me[2]<o[3]+M&&me[3]>o[2]-M){for(const d of[o[0]-E-me[1],o[1]+E-me[0]])if(Math.abs(d)<M&&(bx===null||Math.abs(d)<Math.abs(bx)))bx=d}
