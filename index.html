@@ -362,8 +362,8 @@ const cntRects=c=>CNT_R.map(R=>CR(R,c));
 const cntZones=c=>{const L=CW(3.5,.6,c),o=[[L[0]-.4,L[0]+.4,L[1]-.4,L[1]+.4]];for(const p of QUEUE){const[x,z]=CW(p[0],p[1],c);o.push([x-.28,x+.28,z-.28,z+.28])}return o};
 const DROP=[];for(const z of [5.5,6.15,6.8])for(const x of [2.7,3.3,3.9,4.5,5.1,5.7,6.3])DROP.push([x,z]);DROP.sort((a,b)=>Math.hypot(a[0]-1.8,a[1]-5.9)-Math.hypot(b[0]-1.8,b[1]-5.9));
 const FT={
- shelf2:{name:'Étagère simple',levels:2,rect:[-.27,.27,-.84,.84],cost:6000,lvl:1,get max(){return 12+2*((typeof S!=='undefined'&&S.sext)||0)},shelf:true,desc:'4 rayons de 6 objets.'},
- shelf3:{name:'Grande étagère',levels:3,rect:[-.27,.27,-.84,.84],cost:12000,lvl:2,get max(){return 12+2*((typeof S!=='undefined'&&S.sext)||0)},shelf:true,desc:'6 rayons de 6 objets.'},
+ shelf2:{name:'Étagère simple',levels:2,rect:[-.27,.27,-.84,.84],cost:6000,lvl:1,max:999,shelf:true,desc:'4 rayons de 6 objets. Autant que tu veux.'},
+ shelf3:{name:'Grande étagère',levels:3,rect:[-.27,.27,-.84,.84],cost:12000,lvl:2,max:999,shelf:true,desc:'6 rayons de 6 objets. Autant que tu veux.'},
  plant:{name:'Plante verte',rect:[-.3,.3,-.3,.3],cost:4000,lvl:1,max:4,bonus:.015,desc:'+1,5 % de clients chacune.'},
  promo:{name:'Table « Nouveautés »',rect:[-.58,.58,-.58,.58],cost:9000,lvl:2,max:2,bonus:.03,desc:'Met tes plus belles pièces en avant. +3 % de clients.'},
  paint:{name:'Table de peinture',rect:[-.4,1.05,-.95,.95],solid:[-.38,.38,-.92,.92],cost:20000,lvl:3,max:1,desc:'Des clients viennent peindre des figurines et paient une séance (le prix monte avec ton niveau).'},
