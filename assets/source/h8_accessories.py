@@ -48,8 +48,8 @@ def skin(o,sex,weights=None,m=None,keys=True):
     md=o.modifiers.new('Armature','ARMATURE'); md.object=rig; o.parent=rig
     if m: o.data.materials.append(m)
     return o
-def legs_w(x,z,L,amax):   # bas flottant : hanches -> cuisses selon le côté (x+ = gauche)
-    a=amax*(1-sm(z,L['hips']-0.16,L['hips']-0.02)); wl=sm(x,-0.1,0.1)   # plein effet dès la mi-cuisse
+def legs_w(x,z,L,amax,lo=-0.16,hi=-0.02):   # bas flottant : hanches -> cuisses selon le côté (x+ = gauche)
+    a=amax*(1-sm(z,L['hips']+lo,L['hips']+hi)); wl=sm(x,-0.1,0.1)   # plein effet dès la mi-cuisse
     return {'hips':1-a,'thigh.L':a*wl,'thigh.R':a*(1-wl)}
 def tube(bm,pts,r,sides=6,uvl=None):
     rings=[]
@@ -89,7 +89,7 @@ def skirt(sex,R=11,seg=36):
             for l,(du,dv) in zip(f.loops,((0,0),(0,1),(1,1),(1,0))): l[uvl].uv=((j+du)/seg,1-(i+dv)/(R-1))
     bm.normal_update()
     o=new_obj(sex,'skirt',bm)
-    W=[legs_w(v.co.x,v.co.z,L,0.9) if v.co.z<L['hips']-0.02 else None for v in o.data.vertices]
+    W=[legs_w(v.co.x,v.co.z,L,1.0,-0.10,0.0) if v.co.z<L['hips']-0.02 else None for v in o.data.vertices]   # suit plus tôt les cuisses : assis 10,6 % -> 8,8 % (h9)
     return skin(o,sex,W,bpy.data.materials['CLOTH_BOTTOM'])
 
 # ---------------- tablier ----------------
