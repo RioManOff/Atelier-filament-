@@ -2117,6 +2117,7 @@ function openMenu(){showPanel('menu','Menu',`<div class="row"><b>Se déplacer</b
  <button class="row" data-a="rename"><b>Nom de la boutique</b><em class="nm">${esc(S.name)}</em></button>
  <button class="row" data-a="music"><b>Musique</b><em>${S.music?'Activée':'Coupée'}</em></button>
  <button class="row" data-a="sound"><b>Bruitages</b><em>${S.sound?'Activés':'Coupés'}</em></button>
+ <button class="row" data-a="tidy"><b>🧹 Rangement par les employés</b><em>Tout réorganiser au mieux</em></button>
  <button class="row" data-a="autoday"><b>Journées enchaînées</b><em>${S.autoDay?'Activé : pas de bilan, la boutique rouvre seule':'Désactivé'}</em></button>
  <button class="row" data-a="gfx"><b>Graphismes</b><em>${S.gfx==='rapide'?'Rapides':'Beaux'}</em></button>
  <button class="row" data-a="hum"><b>Personnages</b><em>${!HUM.ok?'Classiques (nouveaux indisponibles)':S.hum==='old'?'Classiques':'Nouveaux'}</em></button>
@@ -2186,6 +2187,7 @@ function panelDo(b){const a=b.dataset.a,id=b.dataset.id;
  if(a==='gfx'){S.gfx=S.gfx==='rapide'?'beau':'rapide';S.gfxAuto=1;applyGfx();save();return openMenu()}
  if(a==='rename')return modal(`<h2>Nom de ta boutique</h2><label class="fld"><span>Nouveau nom</span><input id="shopName" maxlength="22" value="${esc(S.name)}" autocomplete="off" enterkeyhint="done"></label><button class="big" data-m="rename">Valider</button>`);
  if(a==='sound'){S.sound=!S.sound;save();return openMenu()}
+ if(a==='tidy')return tidyShop();
  if(a==='reset'){if(!resetArm){resetArm=true;return openMenu()}resetArm=false;return resetGame()}}
 
 /* ================= placement des meubles ================= */
@@ -2209,6 +2211,32 @@ function validFurn(type,x,z,r,ign){const T=FT[type],Rr=worldRect(T.rect,x,z,r),i
  if(type==='paint')for(let k=0;k<2;k++){const[dx,dz]=rotXZ(.72,k?.45:-.45,r);if(!ok(x+dx,z+dz))return false}
  for(let i=0;i<NSLOT;i++)if(S.printers[i]){const st=PST(i);if(!ok(st[0],st[1]))return false}
  return true}
+function tidyShop(){if(S.held&&S.held.kind==='furn')return toast('Pose d’abord le meuble que tu as en main');
+ if(custs.some(c=>!c.ped))return toast('Attends qu’il n’y ait plus de clients dans la boutique (ferme-la un instant)');
+ const ORD=['shelf3','shelf2','vitrine','promo','trophy','paint','sofa','photo','statue','aqua','arcade','distrib','bonbon','plant','lamp'];
+ const mov=S.furn.filter(f=>f.type!=='caisse').sort((a,b)=>(ORD.indexOf(a.type)+99)%(99+ORD.length)-(ORD.indexOf(b.type)+99)%(99+ORD.length));
+ if(!mov.length)return toast('Rien à ranger');const orig=mov.map(f=>[f.x,f.z,f.r]);
+ S.furn=S.furn.filter(f=>f.type==='caisse');
+ const X0=-4.78,X1=4.78,Z0=Math.min(-4.18,zB()+.22),Z1=4.78,E=.004;
+ const touch=(a,b)=>{const ox=Math.min(a[1],b[1])-Math.max(a[0],b[0]),oz=Math.min(a[3],b[3])-Math.max(a[2],b[2]);return(Math.abs(ox)<.02&&oz>.3)||(Math.abs(oz)<.02&&ox>.3)?Math.max(ox,oz):0};
+ const placed=[],fixedR=()=>[...STATIC_IN,...cntRects(),...S.furn.map(f=>worldRect(FT[f.type].rect,f.x,f.z,f.r))];
+ let calls=0;
+ for(const f of mov){const T=FT[f.type],sh=!!T.shelf,sol=fixedR(),stands=S.furn.filter(q=>FT[q.type].shelf).map(q=>worldRect(STAND,q.x,q.z,q.r));const C=[];
+  for(let r=0;r<4;r++)for(let x=X0;x<=X1;x+=.25)for(let z=Z0;z<=Z1;z+=.25){
+   let cx=x,cz=z,me=worldRect(T.rect,cx,cz,r);
+   // aimante contre le voisin le plus proche
+   let bx=0,bz=0;for(const o of sol){if(me[2]<o[3]&&me[3]>o[2]){for(const d of[o[0]-E-me[1],o[1]+E-me[0]])if(Math.abs(d)<.26&&(!bx||Math.abs(d)<Math.abs(bx)))bx=d}if(me[0]<o[1]&&me[1]>o[0]){for(const d of[o[2]-E-me[3],o[3]+E-me[2]])if(Math.abs(d)<.26&&(!bz||Math.abs(d)<Math.abs(bz)))bz=d}}
+   cx+=bx;cz+=bz;me=worldRect(T.rect,cx,cz,r);
+   if(!inShop(me)||sol.some(o=>ovl(me,o))||stands.some(o=>ovl(me,o)))continue;
+   if(sh){const st=worldRect(STAND,cx,cz,r);if(!inShop(st)||sol.some(o=>ovl(st,o)))continue}
+   let s=0;const wall=Math.min(me[0]-X0,X1-me[1],me[2]-Z0,Z1-me[3]);
+   if(sh){for(const q of S.furn)if(FT[q.type].shelf){const t=touch(me,worldRect(T.rect,q.x,q.z,q.r));if(t>1.5)s+=14;else if(t)s+=9;if(q.r%2===r%2){s+=3;if(Math.abs((r%2?q.z:q.x)-(r%2?cz:cx))<.02||Math.abs((r%2?q.x:q.z)-(r%2?cx:cz))<.02)s+=4}}if(wall<.08)s+=6;s-=Math.abs(cz-Z0)*.6+Math.abs(cx)*.15}
+   else{if(wall<.08)s+=10;const corner=[me[0]-X0,X1-me[1],me[2]-Z0,Z1-me[3]].filter(v=>v<.08).length>=2;if(corner)s+=4;s-=Math.abs(cz-Z0)*.2;for(const q of S.furn)if(!FT[q.type].shelf&&q.type!=='caisse'&&touch(me,worldRect(FT[q.type].rect,q.x,q.z,q.r)))s+=2}
+   C.push([s,cx,cz,r])}
+  C.sort((a,b)=>b[0]-a[0]);let done=false;
+  for(let i=0;i<C.length&&i<35;i++){const[,x,z,r]=C[i];calls++;if(validFurn(f.type,x,z,r,-1)){f.x=x;f.z=z;f.r=r;S.furn.push(f);done=true;break}}
+  if(!done){const o=orig[mov.indexOf(f)];if(validFurn(f.type,o[0],o[1],o[2],-1)){[f.x,f.z,f.r]=o;S.furn.push(f)}else{S.boxes.push({kind:'furn',ft:f.type,x:1.8+Math.random()*.6,y:0,z:5.6,ry:0});if(typeof buildBoxes==='function')buildBoxes()}}}
+ buildFurn();if(typeof rebuildColliders==='function')rebuildColliders();closePanel();sfx.place();toast('🧹 Tes employés ont tout réorganisé : rayons alignés, déco contre les murs !','gold');save()}
 function snapFurn(type,x,z,r,ign){const me=worldRect(FT[type].rect,x,z,r),E=.002,M=.32;let bx=null,bz=null;
  for(const f of S.furn){if(f.u===ign)continue;const o=worldRect(FT[f.type].rect,f.x,f.z,f.r);
   if(me[2]<o[3]+M&&me[3]>o[2]-M){for(const d of[o[0]-E-me[1],o[1]+E-me[0]])if(Math.abs(d)<M&&(bx===null||Math.abs(d)<Math.abs(bx)))bx=d}
