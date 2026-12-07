@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Test personnages GLB — Atelier Filament</title>
+<style>body{margin:0;background:#2b2d33;color:#eee;font:13px system-ui}#ui{position:fixed;left:8px;top:8px;background:#0008;padding:8px;border-radius:6px;max-width:420px}#log{white-space:pre;font:12px monospace}</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+</head><body><div id="ui"><b>Test personnages GLB</b> — clip : <select id="clip"></select><div id="log"></div></div>
+<script>
+// Page de test isolée : ne touche pas au jeu. Servie par python -m http.server 8765 --bind 127.0.0.1
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.outputEncoding=THREE.sRGBEncoding;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.05,50);cam.position.set(0,1.1,5.2);cam.lookAt(0,.8,0);
+scene.add(new THREE.HemisphereLight('#ffffff','#665544',.9));const sun=new THREE.DirectionalLight('#fff',1.1);sun.position.set(2,4,3);scene.add(sun);
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(10,10).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:'#55585f'})));
+const pole=new THREE.Mesh(new THREE.BoxGeometry(.02,1.55,.02),new THREE.MeshBasicMaterial({color:'#ff5d3a'}));pole.position.set(-2.1,.775,0);scene.add(pole); // repère 1,55 m (personnages actuels)
+const OUT={ok:true,errors:[],models:{}},log=m=>{document.getElementById('log').textContent+=m+'\n'},fail=m=>{OUT.ok=false;OUT.errors.push(m);log('ÉCHEC '+m)};
+window.__TEST=OUT;window.addEventListener('error',e=>fail('js '+e.message));
+const LOOKS=[ // tenue = liste des pièces visibles (+ couleurs)
+ {sex:'F',x:-1.2,parts:['top_tee','skirt','shoes','hair_med','apron'],col:{SHOES:'#1b1b1f',CLOTH_TOP:'#f4f1ea',CLOTH_BOTTOM:'#2b2d42',APRON:'#2f6f73',HAIR:'#5a3a22'},tag:'employée'},
+ {sex:'M',x:-.4,parts:['top_long','pants','shoes','hair_short','apron'],col:{SHOES:'#1b1b1f',CLOTH_TOP:'#e8e4da',CLOTH_BOTTOM:'#2b2d42',APRON:'#ff5d3a',HAIR:'#2a1d15'},tag:'employé'},
+ {sex:'F',x:.4,parts:['top_long','skirt','shoes','hair_tail','glasses'],col:{SHOES:'#1b1b1f',CLOTH_TOP:'#7aa6c2',CLOTH_BOTTOM:'#8a3434',HAIR:'#c49a5a'},tag:'cliente'},
+ {sex:'M',x:1.2,parts:['top_tee','shorts','shoes','hair_buzz','cap'],col:{SHOES:'#1b1b1f',CLOTH_TOP:'#ffd166',CLOTH_BOTTOM:'#3d5a80',CAP:'#e63946',HAIR:'#1b1b1f'},tag:'client'}];
+const loader=new THREE.GLTFLoader(),GL={},mixers=[],inst=[];
+const load=s=>new Promise((ok,ko)=>loader.load(`human_${s}.glb`,ok,undefined,ko));
+Promise.all(['M','F'].map(s=>load(s).then(g=>GL[s]=g))).then(()=>{
+ for(const s of ['M','F']){const g=GL[s],names=g.animations.map(a=>a.name),bones=[];g.scene.traverse(o=>{if(o.isBone)bones.push(o.name)});
+  OUT.models[s]={clips:names,bones:bones.length,meshes:[]};g.scene.traverse(o=>{if(o.isSkinnedMesh||o.isMesh)OUT.models[s].meshes.push(o.name)});
+  for(const c of ['idle','walk','walk_carry','reach','pay','talk','work','wait','examine','sit','idle_carry'])if(!names.includes(c))fail(s+' clip manquant '+c);
+  for(const p of ['apron','skirt','glasses','cap','LP_'+s].filter(p=>s==='F'||p!=='skirt'))if(!OUT.models[s].meshes.some(n=>n.startsWith(p)))fail(s+' pièce manquante '+p)}
+ const sel=document.getElementById('clip');for(const n of GL.F.animations.map(a=>a.name)){const o=document.createElement('option');o.textContent=n;sel.appendChild(o)}sel.value='walk';
+ for(const L of LOOKS){const root=THREE.SkeletonUtils.clone(GL[L.sex].scene);root.position.x=L.x;scene.add(root);
+  root.traverse(o=>{if(!o.isMesh)return;const nm=o.parent&&o.parent.type==='Group'&&!o.parent.isBone?o.parent.name:o.name,base=nm.replace(/_[MF]$/,'').replace(/^(LP|EYE)_.*/,'$1');  // maillage multi-matériaux = Group + enfants
+   o.visible=base==='LP'||base==='EYE'||o.name.startsWith('EYE')||L.parts.includes(base);o.frustumCulled=false;
+   const ms=Array.isArray(o.material)?o.material:[o.material];o.material=ms.map(m=>{m=m.clone();if(L.col[m.name])m.color.set(L.col[m.name]);return m});if(o.material.length===1)o.material=o.material[0]});
+  const mx=new THREE.AnimationMixer(root);mixers.push(mx);inst.push({root,mx,L})}
+ const play=n=>{for(const i of inst){i.mx.stopAllAction();i.mx.clipAction(THREE.AnimationClip.findByName(GL[i.L.sex].animations,n)).play()}};
+ sel.onchange=()=>play(sel.value);
+ // contrôles : taille, os qui bougent, pas de NaN
+ for(const i of inst){i.mx.clipAction(THREE.AnimationClip.findByName(GL[i.L.sex].animations,'idle')).play();i.mx.setTime(0);i.root.updateMatrixWorld(true);const b=new THREE.Box3(),q=new THREE.Vector3();
+  i.root.traverse(o=>{if(o.isSkinnedMesh&&o.name.startsWith('LP')){o.skeleton.update();const P=o.geometry.attributes.position;for(let k=0;k<P.count;k+=3){q.fromBufferAttribute(P,k);o.boneTransform(k,q);b.expandByPoint(q.applyMatrix4(o.matrixWorld))}}});i.mx.stopAllAction();
+  const h=b.max.y-b.min.y;OUT.models[i.L.sex].height=+h.toFixed(3);if(Math.abs(h-(i.L.sex==='F'?1.5:1.55))>.06)fail(i.L.tag+' hauteur '+h.toFixed(2));if(b.min.y<-.02||b.min.y>.06)fail(i.L.tag+' pieds à y='+b.min.y.toFixed(3))}
+ const i0=inst[0],hand=i0.root.getObjectByName('handR'),foot=i0.root.getObjectByName('footL'),v=new THREE.Vector3(),p0=new THREE.Vector3();
+ for(const [clip,bone,min] of [['reach',hand,.15],['walk',foot,.08]]){i0.mx.stopAllAction();const a=i0.mx.clipAction(THREE.AnimationClip.findByName(GL.F.animations,clip));a.play();i0.mx.setTime(0);i0.root.updateMatrixWorld(true);bone.getWorldPosition(p0);
+  let d=0;for(let t=.05;t<a.getClip().duration;t+=.05){i0.mx.setTime(t);i0.root.updateMatrixWorld(true);d=Math.max(d,bone.getWorldPosition(v).distanceTo(p0));if(!isFinite(v.x))fail('NaN '+clip)}
+  OUT['move_'+clip]=+d.toFixed(3);if(d<min)fail(clip+' : '+bone.name+' bouge de '+d.toFixed(3))}
+ play('walk');log(JSON.stringify({ok:OUT.ok,F:OUT.models.F.height,M:OUT.models.M.height,clips:OUT.models.F.clips.length,move_reach:OUT.move_reach,move_walk:OUT.move_walk}));OUT.done=true;
+}).catch(e=>fail('chargement '+e));
+const clk=new THREE.Clock();(function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);for(const m of mixers)m.update(dt);R.render(scene,cam)})();
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+</script></body></html>
