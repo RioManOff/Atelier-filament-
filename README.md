@@ -8,7 +8,7 @@ Site de vente : articles, recherche, panier, codes promo, commandes, suivi et es
 |---|---|
 | `site/` | Le site, tel qu'il est mis en ligne |
 | `supabase/1-installation.sql` | La base de données, à coller une fois |
-| `supabase/3-comptes-clients.sql` | Les comptes clients, à coller après l'installation |
+| `supabase/3-comptes-clients.sql` | Les comptes clients (séparés de ceux de l'appli), à coller après l'installation |
 | `supabase/2-paiement-carte.ts` | Le paiement par carte (Stripe), facultatif |
 
 ## Mise en ligne

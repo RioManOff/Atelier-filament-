@@ -24,7 +24,9 @@ const API = (() => {
     if (!r.ok) { const e = new Error(d?.message || d?.msg || d?.error_description || d?.erreur || "La boutique ne répond pas. Vérifie ta connexion."); e.code = d?.code; e.statut = r.status; throw e; }
     return d;
   }
-  const poser = j => { jeton = j; garde.ecrire("cr-session", j); };
+  let cc = garde.lire("cr-client-compte", null);
+  const entrer = c => { cc = c; garde.ecrire("cr-client-compte", c); };
+  async function rpcC(n, json) { const r = await appel("/rest/v1/rpc/bq_client_" + n, { method: "POST", json, public: true }); if (r?.erreur) throw new Error(r.erreur); return r; }
   const rpc = (n, json) => appel("/rest/v1/rpc/" + n, { method: "POST", json });
 
   /* ---------- Démonstration ---------- */
@@ -41,7 +43,7 @@ const API = (() => {
       ex("FB11-display", "Display FB11 Brightness of Hope", "", 8900, 2, { type: "Display", numero: "", etat: "Neuf, scellé", description: "Un display neuf et scellé." }),
       ex("BT22-lot", "Lot de 50 cartes BT22", "", 990, 4, { type: "Lot", numero: "", langue: "Français", description: "50 cartes communes et peu communes, sans double." })
     ],
-    commandes: [], client: null, codes: [{ code: "BIENVENUE", pourcent: 10, minimum: 2000, actif: true }],
+    commandes: [], client: null, clients: [{ id: "k1", email: "paul@exemple.fr", cree_le: "2026-12-28T10:00:00Z", oubli_le: "2026-12-30T18:00:00Z", commandes: 2 }], codes: [{ code: "BIENVENUE", pourcent: 10, minimum: 2000, actif: true }],
     prive: { paypal: "", virement: "IBAN d'exemple\nIndique ton numéro de commande dans le libellé.", discord: "" },
     reglages: { nom: "L'Appel des Cartes", annonce: "", email: "", paiements: ["virement"], legal: {}, livraisons: [
       { id: "lettre", nom: "Lettre suivie", detail: "Cartes à l'unité", prix: 350, offert_des: 5000, adresse: true },
@@ -76,40 +78,44 @@ const API = (() => {
       return copie({ produits: D.produits, reglages: D.reglages });
     },
     remise: async (code, st) => demo ? SIMU.remise(code, st) : rpc("bq_remise", { p_code: code, p_sous_total: st }),
-    commander: async p => demo ? SIMU.commander(p) : rpc("bq_commander", { p }),
+    commander: async p => demo ? SIMU.commander(p) : cc ? rpcC("commander", { p, p_session: cc.session }) : rpc("bq_commander", { p }),
     suivi: async (n, e) => demo ? (trouve(n, e) ? vue(trouve(n, e)) : null) : rpc("bq_suivi", { p_numero: n, p_email: e }),
     async retracter(n, e) { if (!demo) return rpc("bq_retracter", { p_numero: n, p_email: e }); const c = trouve(n, e) || erreur("Commande introuvable."); c.retractation_le ||= new Date().toISOString(); return vue(c); },
     async payerCarte(numero, j) { if (demo) erreur("Le paiement par carte ne marche pas dans la démonstration."); return (await appel("/functions/v1/bq-paiement", { method: "POST", public: true, json: { numero, jeton: j } })).url; },
 
     connecte: () => demo || !!jeton,
-    /* Compte client : même connexion que la gestion, mais sans aucun droit de gérant */
-    client: () => demo ? D.client : jeton ? jeton.user?.email || "" : null,
-    async connexionClient(email, password) { if (demo) { D.client = email; return; } await A.connexion(email, password); },
-    async inscription(email, password) {
-      if (demo) { D.client = email; return true; }
-      const j = await appel("/auth/v1/signup", { method: "POST", public: true, json: { email, password, data: { origine: "boutique" } } });
-      if (!j?.access_token) return false; poser(j); return true;
+    /* Comptes clients : propres à la boutique, sans lien avec les comptes de l'appli ni avec la gestion */
+    client: () => demo ? D.client : cc?.email ?? null,
+    async connexionClient(email, mdp) { if (demo) { D.client = email; return; } entrer(await rpcC("connecter", { p_email: email, p_mdp: mdp })); },
+    async inscription(email, mdp) { if (demo) { D.client = email; D.clients.unshift({ id: "k" + Date.now(), email, cree_le: new Date().toISOString(), oubli_le: null, commandes: 0 }); return; } entrer(await rpcC("inscrire", { p_email: email, p_mdp: mdp })); },
+    deconnexionClient() { if (demo) { D.client = null; return; } const s = cc?.session; entrer(null); if (s) rpcC("sortir", { p_session: s }).catch(() => {}); },
+    async mesCommandes() {
+      if (demo) { const L = D.commandes.filter(c => c.user && c.user === D.client); return { commandes: L.map(vue), client: L[0]?.client || null }; }
+      const r = await rpcC("commandes", { p_session: cc?.session }); if (r.expire) { entrer(null); erreur("Ta session a expiré : reconnecte-toi."); } return r;
     },
-    deconnexionClient() { if (demo) D.client = null; else A.deconnexion(); },
-    async mesCommandes() { if (demo) { const L = D.commandes.filter(c => c.user && c.user === D.client); return { commandes: L.map(vue), client: L[0]?.client || null }; } return rpc("bq_mes_commandes", {}); },
-    async rattacher(n, e) { if (!demo) return rpc("bq_rattacher", { p_numero: n, p_email: e }); const c = trouve(n, e); if (!c || (c.user && c.user !== D.client)) erreur("Aucune commande libre avec ce numéro et cette adresse."); c.user = D.client; },
+    async rattacher(n, e) { if (!demo) return rpcC("rattacher", { p_session: cc?.session, p_numero: n, p_email: e }); const c = trouve(n, e); if (!c || (c.user && c.user !== D.client)) erreur("Aucune commande libre avec ce numéro et cette adresse."); c.user = D.client; },
+    async changerMdpClient(ancien, nouveau) { if (!demo) await rpcC("changer_mdp", { p_session: cc?.session, p_ancien: ancien, p_nouveau: nouveau }); },
+    async supprimerCompte(mdp) { if (demo) { D.client = null; return; } await rpcC("supprimer", { p_session: cc?.session, p_mdp: mdp }); entrer(null); },
+    async oubliClient(email) { if (demo) { const c = D.clients.find(x => x.email === email); if (c) c.oubli_le = new Date().toISOString(); return; } await rpcC("oubli", { p_email: email }); },
+    async nouveauMdpClient(j, mdp) { if (demo) return; entrer(await rpcC("nouveau_mdp", { p_jeton: j, p_nouveau: mdp })); },
+    lienClient: async id => demo ? "exemple" : rpc("bq_clients_lien", { p_id: id }),
     async connexion(email, password) { jeton = await appel("/auth/v1/token?grant_type=password", { method: "POST", public: true, json: { email, password } }); garde.ecrire("cr-session", jeton); },
     async oublie(email) { await appel("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + "/"), { method: "POST", public: true, json: { email } }); },
     // Retour du lien reçu par e-mail : la session arrive dans l'adresse, qu'on nettoie aussitôt
     retourLien() {
       const q = new URLSearchParams(location.hash.slice(1)); if (!q.get("access_token") && !q.get("error_description")) return null;
-      history.replaceState(null, "", location.pathname + "#compte");
+      history.replaceState(null, "", location.pathname + "#gestion");
       if (!q.get("access_token")) return "expire";
       if (q.get("type") !== "recovery") return null;
       jeton = { access_token: q.get("access_token"), refresh_token: q.get("refresh_token") }; return "nouveau";
     },
-    async changerMdp(password) { jeton.user = await appel("/auth/v1/user", { method: "PUT", json: { password } }); garde.ecrire("cr-session", jeton); },
+    async changerMdp(password) { await appel("/auth/v1/user", { method: "PUT", json: { password } }); garde.ecrire("cr-session", jeton); },
     deconnexion() { jeton = null; garde.ecrire("cr-session", null); },
     estGerant: async () => demo || rpc("bq_est_gerant", {}),
     async gestion() {
-      if (demo) return copie({ commandes: D.commandes, codes: D.codes, prive: D.prive });
-      const [commandes, codes, p] = await Promise.all([appel("/rest/v1/bq_commandes?select=*&order=cree_le.desc&limit=500"), appel("/rest/v1/bq_codes?select=*&order=code"), appel("/rest/v1/bq_prive?id=eq.1&select=data")]);
-      return { commandes, codes, prive: p[0]?.data || {} };
+      if (demo) return copie({ commandes: D.commandes, codes: D.codes, prive: D.prive, clients: D.clients });
+      const [commandes, codes, p, clients] = await Promise.all([appel("/rest/v1/bq_commandes?select=*&order=cree_le.desc&limit=500"), appel("/rest/v1/bq_codes?select=*&order=code"), appel("/rest/v1/bq_prive?id=eq.1&select=data"), rpc("bq_clients_liste", {})]);
+      return { commandes, codes, clients, prive: p[0]?.data || {} };
     },
     async enregistrerProduit(p) {
       const { id, ...b } = p;

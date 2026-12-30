@@ -8,12 +8,12 @@ const coche = (id, nom, v) => `<label class="case"><input type="checkbox" id="g-
 const val = id => $("#g-" + id).value.trim(), oui = id => $("#g-" + id).checked;
 
 PAGES.gestion = sous => {
-  if (G.refuse) return `<section class="bloc texte"><h1>Gestion</h1><p class="vide">Cette page est réservée au gérant. Tes commandes sont dans ton compte.</p><a class="btn" href="#compte">Mon compte</a></section>`;
-  if (G.retour === "nouveau") return `<section class="bloc texte"><h1>Nouveau mot de passe</h1><p style="margin-top:14px">Il sert aussi pour l'appli L'Appel des Cartes, si tu l'utilises avec la même adresse.</p><form class="champs" id="form-nouveau"><label class="large">Nouveau mot de passe (8 caractères minimum)<input id="g-mdp1" type="password" autocomplete="new-password" minlength="8" required></label><label class="large">Le même encore une fois<input id="g-mdp2" type="password" autocomplete="new-password" minlength="8" required></label><div class="large"><button>Enregistrer le mot de passe</button></div></form></section>`;
+  if (G.refuse) return `<section class="bloc texte"><h1>Gestion</h1><p class="vide">Ce compte n'est pas celui du gérant. Tes commandes sont dans ton compte client.</p><a class="btn" href="#compte">Mon compte</a></section>`;
+  if (G.retour === "nouveau") return `<section class="bloc texte"><h1>Nouveau mot de passe</h1><p style="margin-top:14px">Il remplace aussi celui de l'appli L'Appel des Cartes, car ton compte gérant est le même.</p><form class="champs" id="form-nouveau"><label class="large">Nouveau mot de passe (8 caractères minimum)<input id="g-mdp1" type="password" autocomplete="new-password" minlength="8" required></label><label class="large">Le même encore une fois<input id="g-mdp2" type="password" autocomplete="new-password" minlength="8" required></label><div class="large"><button>Enregistrer le mot de passe</button></div></form></section>`;
   if (!API.connecte()) return `<section class="bloc texte"><h1>Gestion</h1><p style="margin:14px 0 22px">Réservé au gérant. Pas de compte à créer : utilise celui de l'appli L'Appel des Cartes.</p>${G.retour === "expire" ? `<p class="erreur">Ce lien a expiré ou a déjà servi. Demande un nouveau lien.</p>` : ""}<form class="champs" id="form-connexion"><label>Adresse e-mail<input id="g-mail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="g-mdp" type="password" autocomplete="current-password" required></label><div class="large achat"><button>Se connecter</button><button type="button" class="lien" data-g="oublie" style="flex:none">Mot de passe oublié</button></div></form></section>`;
   if (!G.d) { chargerGestion(); return `<section class="bloc vide">Chargement de la gestion…</section>`; }
-  const o = { "": "Commandes", articles: "Articles", codes: "Codes promo", reglages: "Réglages" }; if (!(sous in o)) sous = "";
-  return `<section class="bloc"><div class="tete" style="margin:0"><h1>Gestion</h1>${API.demo ? `<span class="det">Essai libre : rien n'est enregistré</span>` : `<button type="button" class="lien" data-g="sortir">Se déconnecter</button>`}</div><nav class="onglets" aria-label="Gestion">${Object.entries(o).map(([k, t]) => `<a href="#gestion${k && "-" + k}" ${k === sous ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${{ "": vueCommandes, articles: vueArticles, codes: vueCodes, reglages: vueReglages }[sous]()}</section>`;
+  const o = { "": "Commandes", articles: "Articles", clients: `Clients${G.d.clients.some(c => c.oubli_le) ? " (1)".replace("1", G.d.clients.filter(c => c.oubli_le).length) : ""}`, codes: "Codes promo", reglages: "Réglages" }; if (!(sous in o)) sous = "";
+  return `<section class="bloc"><div class="tete" style="margin:0"><h1>Gestion</h1>${API.demo ? `<span class="det">Essai libre : rien n'est enregistré</span>` : `<button type="button" class="lien" data-g="sortir">Se déconnecter</button>`}</div><nav class="onglets" aria-label="Gestion">${Object.entries(o).map(([k, t]) => `<a href="#gestion${k && "-" + k}" ${k === sous ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${{ "": vueCommandes, articles: vueArticles, clients: vueClients, codes: vueCodes, reglages: vueReglages }[sous]()}</section>`;
 };
 async function chargerGestion() {
   try { if (!await API.estGerant()) { G.refuse = true; return rendre(); } await recharger(); G.d = await API.gestion(); rendre(); }
@@ -65,6 +65,10 @@ async function reduire(f) {
   const en = (t, q) => new Promise(r => c.toBlob(r, t, q)), w = await en("image/webp", .84); return w?.type === "image/webp" ? w : en("image/jpeg", .86);
 }
 
+function vueClients() {
+  const l = G.lien, url = l && `${location.origin}${location.pathname}#mdp-${l.jeton}`, corps = l && `Bonjour,\n\nVoici le lien pour choisir un nouveau mot de passe sur ma boutique. Il marche une seule fois, pendant 24 heures :\n\n${url}\n\nSi tu n'as rien demandé, ignore ce message.\n\n${S.reglages.nom || ""}`;
+  return `${l ? `<div class="payer"><h3>Lien prêt pour ${esc(l.email)}</h3><p style="margin:8px 0 14px">Envoie-le seulement à cette adresse. Il marche une fois, pendant 24 heures.</p><div class="achat"><a class="btn" href="mailto:${encodeURIComponent(l.email)}?subject=${encodeURIComponent("Ton nouveau mot de passe")}&body=${encodeURIComponent(corps)}">Écrire au client</a><button type="button" class="creux" data-g="copier" data-id="${esc(url)}">Copier le lien</button></div></div>` : ""}${G.d.clients.map(c => `<div class="rang" style="grid-template-columns:minmax(0,1fr) auto"><div><p style="overflow-wrap:anywhere"><b>${esc(c.email)}</b></p><p class="det">Depuis le ${jour(c.cree_le)}, ${c.commandes} commande${c.commandes > 1 ? "s" : ""}</p>${c.oubli_le ? `<p class="reste">Mot de passe oublié, à lui renvoyer</p>` : ""}</div><div class="act"><button type="button" class="${c.oubli_le ? "" : "creux"}" data-g="lien" data-id="${esc(c.id)}">Nouveau mot de passe</button></div></div>`).join("") || `<p class="vide">Aucun compte client pour l'instant.</p>`}`;
+}
 function vueCodes() {
   return `<form class="champs" id="form-code">${champ("code", "Code", "", 'required maxlength=30 placeholder="NOEL10"')}${champ("pct", "Remise (%)", "", "type=number min=1 max=100 required")}${champ("min", "Achat minimum (€)", "", 'inputmode="decimal"')}<div class="large"><button>Créer le code</button></div></form><div style="margin-top:28px">${G.d.codes.map(c => `<div class="rang" style="grid-template-columns:1fr auto"><p><b>${esc(c.code)}</b> <span class="det">−${c.pourcent} %${c.minimum ? ` dès ${euros(c.minimum)}` : ""}${c.actif ? "" : ", désactivé"}</span></p><div class="act"><button type="button" class="creux" data-g="code-actif" data-id="${esc(c.code)}">${c.actif ? "Désactiver" : "Activer"}</button><button type="button" class="creux" data-g="code-suppr" data-id="${esc(c.code)}">Supprimer</button></div></div>`).join("") || `<p class="vide">Aucun code promo.</p>`}</div>`;
 }
@@ -92,7 +96,7 @@ document.addEventListener("click", async e => {
   try {
     switch (d.g) {
       case "oublie": {
-        const m = $("#g-mail") || $("#k-mail"); if (!m.value.trim() || !m.checkValidity()) { dire("Écris d'abord ton adresse e-mail."); m.focus(); break; }
+        const m = $("#g-mail"); if (!m.value.trim() || !m.checkValidity()) { dire("Écris d'abord ton adresse e-mail."); m.focus(); break; }
         b.disabled = true; await API.oublie(m.value.trim()); dire("Si ce compte existe, un e-mail vient de partir. Regarde aussi les spams."); setTimeout(() => { b.disabled = false; }, 60000); break;
       }
       case "relancer": rendre(); break;
@@ -108,6 +112,8 @@ document.addEventListener("click", async e => {
         const c = (await G.cotes)[d.n]; $("#g-cote").textContent = c ? `Tendance Cardmarket : ${euros(Math.round(c * 100))}` : "Fiche remplie. Ajoute le prix et tes photos."; break;
       }
       case "statut": { const z = b.closest("[data-c]"), v = k => $(`[data-k=${k}]`, z).value; b.disabled = true; await API.statut(z.dataset.c, v("statut"), v("suivi"), v("note")); await maj("Commande enregistrée"); break; }
+      case "lien": { b.disabled = true; const c = G.d.clients.find(x => x.id === id); G.lien = { email: c.email, jeton: await API.lienClient(id) }; c.oubli_le = null; rendre(); scrollTo(0, 0); break; }
+      case "copier": await navigator.clipboard.writeText(id); dire("Lien copié"); break;
       case "code-actif": { const c = G.d.codes.find(x => x.code === id); await API.enregistrerCode({ ...c, actif: !c.actif }); await maj(c.actif ? "Code désactivé" : "Code activé"); break; }
       case "code-suppr": await API.supprimerCode(id); await maj("Code supprimé"); break;
       case "liv-plus": case "liv-suppr": S.reglages = lireReglages(); G.d.prive = lirePrive(); if (d.g === "liv-plus") S.reglages.livraisons.push({ id: "l" + Date.now(), nom: "", detail: "", prix: 0, offert_des: 0, adresse: true }); else S.reglages.livraisons.splice(+d.i, 1); rendre(); dire("Pense à enregistrer les réglages"); break;
@@ -129,5 +135,5 @@ document.addEventListener("submit", async e => {
     if (f === "form-article") { await G.envoi; const p = lireArticle(); if (p.prix == null || p.prix < 0) throw new Error("Indique un prix, par exemple 4,50."); await API.enregistrerProduit(p); await maj("Article enregistré"); }
     if (f === "form-code") { await API.enregistrerCode({ code: val("code").toUpperCase(), pourcent: +val("pct"), minimum: cents(val("min")) || 0, actif: true }); await maj("Code créé"); }
     if (f === "form-reglages") { const r = lireReglages(), p = lirePrive(); if (r.paiements.includes("paypal") && !p.paypal) throw new Error("Ajoute ton lien PayPal.me, ou décoche PayPal."); if (r.paiements.includes("virement") && !p.virement) throw new Error("Ajoute tes coordonnées bancaires, ou décoche Virement."); await API.enregistrerReglages(r, p); await maj("Réglages enregistrés"); }
-  } catch (x) { b.disabled = false; const z = $("#g-err"); if (z) { z.textContent = x.message; z.hidden = false; } else dire(messageCompte(x)); }
+  } catch (x) { b.disabled = false; const z = $("#g-err"); if (z) { z.textContent = x.message; z.hidden = false; } else dire(/invalid login/i.test(x.message) ? "E-mail ou mot de passe incorrect." : x.message); }
 });
