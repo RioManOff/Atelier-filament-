@@ -8,7 +8,8 @@ const coche = (id, nom, v) => `<label class="case"><input type="checkbox" id="g-
 const val = id => $("#g-" + id).value.trim(), oui = id => $("#g-" + id).checked;
 
 PAGES.gestion = sous => {
-  if (!API.connecte()) return `<section class="bloc texte"><h1 style="margin-bottom:24px">Gestion</h1><form class="champs" id="form-connexion"><label>Adresse e-mail<input id="g-mail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="g-mdp" type="password" autocomplete="current-password" required></label><div class="large"><button>Se connecter</button></div></form></section>`;
+  if (G.retour === "nouveau") return `<section class="bloc texte"><h1>Nouveau mot de passe</h1><p style="margin-top:14px">Il remplace aussi celui de l'appli L'Appel des Cartes, car c'est le même compte.</p><form class="champs" id="form-nouveau"><label class="large">Nouveau mot de passe (8 caractères minimum)<input id="g-mdp1" type="password" autocomplete="new-password" minlength="8" required></label><label class="large">Le même encore une fois<input id="g-mdp2" type="password" autocomplete="new-password" minlength="8" required></label><div class="large"><button>Enregistrer le mot de passe</button></div></form></section>`;
+  if (!API.connecte()) return `<section class="bloc texte"><h1>Gestion</h1><p style="margin:14px 0 22px">Réservé au gérant. Pas de compte à créer : utilise celui de l'appli L'Appel des Cartes.</p>${G.retour === "expire" ? `<p class="erreur">Ce lien a expiré ou a déjà servi. Demande un nouveau lien.</p>` : ""}<form class="champs" id="form-connexion"><label>Adresse e-mail<input id="g-mail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="g-mdp" type="password" autocomplete="current-password" required></label><div class="large achat"><button>Se connecter</button><button type="button" class="lien" data-g="oublie" style="flex:none">Mot de passe oublié</button></div></form></section>`;
   if (!G.d) { chargerGestion(); return `<section class="bloc vide">Chargement de la gestion…</section>`; }
   const o = { "": "Commandes", articles: "Articles", codes: "Codes promo", reglages: "Réglages" }; if (!(sous in o)) sous = "";
   return `<section class="bloc"><div class="tete" style="margin:0"><h1>Gestion</h1>${API.demo ? `<span class="det">Essai libre : rien n'est enregistré</span>` : `<button type="button" class="lien" data-g="sortir">Se déconnecter</button>`}</div><nav class="onglets" aria-label="Gestion">${Object.entries(o).map(([k, t]) => `<a href="#gestion${k && "-" + k}" ${k === sous ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${{ "": vueCommandes, articles: vueArticles, codes: vueCodes, reglages: vueReglages }[sous]()}</section>`;
@@ -89,6 +90,10 @@ document.addEventListener("click", async e => {
   if (["supprimer", "code-suppr"].includes(d.g) && !d.sur) { d.sur = 1; const t = b.textContent; b.textContent = "Appuie encore pour supprimer"; setTimeout(() => { delete d.sur; b.textContent = t; }, 4000); return; }
   try {
     switch (d.g) {
+      case "oublie": {
+        const m = $("#g-mail"); if (!m.value.trim() || !m.checkValidity()) { dire("Écris d'abord ton adresse e-mail."); m.focus(); break; }
+        b.disabled = true; await API.oublie(m.value.trim()); dire("Si ce compte existe, un e-mail vient de partir. Regarde aussi les spams."); setTimeout(() => { b.disabled = false; }, 60000); break;
+      }
       case "relancer": rendre(); break;
       case "sortir": API.deconnexion(); G.d = null; rendre(); break;
       case "nouveau": G.edite = { nom: "", type: "Carte", extension: "", numero: "", rarete: "", etat: "Near Mint", langue: "Japonais", description: "", prix: null, ancien_prix: null, stock: 1, photos: [], visible: true, vedette: false }; rendre(); break;
@@ -115,9 +120,10 @@ document.addEventListener("change", async e => {
   G.envoi = (async () => { for (const f of L) { dire("Envoi de la photo…"); p.photos.push(await API.envoyerPhoto(await reduire(f))); if ($("#g-photos")) $("#g-photos").innerHTML = vignettes(p); } dire("Photos ajoutées"); })().catch(x => dire("Photo refusée : " + x.message)); e.target.value = "";
 });
 document.addEventListener("submit", async e => {
-  const f = e.target.id; if (!["form-connexion", "form-article", "form-code", "form-reglages"].includes(f)) return;
+  const f = e.target.id; if (!["form-connexion", "form-nouveau", "form-article", "form-code", "form-reglages"].includes(f)) return;
   e.preventDefault(); const b = $("button:not([type])", e.target); b.disabled = true;
   try {
+    if (f === "form-nouveau") { const a = $("#g-mdp1").value; if (a !== $("#g-mdp2").value) throw new Error("Les deux mots de passe sont différents."); await API.changerMdp(a); G.retour = null; rendre(); dire("Mot de passe enregistré"); }
     if (f === "form-connexion") { await API.connexion(val("mail"), $("#g-mdp").value); rendre(); }
     if (f === "form-article") { await G.envoi; const p = lireArticle(); if (p.prix == null || p.prix < 0) throw new Error("Indique un prix, par exemple 4,50."); await API.enregistrerProduit(p); await maj("Article enregistré"); }
     if (f === "form-code") { await API.enregistrerCode({ code: val("code").toUpperCase(), pourcent: +val("pct"), minimum: cents(val("min")) || 0, actif: true }); await maj("Code créé"); }

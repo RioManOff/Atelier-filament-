@@ -82,6 +82,16 @@ const API = (() => {
 
     connecte: () => demo || !!jeton,
     async connexion(email, password) { jeton = await appel("/auth/v1/token?grant_type=password", { method: "POST", public: true, json: { email, password } }); garde.ecrire("cr-session", jeton); },
+    async oublie(email) { await appel("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + "/"), { method: "POST", public: true, json: { email } }); },
+    // Retour du lien reçu par e-mail : la session arrive dans l'adresse, qu'on nettoie aussitôt
+    retourLien() {
+      const q = new URLSearchParams(location.hash.slice(1)); if (!q.get("access_token") && !q.get("error_description")) return null;
+      history.replaceState(null, "", location.pathname + "#gestion");
+      if (!q.get("access_token")) return "expire";
+      if (q.get("type") !== "recovery") return null;
+      jeton = { access_token: q.get("access_token"), refresh_token: q.get("refresh_token") }; return "nouveau";
+    },
+    async changerMdp(password) { await appel("/auth/v1/user", { method: "PUT", json: { password } }); garde.ecrire("cr-session", jeton); },
     deconnexion() { jeton = null; garde.ecrire("cr-session", null); },
     estGerant: async () => demo || rpc("bq_est_gerant", {}),
     async gestion() {

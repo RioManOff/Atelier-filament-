@@ -157,6 +157,7 @@ document.addEventListener("submit", async e => {
 });
 addEventListener("hashchange", () => { rendre(); scrollTo(0, 0); $("#vue").focus({ preventScroll: true }); });
 addEventListener("DOMContentLoaded", async () => {
+  G.retour = API.retourLien();
   $("#vue").innerHTML = `<section class="bloc vide">Chargement de la boutique…</section>`;
   try { await recharger(); rendre(); } catch (e) { console.error(e); cadre(); $("#vue").innerHTML = `<section class="bloc"><h1>La boutique ne répond pas</h1><p class="vide">Vérifie ta connexion, puis recharge la page.</p></section>`; }
 });
