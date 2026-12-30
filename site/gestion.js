@@ -103,7 +103,7 @@ document.addEventListener("click", async e => {
       case "supprimer": await API.supprimerProduit(G.edite.id); await maj("Article supprimé"); break;
       case "photo-retirer": G.edite.photos.splice(+d.i, 1); $("#g-photos").innerHTML = vignettes(G.edite); break;
       case "carte": {
-        $("#g-numero").value = d.n; $("#g-nom").value = d.nom; $("#g-rarete").value = d.r; $("#g-extension").value = d.n.split("-")[0]; $("#g-type").value = "Carte"; $("#g-langue").value = d.n.startsWith("FB") ? "Japonais" : "Français"; $("#g-sugg").innerHTML = "";
+        $("#g-numero").value = d.n; $("#g-nom").value = d.nom; $("#g-rarete").value = d.r; $("#g-extension").value = d.n.split("-")[0]; $("#g-type").value = "Carte"; $("#g-langue").value = d.n.startsWith("FB") ? "Japonais" : "Français"; $("#g-sugg").innerHTML = ""; const de = $("#g-description"); if (!de.value.trim() || de.value === G.auto) de.value = G.auto = `${d.nom}, carte ${d.n.replace(/_.*$/, "")}${/_ALT/.test(d.n) ? " en version alternative" : ""}${d.r ? `, rareté ${d.r}` : ""}.\nExtension ${d.n.split("-")[0]}, Dragon Ball Super Card Game${d.n.startsWith("FB") ? " Fusion World" : " Masters"}.\n\nEnvoi soigné : carte sous sleeve, dans une enveloppe protégée.`;
         const c = (await G.cotes)[d.n]; $("#g-cote").textContent = c ? `Tendance Cardmarket : ${euros(Math.round(c * 100))}` : "Fiche remplie. Ajoute le prix et tes photos."; break;
       }
       case "statut": { const z = b.closest("[data-c]"), v = k => $(`[data-k=${k}]`, z).value; b.disabled = true; await API.statut(z.dataset.c, v("statut"), v("suivi"), v("note")); await maj("Commande enregistrée"); break; }
