@@ -1,6 +1,6 @@
 # L'Appel des Cartes, boutique de cartes Dragon Ball
 
-Site en ligne : https://atelier-filament-appel-des-cartes.lappeldescartes.workers.dev
+Site en ligne : https://appel-des-cartes.lappeldescartes.workers.dev
 
 Site de vente : articles, recherche, panier, codes promo, commandes, suivi et espace de gestion.
 
@@ -15,7 +15,7 @@ Site de vente : articles, recherche, panier, codes promo, commandes, suivi et es
 GitHub Pages interdit les sites de vente. Le code reste ici et Cloudflare (gratuit) l'affiche.
 
 1. **Base** : Supabase > SQL Editor, coller `1-installation.sql`, remplacer l'adresse e-mail à la fin par celle du compte gérant, puis Run. Le résultat doit être « Installation réussie ».
-2. **Site** : dash.cloudflare.com > Workers & Pages > Create > importer ce dépôt > Deploy, avec le nom `atelier-filament-appel-des-cartes` (le même que dans `wrangler.jsonc`). Chaque changement sur GitHub met ensuite le site à jour.
+2. **Site** : dash.cloudflare.com > Workers & Pages > Create > importer ce dépôt > Deploy, avec le nom `appel-des-cartes` (le même que dans `wrangler.jsonc`). Chaque changement sur GitHub met ensuite le site à jour.
 3. **Réglages** : ouvrir le site, « Gestion » en bas de page, puis Réglages : informations légales, livraison, paiement.
 
 Tant que l'étape 1 n'est pas faite, le site affiche des articles d'exemple.
