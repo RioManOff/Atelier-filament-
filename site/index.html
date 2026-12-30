@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" data-style="nuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Appel des Cartes, boutique de cartes Dragon Ball</title>
+<meta name="claude:search" content="Boutique en ligne de cartes Dragon Ball à l'unité, boosters et displays, avec un accueil noir et orange et des pages blanches. On cherche, filtre, remplit un panier et commande ; un espace gestion permet d'ajouter les articles, suivre les commandes et régler la boutique. Site e-commerce de type Shopify.">
+<meta name="description" content="Cartes Dragon Ball à l'unité, boosters et displays. Fusion World et Masters, envoi suivi depuis la France.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="logo.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="saut" href="#catalogue">Aller aux articles</a>
+<p id="annonce" hidden></p>
+<header>
+  <a class="marque" href="#accueil"><img src="logo.webp" alt="" width="46" height="46"><b id="marque">L'Appel des Cartes</b></a>
+  <nav aria-label="Menu">
+    <a href="#accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</a>
+    <a href="#catalogue"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="10" height="14" rx="2"/><path d="M9 3l10 2.500-3 12"/></svg>Articles</a>
+    <a href="#suivi"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>Commande</a>
+    <a href="#contact"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H11l-5 4v-4H4z"/></svg>Contact</a>
+  </nav>
+  <button id="ouvrir-panier" type="button" aria-label="Ouvrir le panier"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 017 0V8"/></svg><span id="nb">0</span></button>
+</header>
+<main id="vue" tabindex="-1"></main>
+<footer id="pied"></footer>
+<dialog id="panier" aria-label="Panier"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="visuels.js"></script>
+<script src="boutique.js"></script>
+<script src="gestion.js"></script>
+</body>
+</html>
