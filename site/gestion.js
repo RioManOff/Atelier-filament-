@@ -8,14 +8,15 @@ const coche = (id, nom, v) => `<label class="case"><input type="checkbox" id="g-
 const val = id => $("#g-" + id).value.trim(), oui = id => $("#g-" + id).checked;
 
 PAGES.gestion = sous => {
-  if (G.retour === "nouveau") return `<section class="bloc texte"><h1>Nouveau mot de passe</h1><p style="margin-top:14px">Il remplace aussi celui de l'appli L'Appel des Cartes, car c'est le même compte.</p><form class="champs" id="form-nouveau"><label class="large">Nouveau mot de passe (8 caractères minimum)<input id="g-mdp1" type="password" autocomplete="new-password" minlength="8" required></label><label class="large">Le même encore une fois<input id="g-mdp2" type="password" autocomplete="new-password" minlength="8" required></label><div class="large"><button>Enregistrer le mot de passe</button></div></form></section>`;
+  if (G.refuse) return `<section class="bloc texte"><h1>Gestion</h1><p class="vide">Cette page est réservée au gérant. Tes commandes sont dans ton compte.</p><a class="btn" href="#compte">Mon compte</a></section>`;
+  if (G.retour === "nouveau") return `<section class="bloc texte"><h1>Nouveau mot de passe</h1><p style="margin-top:14px">Il sert aussi pour l'appli L'Appel des Cartes, si tu l'utilises avec la même adresse.</p><form class="champs" id="form-nouveau"><label class="large">Nouveau mot de passe (8 caractères minimum)<input id="g-mdp1" type="password" autocomplete="new-password" minlength="8" required></label><label class="large">Le même encore une fois<input id="g-mdp2" type="password" autocomplete="new-password" minlength="8" required></label><div class="large"><button>Enregistrer le mot de passe</button></div></form></section>`;
   if (!API.connecte()) return `<section class="bloc texte"><h1>Gestion</h1><p style="margin:14px 0 22px">Réservé au gérant. Pas de compte à créer : utilise celui de l'appli L'Appel des Cartes.</p>${G.retour === "expire" ? `<p class="erreur">Ce lien a expiré ou a déjà servi. Demande un nouveau lien.</p>` : ""}<form class="champs" id="form-connexion"><label>Adresse e-mail<input id="g-mail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="g-mdp" type="password" autocomplete="current-password" required></label><div class="large achat"><button>Se connecter</button><button type="button" class="lien" data-g="oublie" style="flex:none">Mot de passe oublié</button></div></form></section>`;
   if (!G.d) { chargerGestion(); return `<section class="bloc vide">Chargement de la gestion…</section>`; }
   const o = { "": "Commandes", articles: "Articles", codes: "Codes promo", reglages: "Réglages" }; if (!(sous in o)) sous = "";
   return `<section class="bloc"><div class="tete" style="margin:0"><h1>Gestion</h1>${API.demo ? `<span class="det">Essai libre : rien n'est enregistré</span>` : `<button type="button" class="lien" data-g="sortir">Se déconnecter</button>`}</div><nav class="onglets" aria-label="Gestion">${Object.entries(o).map(([k, t]) => `<a href="#gestion${k && "-" + k}" ${k === sous ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${{ "": vueCommandes, articles: vueArticles, codes: vueCodes, reglages: vueReglages }[sous]()}</section>`;
 };
 async function chargerGestion() {
-  try { if (!await API.estGerant()) { API.deconnexion(); dire("Ce compte n'est pas gérant de la boutique."); return rendre(); } await recharger(); G.d = await API.gestion(); rendre(); }
+  try { if (!await API.estGerant()) { G.refuse = true; return rendre(); } await recharger(); G.d = await API.gestion(); rendre(); }
   catch (e) { dire(e.message); if (e.statut === 401) API.deconnexion(); $("#vue").innerHTML = `<section class="bloc"><h1>Gestion</h1><p class="vide">${esc(e.message)}</p><button type="button" data-g="relancer">Réessayer</button></section>`; }
 }
 async function maj(message) { await recharger(); G.d = await API.gestion(); G.edite = null; rendre(); dire(message); }
@@ -91,11 +92,11 @@ document.addEventListener("click", async e => {
   try {
     switch (d.g) {
       case "oublie": {
-        const m = $("#g-mail"); if (!m.value.trim() || !m.checkValidity()) { dire("Écris d'abord ton adresse e-mail."); m.focus(); break; }
+        const m = $("#g-mail") || $("#k-mail"); if (!m.value.trim() || !m.checkValidity()) { dire("Écris d'abord ton adresse e-mail."); m.focus(); break; }
         b.disabled = true; await API.oublie(m.value.trim()); dire("Si ce compte existe, un e-mail vient de partir. Regarde aussi les spams."); setTimeout(() => { b.disabled = false; }, 60000); break;
       }
       case "relancer": rendre(); break;
-      case "sortir": API.deconnexion(); G.d = null; rendre(); break;
+      case "sortir": API.deconnexion(); G.d = null; G.refuse = false; rendre(); break;
       case "nouveau": G.edite = { nom: "", type: "Carte", extension: "", numero: "", rarete: "", etat: "Near Mint", langue: "Japonais", description: "", prix: null, ancien_prix: null, stock: 1, photos: [], visible: true, vedette: false }; rendre(); break;
       case "modifier": G.edite = structuredClone(article(id)); rendre(); scrollTo(0, 0); break;
       case "dupliquer": { const { id: _, cree_le, ...p } = structuredClone(article(id)); G.edite = p; rendre(); scrollTo(0, 0); break; }
@@ -124,9 +125,9 @@ document.addEventListener("submit", async e => {
   e.preventDefault(); const b = $("button:not([type])", e.target); b.disabled = true;
   try {
     if (f === "form-nouveau") { const a = $("#g-mdp1").value; if (a !== $("#g-mdp2").value) throw new Error("Les deux mots de passe sont différents."); await API.changerMdp(a); G.retour = null; rendre(); dire("Mot de passe enregistré"); }
-    if (f === "form-connexion") { await API.connexion(val("mail"), $("#g-mdp").value); rendre(); }
+    if (f === "form-connexion") { await API.connexion(val("mail"), $("#g-mdp").value); G.refuse = false; rendre(); }
     if (f === "form-article") { await G.envoi; const p = lireArticle(); if (p.prix == null || p.prix < 0) throw new Error("Indique un prix, par exemple 4,50."); await API.enregistrerProduit(p); await maj("Article enregistré"); }
     if (f === "form-code") { await API.enregistrerCode({ code: val("code").toUpperCase(), pourcent: +val("pct"), minimum: cents(val("min")) || 0, actif: true }); await maj("Code créé"); }
     if (f === "form-reglages") { const r = lireReglages(), p = lirePrive(); if (r.paiements.includes("paypal") && !p.paypal) throw new Error("Ajoute ton lien PayPal.me, ou décoche PayPal."); if (r.paiements.includes("virement") && !p.virement) throw new Error("Ajoute tes coordonnées bancaires, ou décoche Virement."); await API.enregistrerReglages(r, p); await maj("Réglages enregistrés"); }
-  } catch (x) { b.disabled = false; const z = $("#g-err"); if (z) { z.textContent = x.message; z.hidden = false; } else dire(/invalid login/i.test(x.message) ? "E-mail ou mot de passe incorrect." : x.message); }
+  } catch (x) { b.disabled = false; const z = $("#g-err"); if (z) { z.textContent = x.message; z.hidden = false; } else dire(messageCompte(x)); }
 });

@@ -24,6 +24,7 @@ const API = (() => {
     if (!r.ok) { const e = new Error(d?.message || d?.msg || d?.error_description || d?.erreur || "La boutique ne répond pas. Vérifie ta connexion."); e.code = d?.code; e.statut = r.status; throw e; }
     return d;
   }
+  const poser = j => { jeton = j; garde.ecrire("cr-session", j); };
   const rpc = (n, json) => appel("/rest/v1/rpc/" + n, { method: "POST", json });
 
   /* ---------- Démonstration ---------- */
@@ -40,7 +41,7 @@ const API = (() => {
       ex("FB11-display", "Display FB11 Brightness of Hope", "", 8900, 2, { type: "Display", numero: "", etat: "Neuf, scellé", description: "Un display neuf et scellé." }),
       ex("BT22-lot", "Lot de 50 cartes BT22", "", 990, 4, { type: "Lot", numero: "", langue: "Français", description: "50 cartes communes et peu communes, sans double." })
     ],
-    commandes: [], codes: [{ code: "BIENVENUE", pourcent: 10, minimum: 2000, actif: true }],
+    commandes: [], client: null, codes: [{ code: "BIENVENUE", pourcent: 10, minimum: 2000, actif: true }],
     prive: { paypal: "", virement: "IBAN d'exemple\nIndique ton numéro de commande dans le libellé.", discord: "" },
     reglages: { nom: "L'Appel des Cartes", annonce: "", email: "", paiements: ["virement"], legal: {}, livraisons: [
       { id: "lettre", nom: "Lettre suivie", detail: "Cartes à l'unité", prix: 350, offert_des: 5000, adresse: true },
@@ -58,7 +59,7 @@ const API = (() => {
       const port = v.offert_des && st - remise >= v.offert_des ? 0 : v.prix;
       lignes.forEach(l => { D.produits.find(x => x.id === l.id).stock -= l.qte; });
       const c = { id: "c" + Date.now(), numero: "C-" + (1001 + D.commandes.length), email: p.client.email.trim().toLowerCase(), client: p.client, lignes, sous_total: st, remise, port, total: st - remise + port, code: r?.code || null, livraison: v.nom, paiement: p.paiement, statut: "attente", suivi: "", note: "", retractation_le: null, cree_le: new Date().toISOString() };
-      D.commandes.unshift(c); return vue(c);
+      c.user = D.client; D.commandes.unshift(c); return vue(c);
     }
   };
 
@@ -81,17 +82,28 @@ const API = (() => {
     async payerCarte(numero, j) { if (demo) erreur("Le paiement par carte ne marche pas dans la démonstration."); return (await appel("/functions/v1/bq-paiement", { method: "POST", public: true, json: { numero, jeton: j } })).url; },
 
     connecte: () => demo || !!jeton,
+    /* Compte client : même connexion que la gestion, mais sans aucun droit de gérant */
+    client: () => demo ? D.client : jeton ? jeton.user?.email || "" : null,
+    async connexionClient(email, password) { if (demo) { D.client = email; return; } await A.connexion(email, password); },
+    async inscription(email, password) {
+      if (demo) { D.client = email; return true; }
+      const j = await appel("/auth/v1/signup", { method: "POST", public: true, json: { email, password, data: { origine: "boutique" } } });
+      if (!j?.access_token) return false; poser(j); return true;
+    },
+    deconnexionClient() { if (demo) D.client = null; else A.deconnexion(); },
+    async mesCommandes() { if (demo) { const L = D.commandes.filter(c => c.user && c.user === D.client); return { commandes: L.map(vue), client: L[0]?.client || null }; } return rpc("bq_mes_commandes", {}); },
+    async rattacher(n, e) { if (!demo) return rpc("bq_rattacher", { p_numero: n, p_email: e }); const c = trouve(n, e); if (!c || (c.user && c.user !== D.client)) erreur("Aucune commande libre avec ce numéro et cette adresse."); c.user = D.client; },
     async connexion(email, password) { jeton = await appel("/auth/v1/token?grant_type=password", { method: "POST", public: true, json: { email, password } }); garde.ecrire("cr-session", jeton); },
     async oublie(email) { await appel("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + "/"), { method: "POST", public: true, json: { email } }); },
     // Retour du lien reçu par e-mail : la session arrive dans l'adresse, qu'on nettoie aussitôt
     retourLien() {
       const q = new URLSearchParams(location.hash.slice(1)); if (!q.get("access_token") && !q.get("error_description")) return null;
-      history.replaceState(null, "", location.pathname + "#gestion");
+      history.replaceState(null, "", location.pathname + "#compte");
       if (!q.get("access_token")) return "expire";
       if (q.get("type") !== "recovery") return null;
       jeton = { access_token: q.get("access_token"), refresh_token: q.get("refresh_token") }; return "nouveau";
     },
-    async changerMdp(password) { await appel("/auth/v1/user", { method: "PUT", json: { password } }); garde.ecrire("cr-session", jeton); },
+    async changerMdp(password) { jeton.user = await appel("/auth/v1/user", { method: "PUT", json: { password } }); garde.ecrire("cr-session", jeton); },
     deconnexion() { jeton = null; garde.ecrire("cr-session", null); },
     estGerant: async () => demo || rpc("bq_est_gerant", {}),
     async gestion() {
