@@ -1,7 +1,7 @@
 "use strict";
 // Marché entre membres : annonces, recherche, messages.
 (() => {
-  let annonces = null, messages = null, photo = "", q = "", etat = "", erreur = "";
+  let annonces = null, messages = null, photo = "", verso = "", q = "", etat = "", erreur = "";
   const ETATS = ["Neuf", "Near Mint", "Bon", "Usé"];
   const session = () => API.garde.lire("cr-client-compte", null)?.session || null;
   async function rpc(action, p = {}) {
@@ -24,7 +24,7 @@
     if (!annonces) charger();
     return `<section class="m-page"><h1>Marketplace</h1><p>Achète et vends des cartes entre membres. Le paiement et l’envoi se règlent entre vous : la boutique n’encaisse rien et ne garantit pas la vente.</p>
     ${erreur ? `<p><b>${esc(erreur)}</b></p>` : ""}
-    <details><summary>Vendre une carte</summary>${session() ? `<form id="m-vendre"><label>Photo<input type="file" id="m-photo" accept="image/*" required></label><label>Titre<input name="titre" minlength="3" maxlength="80" required></label><label>Prix en euros<input name="prix" type="number" min="0.5" max="10000" step="0.01" required></label><label>État<select name="etat">${options()}</select></label><label>Ton pseudo<input name="pseudo" minlength="2" maxlength="30" required></label><label>Description<textarea name="description" maxlength="1000"></textarea></label><button>Publier l’annonce</button></form>` : `<p><a href="#compte">Connecte-toi</a> pour vendre une carte.</p>`}</details>
+    <details><summary>Vendre une carte</summary>${session() ? `<form id="m-vendre"><p>Photographie ta propre carte, pas une image trouvée en ligne.</p><label>Photo du recto<input type="file" id="m-photo" accept="image/*" required></label><label>Photo du verso<input type="file" id="m-verso" accept="image/*" required></label><label>Titre<input name="titre" minlength="3" maxlength="80" required></label><label>Prix en euros<input name="prix" type="number" min="0.5" max="10000" step="0.01" required></label><label>État<select name="etat">${options()}</select></label><label>Ton pseudo<input name="pseudo" minlength="2" maxlength="30" required></label><label>Description<textarea name="description" maxlength="1000"></textarea></label><button>Publier l’annonce</button></form>` : `<p><a href="#compte">Connecte-toi</a> pour vendre une carte.</p>`}</details>
     ${session() ? `<button type="button" class="clair" data-boite>Mes messages</button>` : ""}
     <div class="m-filtres"><input id="m-q" type="search" placeholder="Chercher une carte" aria-label="Chercher une carte" value="${esc(q)}"><select id="m-etat" aria-label="État">${options(etat, "Tous les états")}</select></div>
     <ul class="m-grille">${grille()}</ul><dialog id="m-fiche"></dialog></section>`;
@@ -32,7 +32,7 @@
   const ouvrir = html => { const d = $("#m-fiche"); document.body.append($("#toast")); d.innerHTML = `<button type="button" class="clair" data-fermer>Fermer</button>${html}`; if (!d.open) d.showModal(); };
   const repondre = (id, acheteur, libelle) => `<form class="m-msg" data-id="${esc(id)}" data-acheteur="${esc(acheteur || "")}"><textarea name="texte" maxlength="500" required aria-label="Message"></textarea><button>${libelle}</button></form>`;
   function fiche(a) {
-    ouvrir(`<img src="${esc(urlSure(a.photo))}" alt="${esc(a.titre)}"><h2>${esc(a.titre)}</h2><p><b>${euros(a.prix)}</b>, ${esc(a.etat)}, vendu par ${esc(a.pseudo)}</p><p>${esc(a.description)}</p>${
+    ouvrir(`<img src="${esc(urlSure(a.photo))}" alt="${esc(a.titre)}, recto">${a.verso ? `<img src="${esc(urlSure(a.verso))}" alt="Verso">` : ""}<h2>${esc(a.titre)}</h2><p><b>${euros(a.prix)}</b>, ${esc(a.etat)}, vendu par ${esc(a.pseudo)}</p><p>${esc(a.description)}</p>${
       a.a_moi ? `${a.vendue ? "" : `<button type="button" data-action="vendue" data-id="${esc(a.id)}">Marquer comme vendue</button> `}<button type="button" class="clair" data-action="supprimer" data-id="${esc(a.id)}">Supprimer l’annonce</button>`
       : session() ? `${repondre(a.id, "", "Envoyer au vendeur")}<button type="button" class="lien" data-action="signaler" data-id="${esc(a.id)}">Signaler l’annonce</button>` : `<p><a href="#compte">Connecte-toi</a> pour écrire au vendeur.</p>`}`);
   }
@@ -50,7 +50,11 @@
     throw new Error("Photo trop lourde, choisis-en une autre.");
   }
   document.addEventListener("input", e => { if (e.target.id === "m-q") q = e.target.value; else if (e.target.id === "m-etat") etat = e.target.value; else return; $(".m-grille").innerHTML = grille(); });
-  document.addEventListener("change", e => { if (e.target.id === "m-photo" && e.target.files[0]) { photo = ""; reduire(e.target.files[0]).then(u => photo = u).catch(() => dire("Cette photo ne peut pas être lue.")); } });
+  document.addEventListener("change", e => {
+    const id = e.target.id, f = e.target.files?.[0]; if ((id !== "m-photo" && id !== "m-verso") || !f) return;
+    const garder = u => id === "m-photo" ? photo = u : verso = u;
+    garder(""); reduire(f).then(garder).catch(() => dire("Cette photo ne peut pas être lue."));
+  });
   document.addEventListener("click", async e => {
     const b = e.target.closest(".m-page button"); if (!b) return; const d = b.dataset;
     try {
@@ -65,8 +69,8 @@
     e.preventDefault(); const v = Object.fromEntries(new FormData(f));
     try {
       if (f.id === "m-vendre") {
-        if (!photo) return dire("La photo se prépare, réessaie dans un instant.");
-        await rpc("publier", { ...v, prix: Math.round(v.prix * 100), photo }); photo = ""; dire("Annonce publiée"); await charger();
+        if (!photo || !verso) return dire("Les photos se préparent, réessaie dans un instant.");
+        await rpc("publier", { ...v, prix: Math.round(v.prix * 100), photo, verso }); photo = verso = ""; dire("Annonce publiée"); await charger();
       } else { await rpc("message", { ...v, id: f.dataset.id, acheteur: f.dataset.acheteur || null }); f.reset(); dire("Message envoyé"); }
     } catch (x) { dire(x.message); }
   });
