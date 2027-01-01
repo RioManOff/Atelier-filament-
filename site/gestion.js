@@ -27,7 +27,7 @@ function vueCommandes() {
   ${c.lignes.map(l => `<div class="somme"><span>${l.qte} × ${esc(l.nom)} <span class="det">${esc(l.numero)}</span></span><span>${euros(l.prix * l.qte)}</span></div>`).join("")}
   <p style="margin-top:12px">${esc(k.nom)}<br>${esc(k.rue)}<br>${esc(k.cp)} ${esc(k.ville)}, ${esc(k.pays)}<br>${esc(c.email)} ${esc(k.tel)}<br>${esc(c.livraison)}, paiement ${esc((PAIEMENTS[c.paiement] || [c.paiement])[0].toLowerCase())}${c.code ? `, code ${esc(c.code)}` : ""}</p>${k.message ? `<p>Message : ${esc(k.message)}</p>` : ""}
   <div class="champs"><label>Statut<select data-k="statut" id="st-${esc(c.id)}">${Object.entries(STATUTS).map(([v, t]) => `<option value="${v}" ${v === c.statut ? "selected" : ""}>${t}</option>`).join("")}</select></label><label>Numéro de suivi<input data-k="suivi" id="su-${esc(c.id)}" value="${esc(c.suivi)}"></label><label class="large">Note pour toi<input data-k="note" id="no-${esc(c.id)}" value="${esc(c.note)}"></label></div>
-  <div class="achat" style="margin-top:14px"><button type="button" data-g="statut">Enregistrer</button><a class="btn creux" href="${esc(courriel(c))}">Écrire au client</a></div></div></details>`; }).join("") || `<p class="vide">Aucune commande pour l'instant. Elles s'afficheront ici dès la première vente.</p>`);
+  <div class="achat" style="margin-top:14px"><button type="button" data-g="statut">Enregistrer</button>${["payee", "expediee"].includes(c.statut) ? `<button type="button" class="creux" data-g="sendcloud">Envoyer à Sendcloud</button>` : ""}<a class="btn creux" href="${esc(courriel(c))}">Écrire au client</a></div></div></details>`; }).join("") || `<p class="vide">Aucune commande pour l'instant. Elles s'afficheront ici dès la première vente.</p>`);
 }
 function courriel(c) {
   const t = { attente: `J'ai bien reçu ta commande ${c.numero}. Elle partira dès la réception du paiement.`, payee: `Ton paiement est bien arrivé, je prépare ta commande ${c.numero}.`, expediee: `Ta commande ${c.numero} est partie.${c.suivi ? ` Numéro de suivi : ${c.suivi}` : ""}`, livree: `Ta commande ${c.numero} est arrivée. J'espère que tout te plaît !`, annulee: `Ta commande ${c.numero} est annulée.` }[c.statut];
@@ -112,6 +112,7 @@ document.addEventListener("click", async e => {
         const c = (await G.cotes)[d.n]; $("#g-cote").textContent = c ? `Tendance Cardmarket : ${euros(Math.round(c * 100))}` : "Fiche remplie. Ajoute le prix et tes photos."; break;
       }
       case "statut": { const z = b.closest("[data-c]"), v = k => $(`[data-k=${k}]`, z).value; b.disabled = true; await API.statut(z.dataset.c, v("statut"), v("suivi"), v("note")); await maj("Commande enregistrée"); break; }
+      case "sendcloud": { b.disabled = true; await API.sendcloud(b.closest("[data-c]").dataset.c); b.disabled = false; dire("Commande envoyée à Sendcloud"); break; }
       case "lien": { b.disabled = true; const c = G.d.clients.find(x => x.id === id); G.lien = { email: c.email, jeton: await API.lienClient(id) }; c.oubli_le = null; rendre(); scrollTo(0, 0); break; }
       case "copier": await navigator.clipboard.writeText(id); dire("Lien copié"); break;
       case "code-actif": { const c = G.d.codes.find(x => x.code === id); await API.enregistrerCode({ ...c, actif: !c.actif }); await maj(c.actif ? "Code désactivé" : "Code activé"); break; }
