@@ -128,3 +128,15 @@ footer{background:var(--encre);color:#d3c8c1;padding:34px max(16px,calc(50vw - 6
 /* Compte client */
 .onglets button{background:#f5f1ee;min-height:46px;padding:10px 20px;font-weight:600}.onglets button[aria-pressed=true]{background:var(--encre);color:#fff}.payer form{margin-top:14px}.texte .tete{align-items:start}.puce.attente,.puce.payee{white-space:nowrap}
 @media(max-width:480px){.etapes li{font-size:13px}.cmd .etapes li{font-size:12.5px;letter-spacing:-.02em}}
+
+/* Marché */
+.m-page{max-width:1100px;margin:auto;padding:24px 16px}
+.m-page details{margin:0 0 16px}.m-page summary{cursor:pointer;font-weight:800;color:var(--fonce)}
+.m-page label{display:grid;gap:4px;margin:10px 0}
+.m-page :is(input,select,textarea){font:inherit;width:100%;padding:10px;border:1px solid var(--trait);border-radius:10px}
+.m-filtres{display:flex;gap:8px;margin:16px 0}.m-filtres select{width:auto}
+.m-grille{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}
+.m-page .m-carte{all:unset;cursor:pointer;display:grid;width:100%}.m-page .m-carte:focus-visible{outline:3px solid var(--encre)}
+.m-carte img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--tuile);margin-bottom:6px}
+.m-carte small{color:var(--gris)}
+#m-fiche{width:min(480px,94vw);border:0;border-radius:var(--rond);padding:20px}#m-fiche img{max-height:50vh;margin:12px auto}
