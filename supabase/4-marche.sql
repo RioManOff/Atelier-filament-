@@ -12,6 +12,7 @@ create table if not exists public.bq_messages (
   acheteur uuid not null references public.bq_clients(id) on delete cascade, auteur uuid not null references public.bq_clients(id) on delete cascade,
   texte text not null check (length(texte) between 1 and 500), cree_le timestamptz not null default now()
 );
+alter table public.bq_annonces add column if not exists verso text check (verso ~ '^data:image/jpeg;base64,[A-Za-z0-9+/=]+$' and length(verso) <= 250000);
 alter table public.bq_annonces enable row level security;
 alter table public.bq_messages enable row level security;
 revoke all on public.bq_annonces, public.bq_messages from anon, authenticated;
@@ -21,14 +22,15 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare moi uuid := bq_c_id(p_session); a bq_annonces; ach uuid;
 begin
   if p_action = 'liste' then
-    return coalesce((select jsonb_agg(x) from (select id, pseudo, titre, prix, etat, description, photo, vendue, vendeur = moi as a_moi
+    return coalesce((select jsonb_agg(x) from (select id, pseudo, titre, prix, etat, description, photo, verso, vendue, vendeur = moi as a_moi
       from bq_annonces where cardinality(signalements) < 3 and (not vendue or vendeur = moi) order by cree_le desc limit 40) x), '[]');
   end if;
   if moi is null then return '{"erreur":"Connecte-toi dans Compte pour continuer."}'; end if;
   if p_action = 'publier' then
+    if p->>'verso' is null or p->>'verso' = '' then return '{"erreur":"Ajoute la photo du verso."}'; end if;
     if (select count(*) from bq_annonces where vendeur = moi and cree_le > now() - interval '1 day') >= 10 then return '{"erreur":"10 annonces par jour au maximum."}'; end if;
-    insert into bq_annonces (vendeur, pseudo, titre, prix, etat, description, photo)
-      values (moi, trim(p->>'pseudo'), trim(p->>'titre'), (p->>'prix')::int, p->>'etat', coalesce(p->>'description', ''), p->>'photo');
+    insert into bq_annonces (vendeur, pseudo, titre, prix, etat, description, photo, verso)
+      values (moi, trim(p->>'pseudo'), trim(p->>'titre'), (p->>'prix')::int, p->>'etat', coalesce(p->>'description', ''), p->>'photo', p->>'verso');
     return '{}';
   end if;
   if p_action = 'messages' then
