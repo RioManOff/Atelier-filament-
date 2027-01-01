@@ -112,7 +112,21 @@ document.addEventListener("click", async e => {
         const c = (await G.cotes)[d.n]; $("#g-cote").textContent = c ? `Tendance Cardmarket : ${euros(Math.round(c * 100))}` : "Fiche remplie. Ajoute le prix et tes photos."; break;
       }
       case "statut": { const z = b.closest("[data-c]"), v = k => $(`[data-k=${k}]`, z).value; b.disabled = true; await API.statut(z.dataset.c, v("statut"), v("suivi"), v("note")); await maj("Commande enregistrée"); break; }
-      case "sendcloud": { b.disabled = true; await API.sendcloud(b.closest("[data-c]").dataset.c); b.disabled = false; dire("Commande envoyée à Sendcloud"); break; }
+      case "sendcloud": {
+        const code = prompt("Code exact de l’option Sendcloud (shipping_option_code). Il doit correspondre au transporteur choisi.");
+        if (!code || !code.trim()) break;
+        if (!confirm("Créer et annoncer le colis dans Sendcloud ? Cette action peut facturer une étiquette.")) break;
+        b.disabled = true;
+        const r = await API.sendcloud(b.closest("[data-c]").dataset.c, code.trim());
+        if (r.label_base64) {
+          const raw = atob(r.label_base64), bytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+          const url = URL.createObjectURL(new Blob([bytes], { type: r.mime_type || "application/pdf" }));
+          const a = document.createElement("a"); a.href = url; a.download = `Etiquette-${r.numero || "commande"}.pdf`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }
+        b.disabled = false; await maj(r.suivi ? `Étiquette créée. Suivi : ${r.suivi}` : "Étiquette créée dans Sendcloud"); break;
+      }
       case "lien": { b.disabled = true; const c = G.d.clients.find(x => x.id === id); G.lien = { email: c.email, jeton: await API.lienClient(id) }; c.oubli_le = null; rendre(); scrollTo(0, 0); break; }
       case "copier": await navigator.clipboard.writeText(id); dire("Lien copié"); break;
       case "code-actif": { const c = G.d.codes.find(x => x.code === id); await API.enregistrerCode({ ...c, actif: !c.actif }); await maj(c.actif ? "Code désactivé" : "Code activé"); break; }

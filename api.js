@@ -83,7 +83,7 @@ const API = (() => {
     async retracter(n, e) { if (!demo) return rpc("bq_retracter", { p_numero: n, p_email: e }); const c = trouve(n, e) || erreur("Commande introuvable."); c.retractation_le ||= new Date().toISOString(); return vue(c); },
     async payerCarte(numero, j) { if (demo) erreur("Le paiement par carte ne marche pas dans la démonstration."); return (await appel("/functions/v1/bq-paiement", { method: "POST", public: true, json: { numero, jeton: j } })).url; },
 
-    async sendcloud(id) { if (demo) erreur("Sendcloud ne marche pas dans la démonstration."); await appel("/functions/v1/bq-sendcloud", { method: "POST", json: { id } }); },
+    async sendcloud(id, shipping_option_code) { if (demo) erreur("Sendcloud ne marche pas dans la démonstration."); return await appel("/functions/v1/bq-sendcloud", { method: "POST", json: { id, action: "expedier", shipping_option_code } }); },
 
     connecte: () => demo || !!jeton,
     /* Comptes clients : propres à la boutique, sans lien avec les comptes de l'appli ni avec la gestion */
